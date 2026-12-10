@@ -9,7 +9,10 @@
       "Bash(command -v chromium chromium-browser google-chrome google-chrome-stable firefox)",
       "Read(//home/jorming/.cache/**)",
       "Read(//home/jorming/**)",
-      "Bash(grep -vE '^\\\\s*$' /tmp/claude-1000/s/607950396175/scratchpad/poc.log)"
+      "Bash(grep -vE '^\\\\s*$' /tmp/claude-1000/s/607950396175/scratchpad/poc.log)",
+      "Bash(pnpm format *)",
+      "Bash(pnpm check *)",
+      "Bash(pnpm --filter ./apps/web-client build)"
     ]
   },
   "hooks": {
