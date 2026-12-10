@@ -1,0 +1,62 @@
+name: ${PROJECT_NAME:?set PROJECT_NAME}-dev
+
+x-logging: &default-logging
+  driver: local
+
+x-environment: &default-environment
+  TZ: ${TZ:-Asia/Hong_Kong}
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    ulimits:
+      nofile:
+        soft: 64000
+        hard: 64000
+    command: ['--replSet', 'rs0', '--bind_ip_all', '--wiredTigerCacheSizeGB', '0.5']
+    ports:
+      - '127.0.0.1:${MONGO_PORT:?set MONGO_PORT}:27017'
+    volumes:
+      - ${INFRA_DIR:-./volumes}/mongo:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-replica-init:
+    image: mongo:7
+    restart: 'no'
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      - mongosh
+      - --quiet
+      - --host
+      - mongo:27017
+      - --eval
+      - |
+        try {
+          rs.status();
+          print('rs0 already initiated');
+        } catch (e) {
+          if (e.codeName !== 'NotYetInitialized') throw e;
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          print('rs0 initiated');
+        }
+        for (let i = 0; i < 60 && !db.hello().isWritablePrimary; i++) sleep(1000);
+        if (!db.hello().isWritablePrimary) throw new Error('rs0 has no primary after 60s');
+        print('rs0 primary ready');
+
+  # BEGIN OPTIONAL RECIPE SERVICES
+  # END OPTIONAL RECIPE SERVICES
+
+networks:
+  default:
+    name: ${PROJECT_NAME}-dev

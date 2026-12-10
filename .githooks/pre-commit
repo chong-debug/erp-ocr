@@ -1,0 +1,5 @@
+#!/bin/sh
+# Keep the hook portable; Node handles staged paths, including filenames with newlines.
+set -eu
+root=$(git rev-parse --show-toplevel)
+exec node "$root/scripts/pre-commit.mjs" "$@"

@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/pages/SystemPage.tsx
+msgid "Degraded"
+msgstr "Degraded"
+
+#: src/pages/SystemPage.tsx
+msgid "Liveness"
+msgstr "Liveness"
+
+#: src/pages/SystemPage.tsx
+msgid "MongoDB is unavailable; the API is not ready."
+msgstr "MongoDB is unavailable; the API is not ready."
+
+#: src/pages/SystemPage.tsx
+msgid "Show simulated error toast"
+msgstr "Show simulated error toast"
+
+#: src/pages/SystemPage.tsx
+msgid "Version"
+msgstr "Version"
+
+#: src/pages/SystemPage.tsx
+msgid "Service health"
+msgstr "Service health"
+
+#: src/pages/SystemPage.tsx
+msgid "Checking"
+msgstr "Checking"
+
+#: src/pages/SystemPage.tsx
+msgid "Unavailable"
+msgstr "Unavailable"
+
+#: src/pages/SystemPage.tsx
+msgid "Readiness"
+msgstr "Readiness"
+
+#: src/pages/SystemPage.tsx
+msgid "Live status from the template API."
+msgstr "Live status from the template API."
+
+#: src/pages/SystemPage.tsx
+msgid "Readiness refreshes every 10 seconds; liveness every 30 seconds."
+msgstr "Readiness refreshes every 10 seconds; liveness every 30 seconds."
+
+#: src/pages/SystemPage.tsx
+msgid "Requesting /api/v1/healthz…"
+msgstr "Requesting /api/v1/healthz…"
+
+#: src/pages/SystemPage.tsx
+msgid "API details"
+msgstr "API details"
+
+#: src/pages/SystemPage.tsx
+msgid "The API process is responding."
+msgstr "The API process is responding."
+
+#: src/pages/SystemPage.tsx
+msgid "Commit"
+msgstr "Commit"
+
+#: src/pages/SystemPage.tsx
+msgid "Refresh now"
+msgstr "Refresh now"
+
+#: src/pages/SystemPage.tsx
+msgid "Checking API dependencies…"
+msgstr "Checking API dependencies…"
+
+#: src/pages/SystemPage.tsx
+msgid "MongoDB is connected and the API is ready."
+msgstr "MongoDB is connected and the API is ready."
+
+#: src/pages/SystemPage.tsx
+msgid "Healthy"
+msgstr "Healthy"
+
+#: src/pages/SystemPage.tsx
+msgid "Last response"
+msgstr "Last response"

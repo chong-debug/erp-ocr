@@ -1,0 +1,47 @@
+/**
+ * TODO: what it changes, and why (branch `TODO`, {{date}}).
+ *
+ * Self-contained: the shapes and helpers below are copies, frozen as they were on {{date}}.
+ */
+import type { Migration, MigrationContext } from '{{runner}}';
+import { Db, ObjectId } from 'mongodb';
+import { z } from 'zod';
+
+// --- Frozen shapes ---------------------------------------------------------------------------------------------------
+
+// TODO: only the fields it reads (Old) and writes (New), as loose objects so the rest of a document passes through.
+const ThingOld = z.looseObject({ _id: z.instanceof(ObjectId) });
+export const ThingNew = z.looseObject({});
+
+// --- Frozen helpers --------------------------------------------------------------------------------------------------
+
+const skipped = (what: string, _id: unknown, error: z.ZodError) =>
+  `Skipped ${what} ${String(_id)}, not in the shape expected: ${z.prettifyError(error).replace(/\s*\n\s*/g, ' ')}`;
+
+// --- Migration -------------------------------------------------------------------------------------------------------
+
+/** In the runner's transaction: every call passes `session`. */
+async function up(db: Db, { session }: MigrationContext) {
+  const things = db.collection('TODO');
+  let changedThings = 0;
+  const notes: string[] = [];
+
+  // TODO: only what is not migrated yet, so a second run changes nothing.
+  for (const doc of await things.find({}, { session }).toArray()) {
+    const thing = ThingOld.safeParse(doc);
+    if (!thing.success) {
+      notes.push(skipped('thing', doc._id, thing.error));
+      continue;
+    }
+    // TODO: what it writes.
+    const update = ThingNew.parse({});
+    await things.updateOne({ _id: thing.data._id }, { $set: update }, { session });
+    changedThings++;
+  }
+
+  const changed: Record<string, number> = {};
+  if (changedThings) changed['TODO things changed'] = changedThings;
+  return { changed, notes };
+}
+
+export default { up } satisfies Migration;

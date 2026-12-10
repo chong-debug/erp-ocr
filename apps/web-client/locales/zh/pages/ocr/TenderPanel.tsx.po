@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#. placeholder {0}: formatDate(report.created_at)
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Extracted {0}"
+msgstr "提取於 {0}"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Tender PDF (one file)"
+msgstr "標書 PDF（一個檔案）"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Structure ID"
+msgstr "結構編號"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Choose the tender PDF. The location schedule is extracted for you to review and confirm."
+msgstr "選擇標書 PDF，系統將提取地點附表供您檢視及確認。"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Confirm list"
+msgstr "確認列表"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "No tender is being processed."
+msgstr "沒有正在處理的標書。"
+
+#. placeholder {0}: report.report.locations.length
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Extraction preview ({0} locations)"
+msgstr "提取結果預覽（共 {0} 個地點）"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Item"
+msgstr "項目編號"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "List confirmed"
+msgstr "列表已確認"
+
+#. placeholder {0}: state.locations.length
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Contract locations ({0})"
+msgstr "合約地點（{0}）"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Use this list"
+msgstr "採用此列表"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Submitting…"
+msgstr "提交中…"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Venue name"
+msgstr "場地名稱"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Current tender:"
+msgstr "目前標書："
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Submit a tender to see extracted locations."
+msgstr "提交標書後即可查看提取的地點。"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Upload tender PDF"
+msgstr "上傳標書 PDF"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Extraction preview"
+msgstr "提取結果預覽"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Extract again"
+msgstr "重新提取"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Region"
+msgstr "地區"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "No locations were extracted."
+msgstr "未有提取任何地點。"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "Submit tender"
+msgstr "提交標書"
+
+#: src/pages/ocr/TenderPanel.tsx
+msgid "No locations adopted yet."
+msgstr "尚未採用任何地點。"

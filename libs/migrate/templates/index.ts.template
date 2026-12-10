@@ -1,0 +1,22 @@
+/**
+ * The data migrations of the TODO database, in run order: the scripts add and remove each, and the check holds the
+ * list to the folder's files. The migrator runs them; every server that uses the database checks them at startup.
+ */
+import { migrationsOf, type MigrationSet } from '{{runner}}';
+import { Db } from 'mongodb';
+
+// Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
+
+// Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
+const MIGRATIONS = migrationsOf({});
+
+/**
+ * TODO: no data yet (a first install, a test database), so there is nothing to migrate and the migrations are
+ * recorded as a baseline. A collection every database with data has a document in.
+ */
+async function isEmpty(db: Db): Promise<boolean> {
+  return !(await db.collection('TODO').findOne({}, { projection: { _id: 1 } }));
+}
+
+/** The {{setName}} database's set: a migrator target takes it with `"migrations": "{{setName}}"`. */
+export const {{setExport}}: MigrationSet = { name: '{{setName}}', migrations: MIGRATIONS, isEmpty };

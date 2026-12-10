@@ -1,0 +1,124 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "HTTP status"
+msgstr "HTTP 狀態碼"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Error category"
+msgstr "錯誤類別"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Could not copy error details."
+msgstr "無法複製錯誤資料。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Copied"
+msgstr "已複製"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "A local account with this username already exists."
+msgstr "此使用者名稱已經有本機帳戶。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Too many attempts. Try again later."
+msgstr "嘗試次數過多，請稍後再試。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request could not be completed. Contact your system administrator for help."
+msgstr "無法完成此請求。請聯絡系統管理員尋求協助。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request is invalid."
+msgstr "請求無效。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The service encountered a problem. Try again later."
+msgstr "服務發生問題，請稍後再試。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request could not be completed."
+msgstr "無法完成此請求。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Authentication is required."
+msgstr "請先登入。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "An application profile already exists for this identity."
+msgstr "此身分已有應用程式使用者資料。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You cannot remove the last active global administrator."
+msgstr "不能移除最後一位啟用中的全域管理員。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The username or password is incorrect."
+msgstr "使用者名稱或密碼不正確。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You do not have permission to do that."
+msgstr "你沒有權限執行此操作。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Copy error details"
+msgstr "複製錯誤資料"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Path"
+msgstr "路徑"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "This provisioning request ID was already used with different details."
+msgstr "此佈建請求 ID 已用於不同資料。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "That username is already in use."
+msgstr "此使用者名稱已被使用。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request is too large."
+msgstr "請求內容太大。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "This request conflicts with the current state."
+msgstr "此請求與目前狀態衝突。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Your session has expired. Sign in again."
+msgstr "工作階段已逾期，請重新登入。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The server could not be reached. Check your connection and try again."
+msgstr "無法連線至伺服器，請檢查網絡連線後再試。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Correlation ID"
+msgstr "關聯 ID"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Error code"
+msgstr "錯誤代碼"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You cannot deactivate or delete your own user."
+msgstr "你不能停用或刪除自己的使用者帳戶。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The app could not prepare the request or understand the server response. Contact your system administrator for help."
+msgstr "應用程式無法準備請求或理解伺服器回應。請聯絡系統管理員尋求協助。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The requested item could not be found."
+msgstr "找不到所需項目。"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Message"
+msgstr "訊息"

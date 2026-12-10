@@ -1,0 +1,88 @@
+import { MIGRATIONS_COLLECTION, runMigration } from '{{runner}}';
+import { Db, ObjectId } from 'mongodb';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { openTestDb, TestDb } from '{{testDb}}';
+import { ThingNew } from './{{name}}';
+import { {{set}} } from './index';
+
+let testDb: TestDb;
+let db: Db;
+// From the set, as the migrator finds it.
+const migration = {{set}}.migrations.find((m) => m.name === '{{name}}')!;
+// TODO: the collection it reads and writes.
+const THINGS = 'TODO';
+/** Any document, an odd `_id` too. */
+type Thing = { _id: ObjectId | string; [field: string]: unknown };
+const things = () => db.collection<Thing>(THINGS);
+
+beforeAll(async () => {
+  testDb = await openTestDb();
+  db = testDb.db;
+});
+
+afterAll(() => testDb?.close());
+
+beforeEach(async () => {
+  for (const name of [THINGS, MIGRATIONS_COLLECTION]) {
+    await db.collection(name).deleteMany({});
+  }
+});
+
+/** Through the runner, as the migrator runs it: in its transaction, recorded unless a dry run. */
+async function run({ dryRun = false } = {}) {
+  const report = await runMigration(db, migration, { dryRun });
+  // So the same test can run it again.
+  await db.collection(MIGRATIONS_COLLECTION).deleteMany({});
+  return report;
+}
+
+/** Frozen: a thing as stored on {{date}}, written straight into the database. */
+async function seedThing(fields: Record<string, unknown> = {}) {
+  // TODO: every field of the old shape, written out (never through the app's services or helpers).
+  const doc: Thing = { _id: new ObjectId(), ...fields };
+  await things().insertOne(doc);
+  return doc._id;
+}
+
+const thingOf = (_id: Thing['_id']) => things().findOne({ _id });
+const allThings = () => things().find().toArray();
+
+describe('migration {{name}}', () => {
+  it('TODO: what it does', async () => {
+    const thing = await seedThing();
+
+    expect(await run()).toEqual({ changed: { 'TODO things changed': 1 }, notes: [] });
+    ThingNew.parse(await thingOf(thing));
+    // TODO: what it wrote, and what it left as it was.
+  });
+
+  it('changes and reports nothing when run again', async () => {
+    await seedThing();
+    await run();
+    const before = await allThings();
+
+    expect(await run()).toEqual({ changed: {}, notes: [] });
+    expect(await allThings()).toEqual(before);
+  });
+
+  it('dry run: changes nothing and reports what the real run does', async () => {
+    await seedThing();
+    const before = await allThings();
+
+    const dry = await run({ dryRun: true });
+    expect(await allThings()).toEqual(before);
+    expect(await run()).toEqual(dry);
+  });
+
+  it('reports, skips and leaves documents not in the old shape', async () => {
+    // TODO: a document the old shape does not match.
+    const odd = await seedThing({ _id: 'not an id' });
+    const before = await thingOf(odd);
+
+    const report = await run();
+    expect(report.changed).toEqual({});
+    expect(report.notes).toEqual([expect.stringContaining(`Skipped thing ${String(odd)}`)]);
+    expect(await thingOf(odd)).toEqual(before);
+  });
+});

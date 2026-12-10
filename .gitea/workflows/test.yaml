@@ -1,0 +1,70 @@
+name: Test
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: node:26-bookworm
+      options: --tmpfs /mongo-data
+    env:
+      TEST_MONGO_URL: mongodb://127.0.0.1:27017/?directConnection=true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        run: npm install --global pnpm@12.16.1
+      - name: Install ShellCheck and jq
+        run: apt-get update && apt-get install -y --no-install-recommends shellcheck jq
+      - name: Install packages
+        env:
+          JIG_SOFTWARE_GITEA_DEPLOYMENT_TOKEN: ${{ secrets._CI_REGISTRY_ACCESS_TOKEN }}
+        run: |
+          mkdir -p "$HOME"
+          touch "$HOME/.npmrc"
+          if ! grep -Fqx '//gitea.jig.com.hk/api/packages/jig-software/npm/:_authToken=${JIG_SOFTWARE_GITEA_DEPLOYMENT_TOKEN}' "$HOME/.npmrc"; then
+            printf '%s\n' '//gitea.jig.com.hk/api/packages/jig-software/npm/:_authToken=${JIG_SOFTWARE_GITEA_DEPLOYMENT_TOKEN}' >> "$HOME/.npmrc"
+          fi
+          pnpm install --frozen-lockfile
+      - name: Check
+        run: pnpm check
+      - name: Test repository scripts
+        run: pnpm test:scripts
+      - name: Test production build metadata
+        run: pnpm test:build
+      - name: Start Mongo (single-member replica set)
+        working-directory: libs/db
+        run: |
+          # Use the newest MongoDB 7.0 release, matching the deployment and local test scripts.
+          curl -fsSL -o /tmp/mongodb-current.json https://downloads.mongodb.org/current.json
+          url=$(node -e '
+            const release = require("/tmp/mongodb-current.json").versions.find((v) => v.version.startsWith("7.0."));
+            const build = release?.downloads.find(
+              (d) => d.target === "debian12" && d.arch === "x86_64" && d.edition === "targeted",
+            );
+            if (!build) throw new Error("no MongoDB 7.0 build for debian12 x86_64 in current.json");
+            console.log(build.archive.url);
+          ')
+          echo "MongoDB: $url"
+          mkdir -p /opt/mongodb && curl -fsSL "$url" | tar -xz -C /opt/mongodb --strip-components=1
+          ulimit -n 64000
+          /opt/mongodb/bin/mongod --replSet rs0 --bind_ip 127.0.0.1 --port 27017 \
+            --wiredTigerCacheSizeGB 0.25 --dbpath /mongo-data --fork --logpath /tmp/mongod.log
+          node -e '
+            const { MongoClient } = require("mongodb");
+            (async () => {
+              const client = await MongoClient.connect("mongodb://127.0.0.1:27017/?directConnection=true");
+              const admin = client.db("admin");
+              await admin.command({ replSetInitiate: { _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] } });
+              for (let i = 0; i < 60 && !(await admin.command({ hello: 1 })).isWritablePrimary; i++) {
+                await new Promise((r) => setTimeout(r, 500));
+              }
+              if (!(await admin.command({ hello: 1 })).isWritablePrimary) throw new Error("rs0 has no primary");
+              await client.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+      - name: Test workspace packages
+        run: pnpm -r test

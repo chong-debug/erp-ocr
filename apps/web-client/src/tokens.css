@@ -1,0 +1,209 @@
+/* Design tokens are namespaced --ds-*.
+   The prefix is load-bearing: UnoCSS's wind4 preset owns --radius-*, --font-*,
+   --shadow-* and --ease-* itself, so unprefixed names produce self-referential
+   declarations like `--radius-lg: var(--radius-lg)`, which is a cycle and
+   resolves to nothing. uno.config.ts maps its namespace onto these.
+
+   Light/dark switches on [data-theme] on <html>. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --ds-grey-0: #ffffff;
+  --ds-grey-25: #fbfbfa;
+  --ds-grey-50: #f6f6f4;
+  --ds-grey-100: #eeeeec;
+  --ds-grey-200: #e3e3e0;
+  --ds-grey-300: #cdcdc8;
+  --ds-grey-400: #a3a39d;
+  --ds-grey-500: #76766f;
+  --ds-grey-600: #54544e;
+  --ds-grey-700: #3a3a36;
+  --ds-grey-800: #262624;
+  --ds-grey-900: #1a1a18;
+  --ds-grey-950: #111110;
+
+  --ds-indigo-100: #e6e6fa;
+  --ds-indigo-300: #9c9cef;
+  --ds-indigo-500: #5b5bd6;
+  --ds-indigo-600: #4a4abf;
+  --ds-indigo-700: #3a3a99;
+
+  --ds-green-500: #3a9d5d;
+  --ds-green-100: #dff0e4;
+  --ds-red-500: #c84a4a;
+  --ds-red-100: #f6dede;
+  --ds-amber-500: #c98a23;
+  --ds-amber-100: #f6e8c9;
+
+  --ds-blue-500: #3d7fd6;
+  --ds-blue-100: #dfeaf8;
+  --ds-pink-500: #d65b93;
+  --ds-pink-100: #f8e0ec;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --ds-bg: var(--ds-grey-25);
+  --ds-bg-subtle: var(--ds-grey-50);
+  --ds-bg-hover: var(--ds-grey-100);
+  --ds-bg-active: var(--ds-grey-200);
+  --ds-surface: var(--ds-grey-0);
+  --ds-surface-raised: var(--ds-grey-0);
+
+  --ds-fg: var(--ds-grey-900);
+  --ds-fg-muted: var(--ds-grey-600);
+  --ds-fg-subtle: #6b6b65;
+  --ds-fg-disabled: #8f8f8a;
+  --ds-fg-on-accent: var(--ds-grey-0);
+  --ds-fg-on-danger: var(--ds-grey-0);
+
+  --ds-border: var(--ds-grey-200);
+  --ds-border-strong: var(--ds-grey-300);
+
+  --ds-accent: #5757cd;
+  --ds-accent-hover: var(--ds-indigo-600);
+  --ds-accent-active: var(--ds-indigo-700);
+  --ds-accent-soft: var(--ds-indigo-100);
+
+  --ds-success: #2c7747;
+  --ds-success-soft: var(--ds-green-100);
+  --ds-danger: #ac4040;
+  --ds-danger-soft: var(--ds-red-100);
+  --ds-warning: #8b5f18;
+  --ds-warning-soft: var(--ds-amber-100);
+
+  --ds-blue: #3268af;
+  --ds-blue-soft: var(--ds-blue-100);
+  --ds-pink: #a34570;
+  --ds-pink-soft: var(--ds-pink-100);
+
+  --ds-shadow-sm: 0 1px 2px rgba(17, 17, 16, 0.04), 0 1px 1px rgba(17, 17, 16, 0.03);
+  --ds-shadow-md: 0 4px 12px rgba(17, 17, 16, 0.06), 0 2px 4px rgba(17, 17, 16, 0.04);
+
+  --ds-chrome-bg: rgba(251, 251, 250, 0.8);
+}
+
+[data-theme='dark'] {
+  /* Tells the BROWSER which way the page leans, which is what paints the
+     scrollbars, the datetime picker and every other native control. Styling
+     ::-webkit-scrollbar by hand would cover one engine and none of the rest. */
+  color-scheme: dark;
+
+  --ds-bg: var(--ds-grey-950);
+  --ds-bg-subtle: var(--ds-grey-900);
+  --ds-bg-hover: var(--ds-grey-800);
+  --ds-bg-active: var(--ds-grey-700);
+  --ds-surface: var(--ds-grey-900);
+  --ds-surface-raised: var(--ds-grey-800);
+
+  --ds-fg: var(--ds-grey-50);
+  --ds-fg-muted: var(--ds-grey-400);
+  --ds-fg-subtle: #8d8d87;
+  --ds-fg-disabled: #676761;
+  /* The lighter accent passes AA as text on its tint; button text is ink for the same reason as danger. */
+  --ds-fg-on-accent: var(--ds-grey-950);
+  /* Dark's danger is a lighter red; white on it is 3.1:1. Ink, not paper. */
+  --ds-fg-on-danger: var(--ds-grey-950);
+
+  --ds-border: var(--ds-grey-800);
+  --ds-border-strong: var(--ds-grey-700);
+
+  --ds-accent: #8787e1;
+  --ds-accent-hover: #9a9aea;
+  --ds-accent-active: #adadf0;
+  --ds-accent-soft: rgba(91, 91, 214, 0.18);
+
+  --ds-success: #4eb87a;
+  --ds-success-soft: rgba(78, 184, 122, 0.16);
+  --ds-danger: #e17676;
+  --ds-danger-soft: rgba(224, 112, 112, 0.16);
+  --ds-warning: #e0a84a;
+  --ds-warning-soft: rgba(224, 168, 74, 0.16);
+
+  --ds-blue: #6ba3e8;
+  --ds-blue-soft: rgba(61, 127, 214, 0.18);
+  --ds-pink: #e07ba8;
+  --ds-pink-soft: rgba(214, 91, 147, 0.16);
+
+  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 1px rgba(0, 0, 0, 0.2);
+  --ds-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.25);
+
+  --ds-chrome-bg: rgba(17, 17, 16, 0.75);
+}
+
+:root {
+  --ds-font-sans:
+    'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  --ds-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ds-font-cjk: 'PingFang HK', 'Microsoft JhengHei', 'Noto Sans HK', 'Inter Tight', sans-serif;
+
+  --ds-fs-xs: 12px;
+  --ds-fs-sm: 13px;
+  --ds-fs-base: 14px;
+  --ds-fs-md: 16px;
+  --ds-fs-lg: 18px;
+  --ds-fs-xl: 22px;
+  --ds-fs-2xl: 28px;
+  --ds-fs-3xl: 36px;
+  --ds-fs-4xl: 48px;
+  --ds-fs-display: 64px;
+
+  --ds-lh-tight: 1.1;
+  --ds-lh-snug: 1.25;
+  --ds-lh-normal: 1.5;
+  --ds-lh-relaxed: 1.65;
+
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-pill: 999px;
+
+  --ds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ds-dur-instant: 120ms;
+  --ds-dur-fast: 180ms;
+  --ds-dur-base: 240ms;
+  --ds-dur-slow: 400ms;
+}
+
+/* Spacing is deliberately absent: the design is a 4px grid and wind4's
+   --spacing base is already 0.25rem, so p-5 is 20px either way. */
+
+/* height:100% not 100vh — a percentage resolves against the client box, so a
+   horizontal scrollbar does not push the shell into a second, vertical one. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Track and thumb from the palette rather than the engine's own greys, which
+   are close but not ours. Firefox and Chromium 121+; older Chromium keeps the
+   color-scheme default above, which is already correct, just not tinted. */
+html {
+  scrollbar-color: var(--ds-border-strong) transparent;
+}
+
+html,
+body {
+  background: var(--ds-bg);
+  color: var(--ds-fg);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-fs-md);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-sm);
+}
+
+/* Chinese renders Chinese-first: the token exists precisely for this, and
+   i18n.activate() sets lang='zh-HK' on <html>. */
+:root[lang='zh-HK'] {
+  --ds-font-sans: var(--ds-font-cjk);
+}

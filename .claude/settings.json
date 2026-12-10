@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /home/jorming/Projects/SAIF_ERP_Agent_OCR_PoC_v0.1_20261208 && find . -path ./node_modules -prune -o -path '*/.git' -prune -o -path '*/__pycache__' -prune -o -path '*/.venv' -prune -o -type f -print | head -80; ls -la)",
+      "Read(//home/jorming/Projects/SAIF_ERP_Agent_OCR_PoC_v0.1_20261208/**)",
+      "Bash(curl -s -o /dev/null -w 'ocr page %{http_code}\\\\n' http://127.0.0.1:5180/ocr)",
+      "Bash(curl -s -w ' [%{http_code}]\\\\n' http://127.0.0.1:5180/poc-api/contracts)",
+      "Bash(tmux list-windows *)",
+      "Bash(command -v chromium chromium-browser google-chrome google-chrome-stable firefox)",
+      "Read(//home/jorming/.cache/**)",
+      "Read(//home/jorming/**)",
+      "Bash(grep -vE '^\\\\s*$' /tmp/claude-1000/s/607950396175/scratchpad/poc.log)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.mjs --on command"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.mjs --on edit"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.mjs --on end"
+          }
+        ]
+      }
+    ]
+  }
+}

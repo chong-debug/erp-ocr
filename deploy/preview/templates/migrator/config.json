@@ -1,0 +1,17 @@
+{
+  "autoMigrate": true,
+  "targets": [
+    {
+      "name": "main",
+      "databaseURL": "mongodb://mongo:27017/?replicaSet=rs0",
+      "databaseName": "erp-ocr-core-preview",
+      "migrations": "core"
+    },
+    {
+      "name": "auth",
+      "databaseURL": "mongodb://mongo:27017/?replicaSet=rs0",
+      "databaseName": "erp-ocr-auth-preview",
+      "migrations": "auth"
+    }
+  ]
+}

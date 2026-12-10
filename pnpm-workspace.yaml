@@ -1,0 +1,24 @@
+packages:
+  - apps/*
+  - libs/*
+
+catalog:
+  '@swc/core': '1.16.30'
+  '@types/koa': '3.0.4'
+  '@types/node': '25.9.12'
+  bson: '7.3.4'
+  esbuild: '0.28.2'
+  esbuild-node-externals: '1.23.1'
+  mongodb: '7.10.0'
+  typescript: '7.0.2'
+  unplugin-swc: '2.0.0'
+  vitest: '5.1.2'
+  zod: '4.6.7'
+
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@agendajs/mongo-backend@4.0.6'
+  - agenda@6.2.9

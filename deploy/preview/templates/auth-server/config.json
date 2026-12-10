@@ -1,0 +1,34 @@
+{
+  "host": "0.0.0.0",
+  "port": 3100,
+  "apiPrefix": "/api/v1",
+  "trustedProxyCount": 1,
+  "databaseURL": "mongodb://mongo:27017/?replicaSet=rs0",
+  "databaseName": "erp-ocr-auth-preview",
+  "serviceKey": "",
+  "mongoTimeoutMS": 3000,
+  "runtimeSettings": {},
+  "logDirname": "./volumes/logs",
+  "printLogLevel": "info",
+  "persistLogLevel": "info",
+  "keyDirname": "./volumes/keys",
+  "authIssuer": "erp-ocr-auth-server",
+  "authAudience": "erp-ocr-api",
+  "accessTokenTtlSec": 900,
+  "sessionAbsoluteTtlSec": 604800,
+  "refreshCookieSecure": false,
+  "passwordMinLength": 8,
+  "jobs": {
+    "notificationMode": "changeStream",
+    "pollIntervalMS": 1000,
+    "concurrency": 4,
+    "shutdownTimeoutMS": 25000
+  },
+  "auditRetention": {
+    "schedule": {
+      "kind": "cron",
+      "expression": "0 0 * * *"
+    },
+    "batchSize": 1000
+  }
+}

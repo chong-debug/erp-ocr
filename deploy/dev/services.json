@@ -1,0 +1,45 @@
+{
+  "setupFiles": [
+    "${INFRA_DIR}/core-server/config.json",
+    "${INFRA_DIR}/auth-server/config.json",
+    "${INFRA_DIR}/migrator/config.json"
+  ],
+  "services": {
+    "core": {
+      "command": ["pnpm", "--filter", "./apps/core-server", "dev"],
+      "env": { "APP_VOLUMES_DIR": "${INFRA_DIR}/core-server" },
+      "requiresSetup": true,
+      "up": true
+    },
+    "auth": {
+      "command": ["pnpm", "--filter", "./apps/auth-server", "dev"],
+      "env": { "APP_VOLUMES_DIR": "${INFRA_DIR}/auth-server" },
+      "requiresSetup": true,
+      "up": true
+    },
+    "core-worker": {
+      "command": ["pnpm", "--filter", "./apps/core-server", "dev", "--worker"],
+      "env": { "APP_VOLUMES_DIR": "${INFRA_DIR}/core-server" },
+      "requiresSetup": true,
+      "up": true
+    },
+    "auth-worker": {
+      "command": ["pnpm", "--filter", "./apps/auth-server", "dev", "--worker"],
+      "env": { "APP_VOLUMES_DIR": "${INFRA_DIR}/auth-server" },
+      "requiresSetup": true,
+      "up": true
+    },
+    "web": {
+      "command": ["sh", "deploy/dev/run-web.sh"],
+      "requiresSetup": true,
+      "up": true
+    },
+    "migrate": {
+      "command": ["pnpm", "--filter", "./apps/migrator", "migrate"],
+      "defaultArgs": ["run"],
+      "env": { "APP_VOLUMES_DIR": "${INFRA_DIR}/migrator" },
+      "requiresSetup": true,
+      "task": true
+    }
+  }
+}

@@ -1,0 +1,151 @@
+# Production stack. The release bundle provides the versioned images; site-specific changes belong in an override.
+
+name: ${PROJECT_NAME}-prod
+
+x-logging: &default-logging
+  driver: local
+
+x-environment: &default-environment
+  TZ: ${TZ:-Asia/Hong_Kong}
+
+services:
+  auth-server:
+    container_name: ${PROJECT_NAME}-prod-auth-server
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-auth-server:${RELEASE_VERSION:?set RELEASE_VERSION}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/auth-server:/app/volumes
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3100/readyz']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  core-server:
+    container_name: ${PROJECT_NAME}-prod-core-server
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-core-server:${RELEASE_VERSION:?set RELEASE_VERSION}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/core-server:/app/volumes
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3100/readyz']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  web-client:
+    container_name: ${PROJECT_NAME}-prod-web-client
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-web-client:${RELEASE_VERSION:?set RELEASE_VERSION}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  core-worker:
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-core-server:${RELEASE_VERSION:?set RELEASE_VERSION}
+    command: ['node', 'dist/worker.mjs']
+    restart: unless-stopped
+    stop_grace_period: 40s
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/core-server:/app/volumes
+
+  auth-worker:
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-auth-server:${RELEASE_VERSION:?set RELEASE_VERSION}
+    command: ['node', 'dist/worker.mjs']
+    restart: unless-stopped
+    stop_grace_period: 40s
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/auth-server:/app/volumes
+
+  migrator:
+    image: ${IMAGE_PREFIX:-gitea.jig.com.hk/jig-software}/${PROJECT_NAME}-migrator:${RELEASE_VERSION:?set RELEASE_VERSION}
+    restart: 'no'
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      mongo-replica-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/migrator:/app/volumes:ro
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    ulimits:
+      nofile:
+        soft: 64000
+        hard: 64000
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - ./volumes/mongo:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-replica-init:
+    image: mongo:7
+    restart: 'no'
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      - mongosh
+      - --quiet
+      - --host
+      - mongo:27017
+      - --eval
+      - |
+        try {
+          rs.status();
+          print('rs0 already initiated');
+        } catch (e) {
+          if (e.codeName !== 'NotYetInitialized') throw e;
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          print('rs0 initiated');
+        }
+        for (let i = 0; i < 60 && !db.hello().isWritablePrimary; i++) sleep(1000);
+        if (!db.hello().isWritablePrimary) throw new Error('rs0 has no primary after 60s');
+        print('rs0 primary ready');
+
+  # BEGIN OPTIONAL RECIPE SERVICES
+  # END OPTIONAL RECIPE SERVICES
+
+networks:
+  default:
+    name: ${PROJECT_NAME}-prod

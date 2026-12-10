@@ -1,0 +1,29 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+apps/*/volumes/**
+deploy/*/volumes/**
+deploy/*/backups/
+deploy/*/upgrades/
+deploy/*/.upgrade-lock/
+deploy/*/compose.override.yml
+/.user-references/**
+/.agent-work/**
+.claude/worktrees/
+.claude/settings.local.json
+
+# OS metadata
+.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Keep
+!*.gitkeep

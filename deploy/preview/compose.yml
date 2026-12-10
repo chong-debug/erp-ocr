@@ -1,0 +1,167 @@
+name: ${PROJECT_NAME:?set PROJECT_NAME}-preview
+
+x-logging: &default-logging
+  driver: local
+
+x-environment: &default-environment
+  TZ: ${TZ:-Asia/Hong_Kong}
+
+services:
+  proxy:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      auth-server:
+        condition: service_healthy
+      core-server:
+        condition: service_healthy
+      web-client:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${WEB_PREVIEW_PORT:?set WEB_PREVIEW_PORT}:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web-client:
+    image: ${PROJECT_NAME}-web-client:${PREVIEW_TAG:-preview}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  auth-server:
+    image: ${PROJECT_NAME}-auth-server:${PREVIEW_TAG:-preview}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/auth-server:/app/volumes
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3100/readyz']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  core-server:
+    image: ${PROJECT_NAME}-core-server:${PREVIEW_TAG:-preview}
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/core-server:/app/volumes
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3100/readyz']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  core-worker:
+    image: ${PROJECT_NAME}-core-server:${PREVIEW_TAG:-preview}
+    command: ['node', 'dist/worker.mjs']
+    restart: unless-stopped
+    stop_grace_period: 40s
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/core-server:/app/volumes
+
+  auth-worker:
+    image: ${PROJECT_NAME}-auth-server:${PREVIEW_TAG:-preview}
+    command: ['node', 'dist/worker.mjs']
+    restart: unless-stopped
+    stop_grace_period: 40s
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/auth-server:/app/volumes
+
+  migrator:
+    image: ${PROJECT_NAME}-migrator:${PREVIEW_TAG:-preview}
+    restart: 'no'
+    logging: *default-logging
+    environment: *default-environment
+    tty: true
+    depends_on:
+      mongo-replica-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/migrator:/app/volumes:ro
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *default-environment
+    ulimits:
+      nofile:
+        soft: 64000
+        hard: 64000
+    command: ['--replSet', 'rs0', '--bind_ip_all', '--wiredTigerCacheSizeGB', '0.5']
+    volumes:
+      - ./volumes/mongo:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-replica-init:
+    image: mongo:7
+    restart: 'no'
+    logging: *default-logging
+    environment: *default-environment
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      - mongosh
+      - --quiet
+      - --host
+      - mongo:27017
+      - --eval
+      - |
+        try {
+          rs.status();
+          print('rs0 already initiated');
+        } catch (e) {
+          if (e.codeName !== 'NotYetInitialized') throw e;
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          print('rs0 initiated');
+        }
+        for (let i = 0; i < 60 && !db.hello().isWritablePrimary; i++) sleep(1000);
+        if (!db.hello().isWritablePrimary) throw new Error('rs0 has no primary after 60s');
+        print('rs0 primary ready');
+
+  # BEGIN OPTIONAL RECIPE SERVICES
+  # END OPTIONAL RECIPE SERVICES
+
+networks:
+  default:
+    name: ${PROJECT_NAME}-preview

@@ -1,0 +1,28 @@
+{
+  "name": "@erp-ocr/migrator",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Database migration CLI",
+  "license": "ISC",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "scripts": {
+    "typecheck": "tsc -b && tsc -p test",
+    "test": "vitest run",
+    "build": "node ./build.cjs",
+    "migrate": "node ./build.cjs && node ./dist/index.mjs"
+  },
+  "dependencies": {
+    "@erp-ocr/db": "link:../../libs/db",
+    "@erp-ocr/migrate": "link:../../libs/migrate",
+    "mongodb": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "esbuild-node-externals": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

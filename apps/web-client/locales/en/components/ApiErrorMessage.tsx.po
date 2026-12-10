@@ -1,0 +1,124 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "HTTP status"
+msgstr "HTTP status"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Error category"
+msgstr "Error category"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Could not copy error details."
+msgstr "Could not copy error details."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "A local account with this username already exists."
+msgstr "A local account with this username already exists."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Too many attempts. Try again later."
+msgstr "Too many attempts. Try again later."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request could not be completed. Contact your system administrator for help."
+msgstr "The request could not be completed. Contact your system administrator for help."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request is invalid."
+msgstr "The request is invalid."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The service encountered a problem. Try again later."
+msgstr "The service encountered a problem. Try again later."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request could not be completed."
+msgstr "The request could not be completed."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Authentication is required."
+msgstr "Authentication is required."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "An application profile already exists for this identity."
+msgstr "An application profile already exists for this identity."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You cannot remove the last active global administrator."
+msgstr "You cannot remove the last active global administrator."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The username or password is incorrect."
+msgstr "The username or password is incorrect."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You do not have permission to do that."
+msgstr "You do not have permission to do that."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Copy error details"
+msgstr "Copy error details"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Path"
+msgstr "Path"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "This provisioning request ID was already used with different details."
+msgstr "This provisioning request ID was already used with different details."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "That username is already in use."
+msgstr "That username is already in use."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The request is too large."
+msgstr "The request is too large."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "This request conflicts with the current state."
+msgstr "This request conflicts with the current state."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Your session has expired. Sign in again."
+msgstr "Your session has expired. Sign in again."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The server could not be reached. Check your connection and try again."
+msgstr "The server could not be reached. Check your connection and try again."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Correlation ID"
+msgstr "Correlation ID"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Error code"
+msgstr "Error code"
+
+#: src/components/ApiErrorMessage.tsx
+msgid "You cannot deactivate or delete your own user."
+msgstr "You cannot deactivate or delete your own user."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The app could not prepare the request or understand the server response. Contact your system administrator for help."
+msgstr "The app could not prepare the request or understand the server response. Contact your system administrator for help."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "The requested item could not be found."
+msgstr "The requested item could not be found."
+
+#: src/components/ApiErrorMessage.tsx
+msgid "Message"
+msgstr "Message"

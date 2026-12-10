@@ -1,0 +1,65 @@
+{
+  "name": "@erp-ocr/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MongoDB repositories and migration sets",
+  "license": "ISC",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "import": "./src/auth/index.ts",
+      "default": "./src/auth/index.ts"
+    },
+    "./core": {
+      "types": "./src/core/index.ts",
+      "import": "./src/core/index.ts",
+      "default": "./src/core/index.ts"
+    },
+    "./shared": {
+      "types": "./src/shared/index.ts",
+      "import": "./src/shared/index.ts",
+      "default": "./src/shared/index.ts"
+    },
+    "./migrations": {
+      "types": "./src/migrations/index.ts",
+      "import": "./src/migrations/index.ts",
+      "default": "./src/migrations/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -b && tsc -p test",
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test:docker": "scripts/test.sh"
+  },
+  "dependencies": {
+    "@erp-ocr/migrate": "link:../../libs/migrate",
+    "@erp-ocr/schema": "link:../../libs/schema"
+  },
+  "devDependencies": {
+    "@jig-software/mongo-orm": "9.0.0",
+    "@jig-software/zod-bson": "2.0.0",
+    "@types/node": "catalog:",
+    "bson": "catalog:",
+    "mongodb": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@jig-software/mongo-orm": "^9.0.0",
+    "@jig-software/zod-bson": "^2.0.0",
+    "bson": "^7.3.1",
+    "mongodb": "^7.5.0",
+    "zod": "^4.4.3"
+  }
+}

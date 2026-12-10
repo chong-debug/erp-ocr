@@ -1,0 +1,38 @@
+{
+  "name": "@erp-ocr/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Durable service-owned scheduled and background jobs",
+  "license": "ISC",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b && tsc -p test",
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test:docker": "scripts/test.sh"
+  },
+  "devDependencies": {
+    "@agendajs/mongo-backend": "4.0.6",
+    "@jig-software/lifecycle": "3.1.0",
+    "@jig-software/logger": "1.1.0",
+    "@types/node": "catalog:",
+    "agenda": "6.2.9",
+    "mongodb": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@agendajs/mongo-backend": "^4.0.5",
+    "@jig-software/lifecycle": "^3.1.0",
+    "@jig-software/logger": "^1.1.0",
+    "agenda": "^6.2.8",
+    "mongodb": "^7.5.0",
+    "zod": "^4.4.3"
+  }
+}

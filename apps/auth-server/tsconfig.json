@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo"
+  },
+  "references": [
+    {
+      "path": "../../libs/contract/tsconfig.json"
+    },
+    {
+      "path": "../../libs/db/tsconfig.json"
+    },
+    {
+      "path": "../../libs/migrate/tsconfig.json"
+    },
+    {
+      "path": "../../libs/schema/tsconfig.json"
+    },
+    {
+      "path": "../../libs/http/tsconfig.json"
+    },
+    {
+      "path": "../../libs/jobs/tsconfig.json"
+    }
+  ],
+  "include": ["src/**/*"]
+}

@@ -1,0 +1,36 @@
+{
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "libs/schema"
+    },
+    {
+      "path": "libs/contract"
+    },
+    {
+      "path": "libs/db"
+    },
+    {
+      "path": "libs/http"
+    },
+    {
+      "path": "libs/migrate"
+    },
+    {
+      "path": "apps/core-server"
+    },
+    {
+      "path": "apps/auth-server"
+    },
+    {
+      "path": "apps/web-client"
+    },
+    {
+      "path": "apps/migrator"
+    },
+    {
+      "path": "libs/jobs"
+    }
+  ]
+}
