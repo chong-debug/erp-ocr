@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/DataTable.tsx
+msgid "Select all rows"
+msgstr "Select all rows"
+
+#: src/components/DataTable.tsx
+msgid "Expand"
+msgstr "Expand"
+
+#: src/components/DataTable.tsx
+msgid "Collapse row"
+msgstr "Collapse row"
+
+#: src/components/DataTable.tsx
+msgid "Select row"
+msgstr "Select row"
+
+#: src/components/DataTable.tsx
+msgid "Previous"
+msgstr "Previous"
+
+#: src/components/DataTable.tsx
+msgid "Next"
+msgstr "Next"
+
+#: src/components/DataTable.tsx
+msgid "Columns"
+msgstr "Columns"
+
+#: src/components/DataTable.tsx
+msgctxt "table"
+msgid "Loading…"
+msgstr "Loading…"
+
+#: src/components/DataTable.tsx
+msgid "Page {page} of {pageCount}"
+msgstr "Page {page} of {pageCount}"
+
+#: src/components/DataTable.tsx
+msgid "Pages"
+msgstr "Pages"
+
+#: src/components/DataTable.tsx
+msgid "Expand row"
+msgstr "Expand row"

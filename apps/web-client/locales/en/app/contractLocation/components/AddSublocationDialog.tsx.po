@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Closing time must be after opening time."
+msgstr "Closing time must be after opening time."
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Opening hours"
+msgstr "Opening hours"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Location type"
+msgstr "Location type"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Choose a type"
+msgstr "Choose a type"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Remarks"
+msgstr "Remarks"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "FS251 expiry date"
+msgstr "FS251 expiry date"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Opens"
+msgstr "Opens"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Location name"
+msgstr "Location name"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Add"
+msgstr "Add"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Closes"
+msgstr "Closes"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Division"
+msgstr "Division"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Organization"
+msgstr "Organization"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "This field is required."
+msgstr "This field is required."
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Inspection frequency"
+msgstr "Inspection frequency"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Adding…"
+msgstr "Adding…"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Add location"
+msgstr "Add location"
+
+#: src/app/contractLocation/components/AddSublocationDialog.tsx
+msgid "Location added."
+msgstr "Location added."

@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/layouts/ContractLayout.tsx
+msgid "This contract was not found."
+msgstr "This contract was not found."
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Document management"
+msgstr "Document management"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "FS251 upload"
+msgstr "FS251 upload"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Tender upload"
+msgstr "Tender upload"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Contract"
+msgstr "Contract"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Overview"
+msgstr "Overview"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Locations"
+msgstr "Locations"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Contractual locations"
+msgstr "Contractual locations"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "All contracts"
+msgstr "All contracts"
+
+#: src/layouts/ContractLayout.tsx
+msgid "Loading contract…"
+msgstr "Loading contract…"

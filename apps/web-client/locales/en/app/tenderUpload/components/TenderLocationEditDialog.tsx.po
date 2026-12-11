@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Set by geocoding; it cannot be edited here."
+msgstr "Set by geocoding; it cannot be edited here."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Longitude (WGS84)"
+msgstr "Longitude (WGS84)"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Department"
+msgstr "Department"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Enter longitude and latitude together, as numbers."
+msgstr "Enter longitude and latitude together, as numbers."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Set by extraction; it cannot be edited here."
+msgstr "Set by extraction; it cannot be edited here."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Contractual name"
+msgstr "Contractual name"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Geo address (display)"
+msgstr "Geo address (display)"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Fill in with the longitude."
+msgstr "Fill in with the longitude."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Saving…"
+msgstr "Saving…"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Category"
+msgstr "Category"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Item / contractual code"
+msgstr "Item / contractual code"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "District"
+msgstr "District"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Latitude (WGS84)"
+msgstr "Latitude (WGS84)"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Fill in with the latitude."
+msgstr "Fill in with the latitude."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "This field is required."
+msgstr "This field is required."
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Edit contractual location (draft)"
+msgstr "Edit contractual location (draft)"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Source page"
+msgstr "Source page"
+
+#: src/app/tenderUpload/components/TenderLocationEditDialog.tsx
+msgid "Geo score"
+msgstr "Geo score"

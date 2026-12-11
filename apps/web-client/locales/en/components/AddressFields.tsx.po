@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/AddressFields.tsx
+msgid "Chinese address 3"
+msgstr "Chinese address 3"
+
+#: src/components/AddressFields.tsx
+msgid "English address 1"
+msgstr "English address 1"
+
+#: src/components/AddressFields.tsx
+msgid "English address 3"
+msgstr "English address 3"
+
+#: src/components/AddressFields.tsx
+msgid "English address line 1 is required."
+msgstr "English address line 1 is required."
+
+#: src/components/AddressFields.tsx
+msgid "Chinese address 2"
+msgstr "Chinese address 2"
+
+#: src/components/AddressFields.tsx
+msgid "Chinese address line 1 is required."
+msgstr "Chinese address line 1 is required."
+
+#: src/components/AddressFields.tsx
+msgid "English address 2"
+msgstr "English address 2"
+
+#: src/components/AddressFields.tsx
+msgid "Chinese address 1"
+msgstr "Chinese address 1"

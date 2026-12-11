@@ -1,0 +1,60 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Adding a location clears the list's confirmation; confirm the list again afterwards."
+msgstr "新增地點會取消列表的確認狀態，之後請再次確認列表。"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Department"
+msgstr "部門"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual name"
+msgstr "合約地點名稱"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Add contractual location"
+msgstr "新增合約地點"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual location added."
+msgstr "已新增合約地點"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Add"
+msgstr "新增"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Mail cc"
+msgstr "郵件抄送"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Mail to"
+msgstr "收件人"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Region"
+msgstr "區域"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "This field is required."
+msgstr "此欄位為必填"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual code"
+msgstr "合約地點代碼"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Adding…"
+msgstr "新增中…"

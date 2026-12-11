@@ -11,6 +11,10 @@ msgstr ""
 msgid "Match"
 msgstr "配對"
 
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "The OCR PoC could not be reached. FS251 extraction still runs there."
+msgstr "無法連接 OCR PoC；FS251 提取仍在該處執行。"
+
 #. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
@@ -43,6 +47,14 @@ msgstr "上傳中…"
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "No FS251 files are being processed."
 msgstr "沒有正在處理的 FS251 檔案。"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Upload FS251 PDFs and review the extracted records."
+msgstr "上傳 FS251 PDF 並檢視提取的記錄。"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "FS251 upload"
+msgstr "FS251 上傳"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Add this contract to the OCR PoC"

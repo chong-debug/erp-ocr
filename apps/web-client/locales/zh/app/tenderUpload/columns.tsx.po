@@ -8,46 +8,37 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
+msgid "Extraction result"
+msgstr "提取結果"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "操作"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Current phase"
-msgstr "目前階段"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Status"
-msgstr "狀態"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "View"
-msgstr "檢視"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
 msgid "Delete"
 msgstr "刪除"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Document"
-msgstr "文件名稱"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Pages"
-msgstr "頁面進度"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
 msgid "Created"
 msgstr "建立時間"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Resume"
-msgstr "繼續"
+msgid "Edit"
+msgstr "編輯"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Current phase"
+msgstr "目前階段"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Page progress"
+msgstr "頁數進度"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Status"
+msgstr "狀態"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Document name"
+msgstr "文件名稱"

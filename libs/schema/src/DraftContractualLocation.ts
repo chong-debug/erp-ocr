@@ -1,9 +1,10 @@
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
+import { Geometry, StoredAddress } from './Location';
 import { TenderResultDataItem } from './tenderResultDataItem';
 
-/** saferp `DraftContractualLocation` without groups, address and geocoding. */
+/** saferp `DraftContractualLocation` without groups, teams and the ALS address match. */
 export const DraftContractualLocation = z.object({
   _id: objectId(),
   contractNumber: z.string(),
@@ -14,6 +15,12 @@ export const DraftContractualLocation = z.object({
   region: z.string(),
   district: z.string().nullish(),
   category: z.string().nullish(),
+  /** Entered during review; tender extraction reads no address. */
+  address: StoredAddress,
+  geoAddress: z.string().nullish(),
+  /** Set by geocoding, which is not ported; read-only. */
+  geoScore: z.number().nullish(),
+  geometry: Geometry.nullish(),
   /** Original parsed row; used to re-run normalization or audit. */
   rawData: TenderResultDataItem,
   sourcePage: z.string(),

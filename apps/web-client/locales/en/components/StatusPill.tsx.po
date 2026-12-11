@@ -8,6 +8,10 @@ msgstr ""
 "Language: en\n"
 
 #: src/components/StatusPill.tsx
+msgid "In use"
+msgstr "In use"
+
+#: src/components/StatusPill.tsx
 msgid "Failed"
 msgstr "Failed"
 
@@ -28,12 +32,20 @@ msgid "Action required"
 msgstr "Action required"
 
 #: src/components/StatusPill.tsx
+msgid "Not confirmed"
+msgstr "Not confirmed"
+
+#: src/components/StatusPill.tsx
 msgid "Unmatched"
 msgstr "Unmatched"
 
 #: src/components/StatusPill.tsx
 msgid "Matched"
 msgstr "Matched"
+
+#: src/components/StatusPill.tsx
+msgid "Confirmed"
+msgstr "Confirmed"
 
 #: src/components/StatusPill.tsx
 msgid "Starting"

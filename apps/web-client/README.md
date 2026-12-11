@@ -1,7 +1,9 @@
 # Web client
 
 The web client is a small React application built with Vite, TanStack, Jotai, UnoCSS and Lingui. It displays the API's
-typed liveness and readiness responses and the document OCR page (`/ocr`), which requires signing in at `/login`.
+typed liveness and readiness responses and the contract pages (`/contracts`), which require signing in at `/login`.
+Each contract has pages for its location overview, contractual locations, tender upload and FS251 upload; the old
+`/ocr` address redirects there.
 It has no separate API response model.
 
 From the repository root, install dependencies with `pnpm install`. Start the API server separately, then run:

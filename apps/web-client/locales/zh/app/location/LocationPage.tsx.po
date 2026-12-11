@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/location/LocationPage.tsx
+msgid "English address"
+msgstr "英文地址"
+
+#: src/app/location/LocationPage.tsx
+msgid "Within 3 months"
+msgstr "三個月內"
+
+#: src/app/location/LocationPage.tsx
+msgid "Location type"
+msgstr "地點類型"
+
+#: src/app/location/LocationPage.tsx
+msgid "Overview"
+msgstr "總覽"
+
+#: src/app/location/LocationPage.tsx
+msgid "Within 1 month"
+msgstr "一個月內"
+
+#: src/app/location/LocationPage.tsx
+msgctxt "FS251 expiry"
+msgid "All"
+msgstr "全部"
+
+#: src/app/location/LocationPage.tsx
+msgid "Contractual name"
+msgstr "合約地點名稱"
+
+#: src/app/location/LocationPage.tsx
+msgid "Location name"
+msgstr "地點名稱"
+
+#: src/app/location/LocationPage.tsx
+msgid "{totalItems} location(s)"
+msgstr "{totalItems} 個地點"
+
+#: src/app/location/LocationPage.tsx
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/app/location/LocationPage.tsx
+msgid "All sites of this contract."
+msgstr "此合約的所有地點。"
+
+#: src/app/location/LocationPage.tsx
+msgctxt "location type"
+msgid "All"
+msgstr "全部"
+
+#: src/app/location/LocationPage.tsx
+msgid "Expired"
+msgstr "已過期"
+
+#: src/app/location/LocationPage.tsx
+msgid "Chinese address"
+msgstr "中文地址"
+
+#: src/app/location/LocationPage.tsx
+msgid "No locations found. Sites are added under contractual locations, and FS251 matching will file them."
+msgstr "找不到地點。地點可在合約地點下新增，FS251 配對亦會將其歸檔。"
+
+#: src/app/location/LocationPage.tsx
+msgid "FS251 expiry"
+msgstr "FS251 到期日"
+
+#: src/app/location/LocationPage.tsx
+msgid "Search names, contractual names or codes, addresses…"
+msgstr "搜尋名稱、合約地點名稱或代碼、地址…"
+
+#: src/app/location/LocationPage.tsx
+msgid "FS251 expiry to"
+msgstr "FS251 到期日（之前）"
+
+#: src/app/location/LocationPage.tsx
+msgid "Contractual code"
+msgstr "合約地點代碼"
+
+#: src/app/location/LocationPage.tsx
+msgid "FS251 expiry from"
+msgstr "FS251 到期日（之後）"

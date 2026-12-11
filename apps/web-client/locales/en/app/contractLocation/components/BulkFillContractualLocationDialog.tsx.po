@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Fill in at least one field."
+msgstr "Fill in at least one field."
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Department"
+msgstr "Department"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Bulk update"
+msgstr "Bulk update"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Update"
+msgstr "Update"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Updating…"
+msgstr "Updating…"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Updates {selectedCount} contractual location(s). Only filled fields change."
+msgstr "Updates {selectedCount} contractual location(s). Only filled fields change."
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Mail cc"
+msgstr "Mail cc"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Mail to"
+msgstr "Mail to"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Region"
+msgstr "Region"

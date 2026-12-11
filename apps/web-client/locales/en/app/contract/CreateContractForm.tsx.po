@@ -7,22 +7,22 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Create contract"
 msgstr "Create contract"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Job number"
 msgstr "Job number"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Contract name"
 msgstr "Contract name"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Cancel"
 msgstr "Cancel"

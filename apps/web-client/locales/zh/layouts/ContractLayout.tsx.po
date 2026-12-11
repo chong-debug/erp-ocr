@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/layouts/ContractLayout.tsx
+msgid "This contract was not found."
+msgstr "找不到此合約。"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Document management"
+msgstr "文件處理"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "FS251 upload"
+msgstr "FS251 上傳"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Tender upload"
+msgstr "標書上傳"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Contract"
+msgstr "合約"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Overview"
+msgstr "總覽"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Locations"
+msgstr "地點"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "Contractual locations"
+msgstr "合約地點"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "All contracts"
+msgstr "全部合約"
+
+#: src/layouts/ContractLayout.tsx
+msgid "Loading contract…"
+msgstr "正在載入合約…"

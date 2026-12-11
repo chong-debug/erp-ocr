@@ -8,25 +8,43 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "List in use"
-msgstr "List in use"
+msgctxt "tender tab"
+msgid "Finished"
+msgstr "Finished"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Tender PDFs"
-msgstr "Tender PDFs"
+msgid "Upload again"
+msgstr "Upload again"
+
+#. placeholder {0}: job.pagesProcessed
+#. placeholder {1}: job.totalPages
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{0} / {1} pages"
+msgstr "{0} / {1} pages"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "Processing"
-msgstr "Processing"
+msgid "Department"
+msgstr "Department"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Confirm list"
-msgstr "Confirm list"
+msgid "Upload tender PDFs and review jobs in progress and finished."
+msgstr "Upload tender PDFs and review jobs in progress and finished."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Choose the tender PDFs. The location schedule is extracted for you to review and confirm."
-msgstr "Choose the tender PDFs. The location schedule is extracted for you to review and confirm."
+msgid "The job's progress could not be read."
+msgstr "The job's progress could not be read."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Choose one or more tender PDFs. Location data is extracted for you to review before it is saved."
+msgstr "Choose one or more tender PDFs. Location data is extracted for you to review before it is saved."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Address"
+msgstr "Address"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgctxt "tender"
@@ -34,71 +52,119 @@ msgid "Loading…"
 msgstr "Loading…"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "No tender is being processed."
-msgstr "No tender is being processed."
+msgid "Review and upload to contract"
+msgstr "Review and upload to contract"
 
-#. placeholder {0}: result?.locationCount ?? 0
+#. placeholder {0}: job.documentName
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Document: {0}"
+msgstr "Document: {0}"
+
+#. placeholder {0}: locations?.length ?? 0
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Extraction preview ({0} locations)"
 msgstr "Extraction preview ({0} locations)"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "List confirmed"
-msgstr "List confirmed"
+msgid "Start again"
+msgstr "Start again"
 
-#. placeholder {0}: locations?.length ?? 0
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Contract locations ({0})"
-msgstr "Contract locations ({0})"
+msgid "Item no."
+msgstr "Item no."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Remove this finished job record, its draft locations and uploaded files?"
+msgstr "Remove this finished job record, its draft locations and uploaded files?"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Processing progress"
+msgstr "Processing progress"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "No uploads are being processed."
+msgstr "No uploads are being processed."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Delete this tender job, its draft locations and uploaded files?"
 msgstr "Delete this tender job, its draft locations and uploaded files?"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Use this list"
-msgstr "Use this list"
+msgid "District"
+msgstr "District"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submitting…"
 msgstr "Submitting…"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "No finished jobs yet."
-msgstr "No finished jobs yet."
+msgid "Sync progress"
+msgstr "Sync progress"
+
+#. placeholder {0}: done.jobs?.length ?? 0
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{0} tender(s)"
+msgstr "{0} tender(s)"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "Finished jobs"
-msgstr "Finished jobs"
+msgid "Venue name"
+msgstr "Venue name"
+
+#. placeholder {0}: job.errorMessage
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Processing failed: {0}"
+msgstr "Processing failed: {0}"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Submit a tender to see extracted locations."
-msgstr "Submit a tender to see extracted locations."
+msgctxt "tender tab"
+msgid "Upload"
+msgstr "Upload"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Upload tender PDF"
-msgstr "Upload tender PDF"
+msgid "Choose PDF files (several allowed)"
+msgstr "Choose PDF files (several allowed)"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Extraction preview"
-msgstr "Extraction preview"
+msgid "No finished tenders."
+msgstr "No finished tenders."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Resume"
+msgstr "Resume"
+
+#. placeholder {0}: files.length
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submit tender ({0})"
+msgstr "Submit tender ({0})"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "No locations were extracted."
 msgstr "No locations were extracted."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Tender upload"
+msgstr "Tender upload"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submit tender"
 msgstr "Submit tender"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "No locations adopted yet."
-msgstr "No locations adopted yet."
+msgid "Choose tender PDF files"
+msgstr "Choose tender PDF files"
 
-#. placeholder {0}: formatDate(job.createdAt.toISOString())
-#. placeholder {1}: job.documentName
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Extracted {0} from {1}"
-msgstr "Extracted {0} from {1}"
+msgid "Syncing…"
+msgstr "Syncing…"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Contract number: {contractNumber}"
+msgstr "Contract number: {contractNumber}"

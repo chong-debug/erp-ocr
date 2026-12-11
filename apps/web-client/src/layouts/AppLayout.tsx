@@ -20,13 +20,13 @@ export function AppLayout() {
         </div>
         <nav className="flex min-w-0 items-center gap-1 sm:pl-2">
           {[
-            { to: '/', label: t`System` },
-            { to: '/ocr', label: t({ message: 'Document OCR', context: 'navigation' }) },
+            { to: '/', label: t`System`, exact: true },
+            { to: '/contracts', label: t({ message: 'Contracts', context: 'navigation' }), exact: false },
           ].map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              activeOptions={{ exact: true, includeSearch: false }}
+              activeOptions={{ exact: item.exact, includeSearch: false }}
               className="whitespace-nowrap rounded-md px-3 py-1.5 text-md text-fg-muted no-underline hover:bg-bg-hover hover:text-fg"
               activeProps={{ className: 'bg-bg-active text-fg' }}
             >

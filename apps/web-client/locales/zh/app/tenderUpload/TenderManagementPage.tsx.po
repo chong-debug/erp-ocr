@@ -8,25 +8,43 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "List in use"
-msgstr "使用中的列表"
+msgctxt "tender tab"
+msgid "Finished"
+msgstr "已完成"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Tender PDFs"
-msgstr "標書 PDF"
+msgid "Upload again"
+msgstr "重新上傳"
+
+#. placeholder {0}: job.pagesProcessed
+#. placeholder {1}: job.totalPages
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{0} / {1} pages"
+msgstr "{0} / {1} 頁"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "Processing"
-msgstr "處理中"
+msgid "Department"
+msgstr "部門"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Confirm list"
-msgstr "確認列表"
+msgid "Upload tender PDFs and review jobs in progress and finished."
+msgstr "上傳標書 PDF 並檢視未完成處理與已完成列表"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Choose the tender PDFs. The location schedule is extracted for you to review and confirm."
-msgstr "選擇標書 PDF。系統會提取地點表，供你檢查及確認。"
+msgid "The job's progress could not be read."
+msgstr "無法讀取任務進度。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Delete"
+msgstr "刪除"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Choose one or more tender PDFs. Location data is extracted for you to review before it is saved."
+msgstr "選擇一個或多個標書 PDF。系統會提取地點資料，供你在儲存前檢視。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Address"
+msgstr "地址"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgctxt "tender"
@@ -34,71 +52,119 @@ msgid "Loading…"
 msgstr "載入中…"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "No tender is being processed."
-msgstr "沒有正在處理的標書。"
+msgid "Review and upload to contract"
+msgstr "檢視並上傳至合約"
 
-#. placeholder {0}: result?.locationCount ?? 0
+#. placeholder {0}: job.documentName
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Document: {0}"
+msgstr "文件：{0}"
+
+#. placeholder {0}: locations?.length ?? 0
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Extraction preview ({0} locations)"
 msgstr "提取結果預覽（共 {0} 個地點）"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "List confirmed"
-msgstr "列表已確認"
+msgid "Start again"
+msgstr "重新開始"
 
-#. placeholder {0}: locations?.length ?? 0
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Contract locations ({0})"
-msgstr "合約地點（{0}）"
+msgid "Item no."
+msgstr "項目編號"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Remove this finished job record, its draft locations and uploaded files?"
+msgstr "要刪除此已完成任務記錄、其草稿地點及已上傳檔案嗎？"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Processing progress"
+msgstr "處理進度"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "No uploads are being processed."
+msgstr "目前沒有處理中的上傳。"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Delete this tender job, its draft locations and uploaded files?"
 msgstr "刪除此標書工作、其草稿地點及已上載的檔案？"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Use this list"
-msgstr "採用此列表"
+msgid "District"
+msgstr "地區"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submitting…"
 msgstr "提交中…"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "No finished jobs yet."
-msgstr "尚未有已完成的工作。"
+msgid "Sync progress"
+msgstr "同步進度"
+
+#. placeholder {0}: done.jobs?.length ?? 0
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{0} tender(s)"
+msgstr "{0} 個標書"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender"
-msgid "Finished jobs"
-msgstr "已完成工作"
+msgid "Venue name"
+msgstr "場地名稱"
+
+#. placeholder {0}: job.errorMessage
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Processing failed: {0}"
+msgstr "處理失敗：{0}"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Submit a tender to see extracted locations."
-msgstr "提交標書後即可查看提取的地點。"
+msgctxt "tender tab"
+msgid "Upload"
+msgstr "上傳"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Upload tender PDF"
-msgstr "上傳標書 PDF"
+msgid "Choose PDF files (several allowed)"
+msgstr "選擇 PDF 檔案（可多選）"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Extraction preview"
-msgstr "提取結果預覽"
+msgid "No finished tenders."
+msgstr "尚無已完成的標書。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Region"
+msgstr "區域"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Resume"
+msgstr "繼續"
+
+#. placeholder {0}: files.length
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submit tender ({0})"
+msgstr "提交標書（{0}）"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "No locations were extracted."
 msgstr "未有提取任何地點。"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Tender upload"
+msgstr "標書上傳"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submit tender"
 msgstr "提交標書"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "No locations adopted yet."
-msgstr "尚未採用任何地點。"
+msgid "Choose tender PDF files"
+msgstr "選擇標書 PDF 檔案"
 
-#. placeholder {0}: formatDate(job.createdAt.toISOString())
-#. placeholder {1}: job.documentName
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Extracted {0} from {1}"
-msgstr "於 {0} 提取自 {1}"
+msgid "Syncing…"
+msgstr "同步中…"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Contract number: {contractNumber}"
+msgstr "合約編號：{contractNumber}"

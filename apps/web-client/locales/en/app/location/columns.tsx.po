@@ -1,0 +1,108 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/location/columns.tsx
+msgid "Thu"
+msgstr "Thu"
+
+#: src/app/location/columns.tsx
+msgid "Wed"
+msgstr "Wed"
+
+#: src/app/location/columns.tsx
+msgid "Opening hours"
+msgstr "Opening hours"
+
+#: src/app/location/columns.tsx
+msgid "Location type"
+msgstr "Location type"
+
+#: src/app/location/columns.tsx
+msgid "Remarks"
+msgstr "Remarks"
+
+#: src/app/location/columns.tsx
+msgid "Certificates"
+msgstr "Certificates"
+
+#: src/app/location/columns.tsx
+msgid "FS251 expiry date"
+msgstr "FS251 expiry date"
+
+#: src/app/location/columns.tsx
+msgid "Sun"
+msgstr "Sun"
+
+#: src/app/location/columns.tsx
+msgid "Contractual name"
+msgstr "Contractual name"
+
+#: src/app/location/columns.tsx
+msgid "Location name"
+msgstr "Location name"
+
+#: src/app/location/columns.tsx
+msgid "Mon"
+msgstr "Mon"
+
+#: src/app/location/columns.tsx
+msgid "Next quarter inspection"
+msgstr "Next quarter inspection"
+
+#: src/app/location/columns.tsx
+msgid "Quarterly inspection"
+msgstr "Quarterly inspection"
+
+#: src/app/location/columns.tsx
+msgid "Previous quarter inspection"
+msgstr "Previous quarter inspection"
+
+#: src/app/location/columns.tsx
+msgid "Annual inspection"
+msgstr "Annual inspection"
+
+#: src/app/location/columns.tsx
+msgid "Current quarter inspection"
+msgstr "Current quarter inspection"
+
+#: src/app/location/columns.tsx
+msgid "Report copies"
+msgstr "Report copies"
+
+#: src/app/location/columns.tsx
+msgid "Sat"
+msgstr "Sat"
+
+#: src/app/location/columns.tsx
+msgid "Division"
+msgstr "Division"
+
+#: src/app/location/columns.tsx
+msgid "Organization"
+msgstr "Organization"
+
+#: src/app/location/columns.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/location/columns.tsx
+msgid "Tue"
+msgstr "Tue"
+
+#: src/app/location/columns.tsx
+msgid "Fri"
+msgstr "Fri"
+
+#: src/app/location/columns.tsx
+msgid "Inspection frequency"
+msgstr "Inspection frequency"
+
+#: src/app/location/columns.tsx
+msgid "Contractual code"
+msgstr "Contractual code"

@@ -14,3 +14,4 @@ export * from './TenderOcr';
 export * from './tenderResultDataItem';
 export * from './DraftContractualLocation';
 export * from './ContractualLocation';
+export * from './Location';

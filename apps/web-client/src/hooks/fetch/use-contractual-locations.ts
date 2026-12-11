@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import type { ContractualLocationWithLocationsQuery } from '@erp-ocr/contract/core';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
@@ -6,15 +7,30 @@ import { coreServerClient, unwrap } from '../../lib/core-server/client';
 export const contractualLocationKeys = {
   all: ['contractualLocations'] as const,
   contract: (contractId: string) => [...contractualLocationKeys.all, contractId] as const,
+  groups: (contractId: string, query: object) =>
+    [...contractualLocationKeys.contract(contractId), 'groups', query] as const,
 };
 
-export function useContractualLocations(contractId: string) {
-  const query = useQuery({
-    queryKey: contractualLocationKeys.contract(contractId),
+export type LocationGroupsQuery = Omit<ContractualLocationWithLocationsQuery, 'contract'>;
+
+/** One page of contractual locations with their sites; the previous page stays shown while the next loads. */
+export function useLocationGroups(contractId: string, query: LocationGroupsQuery) {
+  const result = useQuery({
+    queryKey: contractualLocationKeys.groups(contractId, query),
     queryFn: () =>
       unwrap(
-        coreServerClient.contractualLocation.actions.getContractualLocations({ contract: new ObjectId(contractId) }),
+        coreServerClient.contractualLocation.actions.getLocationGroups({
+          ...query,
+          contract: new ObjectId(contractId),
+        }),
       ),
+    placeholderData: keepPreviousData,
   });
-  return { locations: query.data, loading: query.isPending, error: query.error, refetch: query.refetch };
+  return {
+    groups: result.data?.groups,
+    totalGroups: result.data?.totalGroups ?? 0,
+    loading: result.isFetching,
+    error: result.error,
+    refetch: result.refetch,
+  };
 }

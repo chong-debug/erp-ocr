@@ -3,6 +3,7 @@ import {
   AuthorizationAuditEventRepository,
   ContractualLocationRepository,
   DraftContractualLocationRepository,
+  LocationRepository,
   ServiceContractRepository,
   TenderJobProgressRepository,
   UserFileRepository,
@@ -42,4 +43,5 @@ export const DbServices = [
   MongoDI.repository('tenderJobProgress', TenderJobProgressRepository),
   MongoDI.repository('draftContractualLocations', DraftContractualLocationRepository),
   MongoDI.repository('contractualLocations', ContractualLocationRepository),
+  MongoDI.repository('locations', LocationRepository),
 ];

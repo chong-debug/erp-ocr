@@ -9,3 +9,4 @@ export * from './UserFileProvider';
 export * from './ServiceContractProvider';
 export * from './ContractualLocationProvider';
 export * from './TenderJobProgressService';
+export * from './LocationProvider';

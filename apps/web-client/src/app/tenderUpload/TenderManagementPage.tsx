@@ -1,4 +1,4 @@
-import type { ServiceContract, TenderJobProgressResult } from '@erp-ocr/schema';
+import type { TenderJobProgressResult } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
@@ -6,218 +6,344 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass, primaryButtonClass } from '../../components/buttonStyles';
 import { DataTable } from '../../components/DataTable';
 import { FilePicker } from '../../components/FilePicker';
+import { PageShell } from '../../components/PageShell';
 import { Muted, Section } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
-import { useContractualLocationActions } from '../../hooks/actions/use-contractual-location-actions';
 import { useTenderActions } from '../../hooks/actions/use-tender-actions';
-import { useContractualLocations } from '../../hooks/fetch/use-contractual-locations';
-import { isActiveJob, useTenderJobDraftLocations, useTenderJobs } from '../../hooks/fetch/use-tender-jobs';
-import { useFormatDate } from '../../hooks/use-format-date';
-import { createJobColumns } from './columns';
-import { createContractualLocationColumns, createDraftLocationColumns } from './locationColumns';
+import { useTenderJob, useTenderJobDraftLocations, useTenderJobs } from '../../hooks/fetch/use-tender-jobs';
+import { useJobColumns } from './columns';
+import { TenderJobEditDialog } from './components/TenderJobEditDialog';
 
-function JobProgressBar({ job }: { job: TenderJobProgressResult }) {
-  const percent = job.totalPages > 0 ? Math.round((job.pagesProcessed / job.totalPages) * 100) : 0;
-  return (
-    <div className="rounded-md border border-border bg-bg-subtle p-3">
-      <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-        <span className="min-w-0 truncate text-fg-muted">
-          {job.documentName} · {job.currentPhase}
-        </span>
-        <StatusPill status={job.status} />
-      </div>
-      <div className="h-2 w-full overflow-hidden rounded-pill bg-bg-active">
-        {job.totalPages > 0 ? (
-          <div className="h-2 rounded-pill bg-accent duration-normal" style={{ width: `${percent}%` }} />
-        ) : (
-          <div className="h-2 w-1/3 animate-pulse rounded-pill bg-accent" />
-        )}
-      </div>
-    </div>
-  );
-}
+type TenderTab = 'upload' | 'done';
 
-function ExtractionPreview({
-  job,
-  locked,
-  onAdopt,
+const percent = (job: TenderJobProgressResult) =>
+  job.totalPages > 0 ? Math.round((job.pagesProcessed / job.totalPages) * 100) : 0;
+
+/**
+ * Tender PDF upload and extraction, after the dashboard's `TenderManagementPage`: the upload tab submits PDFs and
+ * follows their processing; the finished tab opens a job's drafts for review and upload to the contract.
+ */
+export function TenderManagementPage({
+  contractId,
+  tab,
+  onTabChange,
 }: {
-  job: TenderJobProgressResult;
-  locked: boolean;
-  onAdopt: () => void;
+  contractId: string;
+  tab: TenderTab;
+  onTabChange: (tab: TenderTab) => void;
 }) {
   const { t } = useLingui();
-  const formatDate = useFormatDate();
-  const { locations, loading, error } = useTenderJobDraftLocations(job.jobId);
-  const result = job.result;
+  const [editJob, setEditJob] = useState<TenderJobProgressResult>();
+  const tabs: { id: TenderTab; label: string }[] = [
+    { id: 'upload', label: t({ message: 'Upload', context: 'tender tab' }) },
+    { id: 'done', label: t({ message: 'Finished', context: 'tender tab' }) },
+  ];
+
   return (
-    <Section
-      title={t`Extraction preview (${result?.locationCount ?? 0} locations)`}
-      actions={
-        result && (
-          <div className="flex items-center gap-2">
-            <StatusPill status={result.status} />
+    <PageShell title={t`Tender upload`} description={t`Upload tender PDFs and review jobs in progress and finished.`}>
+      <div className="rounded-lg border border-border bg-surface shadow-sm">
+        <div role="tablist" className="flex border-b border-border">
+          {tabs.map((item) => (
             <button
+              key={item.id}
               type="button"
-              className={buttonClass}
-              disabled={locked || result.status !== 'review_required' || !!job.adoptedAt}
-              onClick={onAdopt}
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => onTabChange(item.id)}
+              className={`flex-1 cursor-pointer border-0 border-b-2 bg-transparent px-4 py-3 text-md font-500 ${
+                tab === item.id ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg'
+              }`}
             >
-              {job.adoptedAt ? t`List in use` : t`Use this list`}
+              {item.label}
             </button>
-          </div>
-        )
-      }
-    >
-      <p className="mb-3 mt-0 text-sm text-fg-muted">
-        {t`Extracted ${formatDate(job.createdAt.toISOString())} from ${job.documentName}`}
-      </p>
-      {result?.warnings.map((warning) => (
-        <p key={warning} className="mb-2 mt-0 text-sm text-warning">
-          ⚑ {warning}
-        </p>
-      ))}
-      {error ? (
-        <ApiErrorAlert error={error} />
-      ) : (
-        <DataTable
-          columns={createDraftLocationColumns()}
-          rows={locations}
-          rowKey={(draft) => draft._id.toHexString()}
-          empty={loading ? t({ message: 'Loading…', context: 'tender' }) : t`No locations were extracted.`}
-        />
-      )}
-    </Section>
+          ))}
+        </div>
+        <div role="tabpanel" className="p-4">
+          {tab === 'upload' ? (
+            <UploadTab contractId={contractId} onReview={setEditJob} />
+          ) : (
+            <DoneTab contractId={contractId} onEdit={setEditJob} />
+          )}
+        </div>
+      </div>
+      {editJob && <TenderJobEditDialog key={editJob.jobId} job={editJob} onClose={() => setEditJob(undefined)} />}
+    </PageShell>
   );
 }
 
-/** Tender PDF upload and location extraction, after the dashboard's `TenderManagementPage`. */
-export function TenderManagementPage({ contract }: { contract: ServiceContract }) {
+function UploadTab({ contractId, onReview }: { contractId: string; onReview: (job: TenderJobProgressResult) => void }) {
   const { t } = useLingui();
-  const formatDate = useFormatDate();
-  const contractId = contract._id.toHexString();
   const [files, setFiles] = useState<File[]>([]);
-  const [viewJobId, setViewJobId] = useState<string>();
+  const [jobId, setJobId] = useState<string>();
+  const actions = useTenderActions();
   const inProgress = useTenderJobs('in-progress', contractId);
-  const done = useTenderJobs('done', contractId);
-  const { locations, error: locationsError } = useContractualLocations(contractId);
-  const { submitJob, resumeJob, deleteJobProgress, adoptJobDraftLocations, pendingJobId, isLoading, error } =
-    useTenderActions();
-  const confirmAction = useContractualLocationActions();
-
-  const activeJobs = inProgress.jobs?.filter(isActiveJob) ?? [];
-  const failedJobs = inProgress.jobs?.filter((job) => job.status === 'failed') ?? [];
-  const previewJob = done.jobs?.find((job) => job.jobId === viewJobId) ?? done.jobs?.[0];
-  const confirmed = !!contract.locationsConfirmedAt;
-  // Actions fail visibly instead of rejecting unhandled; the hook keeps the error for display.
+  const { job, error: jobError } = useTenderJob(jobId);
+  const phase = !jobId
+    ? 'idle'
+    : jobError || job?.status === 'failed'
+      ? 'error'
+      : job?.status === 'done'
+        ? 'done'
+        : 'processing';
+  const working = actions.isSubmitting || phase === 'processing';
   const run = (action: Promise<unknown>) => void action.catch(() => undefined);
-  const jobColumns = createJobColumns({
-    formatDate,
-    pendingJobId,
-    onView: (job) => setViewJobId(job.jobId),
-    onResume: (job) => run(resumeJob(job.jobId)),
-    onDelete: (job) => {
-      if (window.confirm(t`Delete this tender job, its draft locations and uploaded files?`)) {
-        run(deleteJobProgress(job.jobId));
-      }
-    },
-  });
+
+  const submit = () =>
+    run(
+      actions.submitJob(contractId, files).then(({ jobId: submitted }) => {
+        setJobId(submitted);
+      }),
+    );
+  const reset = () => {
+    setJobId(undefined);
+    setFiles([]);
+    actions.resetActionState();
+  };
 
   return (
     <div>
-      <Section title={t`Upload tender PDF`}>
-        <p className="mb-4 mt-0 text-fg-muted">
-          {t`Choose the tender PDFs. The location schedule is extracted for you to review and confirm.`}
-        </p>
+      <p className="mb-4 mt-0 text-fg-muted">
+        {t`Choose one or more tender PDFs. Location data is extracted for you to review before it is saved.`}
+      </p>
+      <Section title={t`Choose tender PDF files`}>
         <FilePicker
           id="tender-pdf-upload"
-          label={t`Tender PDFs`}
+          label={t`Choose PDF files (several allowed)`}
           accept=".pdf,application/pdf"
           multiple
           files={files}
-          disabled={isLoading}
+          disabled={working || phase === 'done'}
           onChange={setFiles}
         />
         <button
           type="button"
           className={primaryButtonClass}
-          disabled={files.length === 0 || isLoading}
-          onClick={() => run(submitJob(contractId, files).then(() => setFiles([])))}
+          disabled={files.length === 0 || working || phase === 'done'}
+          onClick={submit}
         >
-          {isLoading ? t`Submitting…` : t`Submit tender`}
+          {actions.isSubmitting
+            ? t`Submitting…`
+            : files.length > 0
+              ? t`Submit tender (${files.length})`
+              : t`Submit tender`}
         </button>
-        <ApiErrorAlert error={error} />
+        <ApiErrorAlert error={actions.error} />
       </Section>
-
-      <Section title={t({ message: 'Processing', context: 'tender' })}>
-        {inProgress.error ? (
-          <ApiErrorAlert error={inProgress.error} />
-        ) : activeJobs.length === 0 && failedJobs.length === 0 ? (
-          <Muted>{t`No tender is being processed.`}</Muted>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {activeJobs.map((job) => (
-              <JobProgressBar key={job.jobId} job={job} />
-            ))}
-            {failedJobs.length > 0 && <DataTable columns={jobColumns} rows={failedJobs} rowKey={(job) => job.jobId} />}
-          </div>
-        )}
-      </Section>
-
-      {previewJob ? (
-        <ExtractionPreview
-          key={previewJob.jobId}
-          job={previewJob}
-          locked={isLoading}
-          onAdopt={() => run(adoptJobDraftLocations(previewJob.jobId))}
-        />
-      ) : (
-        <Section title={t`Extraction preview`}>
-          <Muted>{t`Submit a tender to see extracted locations.`}</Muted>
-        </Section>
-      )}
 
       <Section
-        title={t`Contract locations (${locations?.length ?? 0})`}
+        title={t`Processing progress`}
         actions={
-          <div className="flex items-center gap-2">
-            <StatusPill status={confirmed ? 'done' : 'awaiting_review'} />
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={confirmAction.isLoading || confirmed || !locations?.length}
-              onClick={() => run(confirmAction.confirmContractualLocations(contractId))}
-            >
-              {confirmed ? t`List confirmed` : t`Confirm list`}
-            </button>
-          </div>
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={inProgress.fetching}
+            onClick={() => void inProgress.refetch()}
+          >
+            {inProgress.fetching ? t`Syncing…` : t`Sync progress`}
+          </button>
         }
       >
-        {locationsError ? (
-          <ApiErrorAlert error={locationsError} />
+        {inProgress.error ? (
+          <ApiErrorAlert error={inProgress.error} />
+        ) : inProgress.loading ? (
+          <Muted>{t({ message: 'Loading…', context: 'tender' })}</Muted>
+        ) : !inProgress.jobs?.length ? (
+          <Muted>{t`No uploads are being processed.`}</Muted>
         ) : (
-          <DataTable
-            columns={createContractualLocationColumns()}
-            rows={locations}
-            rowKey={(location) => location._id.toHexString()}
-            empty={locations ? t`No locations adopted yet.` : undefined}
-          />
+          <div className="flex flex-col gap-3">
+            {inProgress.jobs.map((item) => (
+              <ProgressCard
+                key={item.jobId}
+                job={item}
+                busy={actions.pendingJobId === item.jobId}
+                onResume={() => run(actions.resumeJob(item.jobId))}
+                onDelete={() => {
+                  if (window.confirm(t`Delete this tender job, its draft locations and uploaded files?`))
+                    run(actions.deleteJobProgress(item.jobId));
+                }}
+              />
+            ))}
+          </div>
         )}
-        <ApiErrorAlert error={confirmAction.error} />
       </Section>
 
-      <Section title={t({ message: 'Finished jobs', context: 'tender' })}>
-        {done.error ? (
-          <ApiErrorAlert error={done.error} />
-        ) : (
-          <DataTable
-            columns={jobColumns}
-            rows={done.jobs}
-            rowKey={(job) => job.jobId}
-            empty={done.jobs ? t({ message: 'No finished jobs yet.', context: 'tender' }) : undefined}
-          />
-        )}
-      </Section>
+      {phase === 'done' && job && <ExtractionPreview job={job} onReset={reset} onReview={() => onReview(job)} />}
+      {phase === 'error' && (
+        <div className="mt-4">
+          <div role="alert" className="mb-4 rounded-md bg-danger-soft p-4 text-danger">
+            ✗ {job?.errorMessage ? t`Processing failed: ${job.errorMessage}` : t`The job's progress could not be read.`}
+          </div>
+          <ApiErrorAlert error={jobError} />
+          <button type="button" className={buttonClass} onClick={reset}>
+            {t`Start again`}
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+function ProgressCard({
+  job,
+  busy,
+  onResume,
+  onDelete,
+}: {
+  job: TenderJobProgressResult;
+  busy: boolean;
+  onResume: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useLingui();
+  const failed = job.status === 'failed';
+  const value = percent(job);
+  return (
+    <div className="rounded-md border border-border bg-bg-subtle p-3">
+      <div className="mb-2 flex items-center justify-between gap-3 text-sm text-fg-muted">
+        <span className="flex min-w-0 items-center gap-2">
+          <StatusPill status={job.status} />
+          <span className="truncate">{job.currentPhase}</span>
+        </span>
+        <span className="whitespace-nowrap tabular-nums">{t`${job.pagesProcessed} / ${job.totalPages} pages`}</span>
+      </div>
+      <div className="h-3 w-full overflow-hidden rounded-pill bg-bg-active">
+        {job.totalPages > 0 || failed ? (
+          <div
+            className={`h-3 rounded-pill duration-normal ${failed ? 'bg-danger' : 'bg-accent'}`}
+            style={{ width: `${failed && !job.totalPages ? 100 : value}%` }}
+          />
+        ) : (
+          <div className="h-3 w-1/3 animate-pulse rounded-pill bg-accent" />
+        )}
+      </div>
+      <p className="mb-0 mt-1 text-right text-xs text-fg-muted">{value}%</p>
+      <p className="mb-0 mt-2 text-sm text-fg-muted">{t`Document: ${job.documentName}`}</p>
+      {failed && (
+        <>
+          {job.errorMessage && <p className="mb-0 mt-2 text-sm text-danger">{job.errorMessage}</p>}
+          <div className="mt-2 flex gap-2">
+            <button type="button" className={buttonClass} disabled={busy} onClick={onResume}>
+              {t`Resume`}
+            </button>
+            <button type="button" className={buttonClass} disabled={busy} onClick={onDelete}>
+              {t`Delete`}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The submitted job's drafts, as the dashboard previews a finished upload. */
+function ExtractionPreview({
+  job,
+  onReset,
+  onReview,
+}: {
+  job: TenderJobProgressResult;
+  onReset: () => void;
+  onReview: () => void;
+}) {
+  const { t } = useLingui();
+  const { locations, loading, error } = useTenderJobDraftLocations(job.jobId);
+  const contractNumber = locations?.[0]?.contractNumber;
+  const heads = [t`Item no.`, t`Venue name`, t`District`, t`Region`, t`Department`, t`Address`];
+  return (
+    <Section title={t`Extraction preview (${locations?.length ?? 0} locations)`}>
+      {contractNumber && <p className="mb-3 mt-0 text-sm text-fg-muted">{t`Contract number: ${contractNumber}`}</p>}
+      {job.result && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <StatusPill status={job.result.status} />
+          {job.result.warnings.map((warning) => (
+            <span key={warning} className="text-warning">
+              ⚑ {warning}
+            </span>
+          ))}
+        </div>
+      )}
+      {error ? (
+        <ApiErrorAlert error={error} />
+      ) : (
+        <div className="mb-4 max-h-80 overflow-auto rounded-md border border-border">
+          <table className="w-full border-collapse text-sm">
+            <thead className="sticky top-0 bg-bg-subtle">
+              <tr>
+                {heads.map((head) => (
+                  <th key={head} className="border-b border-border px-3 py-2 text-left text-xs font-500 text-fg-muted">
+                    {head}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {locations?.map((draft) => (
+                <tr key={draft._id.toHexString()}>
+                  <td className="border-b border-border px-3 py-2">{draft.contractualCode || '—'}</td>
+                  <td className="border-b border-border px-3 py-2">{draft.contractualName}</td>
+                  <td className="border-b border-border px-3 py-2">{draft.district || '—'}</td>
+                  <td className="border-b border-border px-3 py-2">{draft.region}</td>
+                  <td className="border-b border-border px-3 py-2">{draft.department || '—'}</td>
+                  <td className="border-b border-border px-3 py-2 text-fg-muted">{draft.geoAddress || '—'}</td>
+                </tr>
+              ))}
+              {!locations?.length && (
+                <tr>
+                  <td colSpan={heads.length} className="px-3 py-6 text-center text-fg-muted">
+                    {loading ? t({ message: 'Loading…', context: 'tender' }) : t`No locations were extracted.`}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className={buttonClass} onClick={onReset}>
+          {t`Upload again`}
+        </button>
+        <button type="button" className={buttonClass} disabled={!locations?.length} onClick={onReview}>
+          {t`Review and upload to contract`}
+        </button>
+      </div>
+    </Section>
+  );
+}
+
+function DoneTab({ contractId, onEdit }: { contractId: string; onEdit: (job: TenderJobProgressResult) => void }) {
+  const { t } = useLingui();
+  const done = useTenderJobs('done', contractId);
+  const actions = useTenderActions();
+  const columns = useJobColumns({
+    pendingJobId: actions.pendingJobId,
+    onEdit,
+    onDelete: (job) => {
+      if (window.confirm(t`Remove this finished job record, its draft locations and uploaded files?`))
+        void actions.deleteJobProgress(job.jobId).catch(() => undefined);
+    },
+  });
+  if (done.error) {
+    return (
+      <div>
+        <ApiErrorAlert error={done.error} />
+        <button type="button" className={`${buttonClass} mt-3`} onClick={() => void done.refetch()}>
+          {t`Try again`}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <DataTable
+        maxHeight="max-h-[70vh]"
+        columns={columns}
+        rows={done.jobs}
+        rowKey={(job) => job.jobId}
+        loading={done.loading}
+        empty={t`No finished tenders.`}
+        total={t`${done.jobs?.length ?? 0} tender(s)`}
+      />
+      <ApiErrorAlert error={actions.error} />
+    </>
   );
 }

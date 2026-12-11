@@ -1,0 +1,259 @@
+import { LOCATION_GROUP_SORT_FIELDS } from '@erp-ocr/contract/core';
+import type { ContractualLocation, ContractualLocationWithLocations } from '@erp-ocr/schema';
+import { useLingui } from '@lingui/react/macro';
+import { type FormEvent, useState } from 'react';
+import { toast } from 'sonner';
+
+import { useAddressLabels } from '../../components/AddressFields';
+import { ApiErrorAlert } from '../../components/ApiErrorAlert';
+import { buttonClass } from '../../components/buttonStyles';
+import { DataTable, type DataTableSort, toSortSpec } from '../../components/DataTable';
+import { TextField } from '../../components/Field';
+import { Card, PageShell } from '../../components/PageShell';
+import { AdvancedSearchActions, KeywordSearch, SearchArea } from '../../components/SearchArea';
+import { StatusPill } from '../../components/StatusPill';
+import { useContractualLocationActions } from '../../hooks/actions/use-contractual-location-actions';
+import { useLocationGroups } from '../../hooks/fetch/use-contractual-locations';
+import { useServiceContract } from '../../hooks/fetch/use-service-contracts';
+import { useLocationGroupColumns } from './columns';
+import { AddContractualLocationDialog } from './components/AddContractualLocationDialog';
+import { AddSublocationDialog } from './components/AddSublocationDialog';
+import { BulkFillContractualLocationDialog } from './components/BulkFillContractualLocationDialog';
+
+const PER_PAGE = 10;
+
+interface Search {
+  keyword: string;
+  contractualName: string;
+  contractualCode: string;
+}
+
+const NO_SEARCH: Search = { keyword: '', contractualName: '', contractualCode: '' };
+
+/**
+ * A contract's contractual locations with the sites filed under each, after the dashboard's `ContractLocationPage`.
+ * The list's confirmation, which gates FS251 matching, is shown and set here.
+ */
+export function ContractLocationPage({ contractId }: { contractId: string }) {
+  const { t } = useLingui();
+  const { serviceContract } = useServiceContract(contractId);
+  const [search, setSearch] = useState<Search>(NO_SEARCH);
+  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<DataTableSort | undefined>({ id: 'contractualCode', desc: false });
+  const [selection, setSelection] = useState<Set<string>>(new Set());
+  const [adding, setAdding] = useState(false);
+  const [bulkFilling, setBulkFilling] = useState(false);
+  const [addLocationTo, setAddLocationTo] = useState<ContractualLocation>();
+  const actions = useContractualLocationActions();
+
+  const { groups, totalGroups, loading, error, refetch } = useLocationGroups(contractId, {
+    // A quick search replaces the advanced fields, as in the dashboard.
+    ...(search.keyword
+      ? { quickSearch: search.keyword }
+      : {
+          ...(search.contractualName && { contractualName: search.contractualName }),
+          ...(search.contractualCode && { contractualCode: search.contractualCode }),
+        }),
+    skip: (page - 1) * PER_PAGE,
+    limit: PER_PAGE,
+    sort: toSortSpec(sort, LOCATION_GROUP_SORT_FIELDS),
+  });
+  const columns = useLocationGroupColumns(setAddLocationTo);
+  const confirmed = !!serviceContract?.locationsConfirmedAt;
+
+  const applySearch = (next: Search) => {
+    setSearch(next);
+    setPage(1);
+    setSelection(new Set());
+  };
+
+  const bulkUpdate = async (patch: Parameters<typeof actions.bulkUpdateContractualLocations>[0]['patch']) => {
+    const ids = (groups ?? [])
+      .filter((group) => selection.has(group.contractualLocation._id.toHexString()))
+      .map((group) => group.contractualLocation._id);
+    const { updated, failed } = await actions.bulkUpdateContractualLocations({ ids, patch });
+    if (failed) toast.error(t`${failed} contractual location(s) could not be updated.`);
+    else toast.success(t`Updated ${updated} contractual location(s).`);
+    setSelection(new Set());
+  };
+
+  return (
+    <PageShell
+      title={t`Contractual locations`}
+      description={t`Manage the contract's locations and the sites filed under each.`}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill status={confirmed ? 'confirmed' : 'not_confirmed'} />
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={actions.isLoading || confirmed || totalGroups === 0}
+            title={t`Confirming marks the list final so FS251 matching can start.`}
+            onClick={() => void actions.confirmContractualLocations(contractId).catch(() => undefined)}
+          >
+            {confirmed ? t`List confirmed` : t`Confirm list`}
+          </button>
+        </div>
+      }
+    >
+      <ApiErrorAlert error={actions.error} />
+      <Card>
+        <SearchArea
+          baseSearch={
+            <KeywordSearch
+              value={search.keyword}
+              placeholder={t`Search contractual names or codes…`}
+              disabled={loading}
+              onSearch={(keyword) => applySearch({ ...NO_SEARCH, keyword })}
+            />
+          }
+        >
+          <AdvancedSearch
+            // Remount so the fields follow a quick search or clear.
+            key={`${search.contractualName}|${search.contractualCode}`}
+            value={search}
+            disabled={loading}
+            onSearch={(fields) => applySearch({ ...fields, keyword: '' })}
+            onClear={() => applySearch(NO_SEARCH)}
+          />
+        </SearchArea>
+        {error ? (
+          <div>
+            <ApiErrorAlert error={error} />
+            <button type="button" className={`${buttonClass} mt-3`} onClick={() => void refetch()}>
+              {t`Try again`}
+            </button>
+          </div>
+        ) : (
+          <DataTable<ContractualLocationWithLocations>
+            maxHeight="max-h-[70vh]"
+            columns={columns}
+            rows={groups}
+            rowKey={(group) => group.contractualLocation._id.toHexString()}
+            loading={loading}
+            empty={t`No contractual locations yet. Adopt a tender list or add one.`}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next ?? { id: 'contractualCode', desc: false });
+              setPage(1);
+              setSelection(new Set());
+            }}
+            selection={selection}
+            onSelectionChange={setSelection}
+            columnToggle
+            total={t`${totalGroups} contractual location(s)`}
+            paging={{ page, pageCount: Math.ceil(totalGroups / PER_PAGE), onPageChange: setPage }}
+            toolbar={
+              <>
+                {selection.size > 0 && <span className="text-sm text-accent">{t`${selection.size} selected`}</span>}
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={selection.size > 0}
+                  onClick={() => setAdding(true)}
+                >
+                  {t`Add contractual location`}
+                </button>
+                {selection.size > 0 && (
+                  <button type="button" className={buttonClass} onClick={() => setBulkFilling(true)}>
+                    {t`Bulk update (${selection.size})`}
+                  </button>
+                )}
+              </>
+            }
+            renderSubRow={(group) => <GroupLocations group={group} />}
+          />
+        )}
+      </Card>
+
+      <AddContractualLocationDialog open={adding} onClose={() => setAdding(false)} contractId={contractId} />
+      <BulkFillContractualLocationDialog
+        open={bulkFilling}
+        onClose={() => setBulkFilling(false)}
+        selectedCount={selection.size}
+        busy={actions.isLoading}
+        onUpdate={bulkUpdate}
+      />
+      {addLocationTo && (
+        <AddSublocationDialog
+          key={addLocationTo._id.toHexString()}
+          contractualLocation={addLocationTo}
+          onClose={() => setAddLocationTo(undefined)}
+        />
+      )}
+    </PageShell>
+  );
+}
+
+function AdvancedSearch({
+  value,
+  disabled,
+  onSearch,
+  onClear,
+}: {
+  value: Search;
+  disabled: boolean;
+  onSearch: (fields: Search) => void;
+  onClear: () => void;
+}) {
+  const { t } = useLingui();
+  const [contractualName, setContractualName] = useState(value.contractualName);
+  const [contractualCode, setContractualCode] = useState(value.contractualCode);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onSearch({ keyword: '', contractualName: contractualName.trim(), contractualCode: contractualCode.trim() });
+  };
+  return (
+    <form onSubmit={submit}>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <TextField label={t`Contractual name`} value={contractualName} onChange={setContractualName} />
+        <TextField label={t`Contractual code`} value={contractualCode} onChange={setContractualCode} />
+      </div>
+      <AdvancedSearchActions
+        disabled={disabled}
+        onClear={() => {
+          setContractualName('');
+          setContractualCode('');
+          onClear();
+        }}
+      />
+    </form>
+  );
+}
+
+/** The sites filed under one contractual location, shown when its row is expanded. */
+function GroupLocations({ group }: { group: ContractualLocationWithLocations }) {
+  const { t } = useLingui();
+  const labels = useAddressLabels();
+  if (group.locations.length === 0) {
+    return (
+      <p className="m-0 border-l-2 border-border bg-bg-subtle px-6 py-4 text-sm text-fg-muted">{t`No locations filed here yet.`}</p>
+    );
+  }
+  const heads = [t`Location name`, labels.address1, labels.chiAddress1, t`Location type`];
+  return (
+    <div className="border-l-2 border-accent bg-bg-subtle">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            {heads.map((head) => (
+              <th key={head} className="border-b border-border px-3 py-2 text-left text-xs font-500 text-fg-muted">
+                {head}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {group.locations.map((location) => (
+            <tr key={location._id.toHexString()}>
+              <td className="border-b border-border px-3 py-2">{location.name || '—'}</td>
+              <td className="border-b border-border px-3 py-2">{location.address.address1 || '—'}</td>
+              <td className="border-b border-border px-3 py-2">{location.address.chiAddress1 || '—'}</td>
+              <td className="border-b border-border px-3 py-2 font-500">{location.type || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

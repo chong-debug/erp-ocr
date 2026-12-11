@@ -15,13 +15,6 @@ export interface PageText {
   items: TextItem[];
 }
 
-interface PdfTextContentItem {
-  str?: string;
-  transform?: number[];
-  width?: number;
-  height?: number;
-}
-
 /**
  * Read each page's native text layer with its positions. Scanned pages yield no items; this reads no image text.
  * Ported from the SAIF OCR PoC `pdfText`, without its SQLite cache.
@@ -37,15 +30,20 @@ export async function pdfText(data: Uint8Array, signal?: AbortSignal): Promise<P
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
       const viewport = page.getViewport({ scale: 1 });
-      const items = (content.items as PdfTextContentItem[])
-        .filter((item) => typeof item.str === 'string' && item.str.trim() && item.transform)
-        .map((item) => ({
-          text: item.str!,
-          x: item.transform![4],
-          y: viewport.height - item.transform![5],
-          width: item.width ?? 0,
-          height: item.height ?? 0,
-        }));
+      // Marked-content entries carry no text; only text items have `str`.
+      const items = content.items.flatMap((item): TextItem[] =>
+        'str' in item && item.str.trim()
+          ? [
+              {
+                text: item.str,
+                x: Number(item.transform[4]),
+                y: viewport.height - Number(item.transform[5]),
+                width: item.width,
+                height: item.height,
+              },
+            ]
+          : [],
+      );
       pages.push({
         page: n,
         width: viewport.width,

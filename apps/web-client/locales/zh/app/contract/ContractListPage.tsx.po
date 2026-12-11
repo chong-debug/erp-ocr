@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "New contract"
+msgstr "新增合約"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Job number"
+msgstr "工程編號"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Contract name"
+msgstr "合約名稱"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Created"
+msgstr "建立時間"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "No contracts yet. Create one to start."
+msgstr "尚未有合約，請先新增一份。"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Contracts"
+msgstr "合約"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Location list"
+msgstr "地點列表"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Open a contract to manage its locations, tender and FS251 documents."
+msgstr "開啟合約以管理其地點、標書及 FS251 文件。"

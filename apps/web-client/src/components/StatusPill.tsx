@@ -19,6 +19,9 @@ export function useStatusLabel() {
     accepted_auto: t`Matched`,
     awaiting_review: t`Awaiting review`,
     unmatched: t`Unmatched`,
+    confirmed: t`Confirmed`,
+    not_confirmed: t`Not confirmed`,
+    in_use: t`In use`,
   };
   return (status: string) => labels[status] ?? status;
 }
@@ -28,9 +31,17 @@ export function StatusPill({ status }: { status: string }) {
   const tone =
     status === 'failed' || status === 'incomplete' || status === 'unmatched'
       ? 'bg-danger-soft text-danger'
-      : status === 'completed' || status === 'done' || status === 'review_required' || status === 'accepted_auto'
+      : status === 'completed' ||
+          status === 'done' ||
+          status === 'review_required' ||
+          status === 'accepted_auto' ||
+          status === 'confirmed' ||
+          status === 'in_use'
         ? 'bg-success-soft text-success'
-        : status === 'interrupted' || status === 'action_required' || status === 'awaiting_review'
+        : status === 'interrupted' ||
+            status === 'action_required' ||
+            status === 'awaiting_review' ||
+            status === 'not_confirmed'
           ? 'bg-warning-soft text-warning'
           : 'bg-blue-soft text-blue';
   return (

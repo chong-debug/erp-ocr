@@ -5,8 +5,10 @@ import { useState } from 'react';
 
 import { buttonClass, primaryButtonClass } from '../../components/buttonStyles';
 import { FilePicker } from '../../components/FilePicker';
+import { Card, PageShell } from '../../components/PageShell';
 import { Muted, Section } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
+import { useServiceContract } from '../../hooks/fetch/use-service-contracts';
 import {
   createContract as createPocContract,
   exportUrl,
@@ -183,7 +185,17 @@ function Fs251Panel({ contractId, state, busy }: { contractId: string; state: Oc
  * FS251 upload, after the dashboard's `Fs251ManagementPage`. FS251 extraction still runs on the standalone SAIF OCR
  * PoC, which keys contracts by their job number; the PoC is asked to add the contract when it does not know it.
  */
-export function Fs251ManagementPage({ contract }: { contract: ServiceContract }) {
+export function Fs251ManagementPage({ contractId }: { contractId: string }) {
+  const { t } = useLingui();
+  const { serviceContract } = useServiceContract(contractId);
+  return (
+    <PageShell title={t`FS251 upload`} description={t`Upload FS251 PDFs and review the extracted records.`}>
+      <Card>{serviceContract && <Fs251Content contract={serviceContract} />}</Card>
+    </PageShell>
+  );
+}
+
+function Fs251Content({ contract }: { contract: ServiceContract }) {
   const { t } = useLingui();
   const queryClient = useQueryClient();
   const pocId = contract.jobNumber;
@@ -194,11 +206,18 @@ export function Fs251ManagementPage({ contract }: { contract: ServiceContract })
   });
 
   if (state.isPending) return <Muted>{t`Loading…`}</Muted>;
-  if (state.isError || !state.data.contract) {
+  if (state.isError) {
+    return (
+      <div>
+        <Muted>{t`The OCR PoC could not be reached. FS251 extraction still runs there.`}</Muted>
+        <ErrorText error={state.error} />
+      </div>
+    );
+  }
+  if (!state.data.contract) {
     return (
       <div>
         <Muted>{t`FS251 extraction still runs on the OCR PoC, which does not know this contract yet.`}</Muted>
-        <ErrorText error={state.error} />
         <button
           type="button"
           className={`${buttonClass} mt-3`}

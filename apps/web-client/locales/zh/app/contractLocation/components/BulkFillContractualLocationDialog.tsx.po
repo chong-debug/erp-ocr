@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Fill in at least one field."
+msgstr "請至少填寫一個欄位"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Department"
+msgstr "部門"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Bulk update"
+msgstr "批量更新"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Update"
+msgstr "更新"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Updating…"
+msgstr "更新中…"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Updates {selectedCount} contractual location(s). Only filled fields change."
+msgstr "將更新 {selectedCount} 個合約地點。只會套用已填寫的欄位。"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Mail cc"
+msgstr "郵件抄送"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Mail to"
+msgstr "收件人"
+
+#: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
+msgid "Region"
+msgstr "區域"

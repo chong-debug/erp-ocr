@@ -96,7 +96,9 @@ export const tenderContract = buildContract((c) =>
         e
           .method('PATCH')
           .summary('Correct draft locations of a tender job')
-          .description('Only the editable fields change; identity, job, contract and source fields are kept.')
+          .description(
+            'Only the editable fields change; identity, job, contract, source and geocoding fields are kept.',
+          )
           .path('/jobs/:jobId/draft-locations')
           .prepare((p) =>
             p.param('jobId', z.string()).body.json(TenderPatchDraftLocationsBody).annotate<[jobId: A, body: A]>(),

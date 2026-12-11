@@ -8,3 +8,4 @@ export * from './serviceContractContract';
 export * from './contractualLocationContract';
 export * from './tenderContract';
 export * from './userFileContract';
+export * from './locationContract';

@@ -1,0 +1,86 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: selection.size
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Bulk update ({0})"
+msgstr "Bulk update ({0})"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Location type"
+msgstr "Location type"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Updated {updated} contractual location(s)."
+msgstr "Updated {updated} contractual location(s)."
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Manage the contract's locations and the sites filed under each."
+msgstr "Manage the contract's locations and the sites filed under each."
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Confirm list"
+msgstr "Confirm list"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{failed} contractual location(s) could not be updated."
+msgstr "{failed} contractual location(s) could not be updated."
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual name"
+msgstr "Contractual name"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Location name"
+msgstr "Location name"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Add contractual location"
+msgstr "Add contractual location"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "No locations filed here yet."
+msgstr "No locations filed here yet."
+
+#. placeholder {0}: selection.size
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{0} selected"
+msgstr "{0} selected"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Confirming marks the list final so FS251 matching can start."
+msgstr "Confirming marks the list final so FS251 matching can start."
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Search contractual names or codes…"
+msgstr "Search contractual names or codes…"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual locations"
+msgstr "Contractual locations"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "List confirmed"
+msgstr "List confirmed"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{totalGroups} contractual location(s)"
+msgstr "{totalGroups} contractual location(s)"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual code"
+msgstr "Contractual code"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "No contractual locations yet. Adopt a tender list or add one."
+msgstr "No contractual locations yet. Adopt a tender list or add one."

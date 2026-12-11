@@ -1,0 +1,86 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#. placeholder {0}: selection.size
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Bulk update ({0})"
+msgstr "批量更新（{0}）"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Location type"
+msgstr "地點類型"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Updated {updated} contractual location(s)."
+msgstr "已更新 {updated} 個合約地點"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Manage the contract's locations and the sites filed under each."
+msgstr "管理合約地點及其下的地點。"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Confirm list"
+msgstr "確認列表"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{failed} contractual location(s) could not be updated."
+msgstr "{failed} 個合約地點更新失敗"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual name"
+msgstr "合約地點名稱"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Location name"
+msgstr "地點名稱"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Add contractual location"
+msgstr "新增合約地點"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "No locations filed here yet."
+msgstr "此處尚未有地點。"
+
+#. placeholder {0}: selection.size
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{0} selected"
+msgstr "已選取 {0} 項"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Confirming marks the list final so FS251 matching can start."
+msgstr "確認後列表即為定稿，FS251 配對方可開始。"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Search contractual names or codes…"
+msgstr "搜尋合約地點名稱或代碼…"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual locations"
+msgstr "合約地點"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "List confirmed"
+msgstr "列表已確認"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "{totalGroups} contractual location(s)"
+msgstr "{totalGroups} 個合約地點"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "Contractual code"
+msgstr "合約地點代碼"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgid "No contractual locations yet. Adopt a tender list or add one."
+msgstr "尚無合約地點資料。請上傳標書地點列表或手動新增。"

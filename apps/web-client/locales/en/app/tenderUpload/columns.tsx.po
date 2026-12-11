@@ -8,46 +8,37 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
+msgid "Extraction result"
+msgstr "Extraction result"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "Actions"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Current phase"
-msgstr "Current phase"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Status"
-msgstr "Status"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "View"
-msgstr "View"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
 msgid "Delete"
 msgstr "Delete"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Document"
-msgstr "Document"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Pages"
-msgstr "Pages"
-
-#: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
 msgid "Created"
 msgstr "Created"
 
 #: src/app/tenderUpload/columns.tsx
-msgctxt "tender"
-msgid "Resume"
-msgstr "Resume"
+msgid "Edit"
+msgstr "Edit"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Current phase"
+msgstr "Current phase"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Page progress"
+msgstr "Page progress"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Document name"
+msgstr "Document name"

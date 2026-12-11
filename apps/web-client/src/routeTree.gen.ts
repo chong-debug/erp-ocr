@@ -10,12 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
+import { Route as ContractsRouteImport } from './routes/contracts';
 import { Route as LoginRouteImport } from './routes/login';
 import { Route as OcrRouteImport } from './routes/ocr';
+import { Route as ContractsIndexRouteImport } from './routes/contracts.index';
+import { Route as ContractsContractIdRouteImport } from './routes/contracts.$contractId';
+import { Route as ContractsContractIdIndexRouteImport } from './routes/contracts.$contractId.index';
+import { Route as ContractsContractIdContractualLocationsRouteImport } from './routes/contracts.$contractId.contractual-locations';
+import { Route as ContractsContractIdFs251RouteImport } from './routes/contracts.$contractId.fs251';
+import { Route as ContractsContractIdLocationsRouteImport } from './routes/contracts.$contractId.locations';
+import { Route as ContractsContractIdTenderRouteImport } from './routes/contracts.$contractId.tender';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ContractsRoute = ContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
   getParentRoute: () => rootRouteImport,
 } as any);
 const LoginRoute = LoginRouteImport.update({
@@ -28,33 +41,128 @@ const OcrRoute = OcrRouteImport.update({
   path: '/ocr',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ContractsIndexRoute = ContractsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ContractsRoute,
+} as any);
+const ContractsContractIdRoute = ContractsContractIdRouteImport.update({
+  id: '/$contractId',
+  path: '/$contractId',
+  getParentRoute: () => ContractsRoute,
+} as any);
+const ContractsContractIdIndexRoute =
+  ContractsContractIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdContractualLocationsRoute =
+  ContractsContractIdContractualLocationsRouteImport.update({
+    id: '/contractual-locations',
+    path: '/contractual-locations',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdFs251Route =
+  ContractsContractIdFs251RouteImport.update({
+    id: '/fs251',
+    path: '/fs251',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdLocationsRoute =
+  ContractsContractIdLocationsRouteImport.update({
+    id: '/locations',
+    path: '/locations',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdTenderRoute =
+  ContractsContractIdTenderRouteImport.update({
+    id: '/tender',
+    path: '/tender',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
+  '/contracts': typeof ContractsRouteWithChildren;
   '/login': typeof LoginRoute;
   '/ocr': typeof OcrRoute;
+  '/contracts/$contractId': typeof ContractsContractIdRouteWithChildren;
+  '/contracts/': typeof ContractsIndexRoute;
+  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
+  '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
+  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
+  '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
+  '/contracts/$contractId/': typeof ContractsContractIdIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/login': typeof LoginRoute;
   '/ocr': typeof OcrRoute;
+  '/contracts': typeof ContractsIndexRoute;
+  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
+  '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
+  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
+  '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
+  '/contracts/$contractId': typeof ContractsContractIdIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
+  '/contracts': typeof ContractsRouteWithChildren;
   '/login': typeof LoginRoute;
   '/ocr': typeof OcrRoute;
+  '/contracts/$contractId': typeof ContractsContractIdRouteWithChildren;
+  '/contracts/': typeof ContractsIndexRoute;
+  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
+  '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
+  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
+  '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
+  '/contracts/$contractId/': typeof ContractsContractIdIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/login' | '/ocr';
+  fullPaths:
+    | '/'
+    | '/contracts'
+    | '/login'
+    | '/ocr'
+    | '/contracts/$contractId'
+    | '/contracts/'
+    | '/contracts/$contractId/contractual-locations'
+    | '/contracts/$contractId/fs251'
+    | '/contracts/$contractId/locations'
+    | '/contracts/$contractId/tender'
+    | '/contracts/$contractId/';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/login' | '/ocr';
-  id: '__root__' | '/' | '/login' | '/ocr';
+  to:
+    | '/'
+    | '/login'
+    | '/ocr'
+    | '/contracts'
+    | '/contracts/$contractId/contractual-locations'
+    | '/contracts/$contractId/fs251'
+    | '/contracts/$contractId/locations'
+    | '/contracts/$contractId/tender'
+    | '/contracts/$contractId';
+  id:
+    | '__root__'
+    | '/'
+    | '/contracts'
+    | '/login'
+    | '/ocr'
+    | '/contracts/$contractId'
+    | '/contracts/'
+    | '/contracts/$contractId/contractual-locations'
+    | '/contracts/$contractId/fs251'
+    | '/contracts/$contractId/locations'
+    | '/contracts/$contractId/tender'
+    | '/contracts/$contractId/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  ContractsRoute: typeof ContractsRouteWithChildren;
   LoginRoute: typeof LoginRoute;
   OcrRoute: typeof OcrRoute;
 }
@@ -66,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/';
       fullPath: '/';
       preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/contracts': {
+      id: '/contracts';
+      path: '/contracts';
+      fullPath: '/contracts';
+      preLoaderRoute: typeof ContractsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/login': {
@@ -82,11 +197,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OcrRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/contracts/': {
+      id: '/contracts/';
+      path: '/';
+      fullPath: '/contracts/';
+      preLoaderRoute: typeof ContractsIndexRouteImport;
+      parentRoute: typeof ContractsRoute;
+    };
+    '/contracts/$contractId': {
+      id: '/contracts/$contractId';
+      path: '/$contractId';
+      fullPath: '/contracts/$contractId';
+      preLoaderRoute: typeof ContractsContractIdRouteImport;
+      parentRoute: typeof ContractsRoute;
+    };
+    '/contracts/$contractId/': {
+      id: '/contracts/$contractId/';
+      path: '/';
+      fullPath: '/contracts/$contractId/';
+      preLoaderRoute: typeof ContractsContractIdIndexRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/contractual-locations': {
+      id: '/contracts/$contractId/contractual-locations';
+      path: '/contractual-locations';
+      fullPath: '/contracts/$contractId/contractual-locations';
+      preLoaderRoute: typeof ContractsContractIdContractualLocationsRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/fs251': {
+      id: '/contracts/$contractId/fs251';
+      path: '/fs251';
+      fullPath: '/contracts/$contractId/fs251';
+      preLoaderRoute: typeof ContractsContractIdFs251RouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/locations': {
+      id: '/contracts/$contractId/locations';
+      path: '/locations';
+      fullPath: '/contracts/$contractId/locations';
+      preLoaderRoute: typeof ContractsContractIdLocationsRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/tender': {
+      id: '/contracts/$contractId/tender';
+      path: '/tender';
+      fullPath: '/contracts/$contractId/tender';
+      preLoaderRoute: typeof ContractsContractIdTenderRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
   }
 }
 
+interface ContractsContractIdRouteChildren {
+  ContractsContractIdContractualLocationsRoute: typeof ContractsContractIdContractualLocationsRoute;
+  ContractsContractIdFs251Route: typeof ContractsContractIdFs251Route;
+  ContractsContractIdLocationsRoute: typeof ContractsContractIdLocationsRoute;
+  ContractsContractIdTenderRoute: typeof ContractsContractIdTenderRoute;
+  ContractsContractIdIndexRoute: typeof ContractsContractIdIndexRoute;
+}
+
+const ContractsContractIdRouteChildren: ContractsContractIdRouteChildren = {
+  ContractsContractIdContractualLocationsRoute:
+    ContractsContractIdContractualLocationsRoute,
+  ContractsContractIdFs251Route: ContractsContractIdFs251Route,
+  ContractsContractIdLocationsRoute: ContractsContractIdLocationsRoute,
+  ContractsContractIdTenderRoute: ContractsContractIdTenderRoute,
+  ContractsContractIdIndexRoute: ContractsContractIdIndexRoute,
+};
+
+const ContractsContractIdRouteWithChildren =
+  ContractsContractIdRoute._addFileChildren(ContractsContractIdRouteChildren);
+
+interface ContractsRouteChildren {
+  ContractsContractIdRoute: typeof ContractsContractIdRouteWithChildren;
+  ContractsIndexRoute: typeof ContractsIndexRoute;
+}
+
+const ContractsRouteChildren: ContractsRouteChildren = {
+  ContractsContractIdRoute: ContractsContractIdRouteWithChildren,
+  ContractsIndexRoute: ContractsIndexRoute,
+};
+
+const ContractsRouteWithChildren = ContractsRoute._addFileChildren(
+  ContractsRouteChildren,
+);
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContractsRoute: ContractsRouteWithChildren,
   LoginRoute: LoginRoute,
   OcrRoute: OcrRoute,
 };

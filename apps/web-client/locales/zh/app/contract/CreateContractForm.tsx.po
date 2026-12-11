@@ -7,22 +7,22 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: zh\n"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Creating…"
 msgstr "建立中…"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Create contract"
 msgstr "建立合約"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Job number"
 msgstr "工程編號"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Contract name"
 msgstr "合約名稱"
 
-#: src/app/ocr/CreateContractForm.tsx
+#: src/app/contract/CreateContractForm.tsx
 msgid "Cancel"
 msgstr "取消"

@@ -152,16 +152,35 @@ describe('tender extraction', () => {
     await runJob(jobId);
     expect(await api.db.collection('draftContractualLocations').countDocuments({ ocrJobId: jobId })).toBe(4);
 
-    // Corrections change editable fields only.
+    // Drafts start without an address; corrections change editable fields only.
+    expect(rows[0]).toMatchObject({ address: { address1: '', chiAddress1: '' }, geometry: null, geoScore: null });
+    const address = { address1: '1 Kwai Chung Road', chiAddress1: '葵涌道1號', chiAddress2: '地下' };
+    const geometry = { type: 'Point', coordinates: [114.13, 22.36] };
     const patched = await api.fetch(`/api/v1/tender/jobs/${jobId}/draft-locations`, {
       method: 'PATCH',
       headers: json,
-      body: JSON.stringify({ locations: [{ ...rows[0], district: 'Kwai Tsing', contractualName: 'Renamed' }] }),
+      body: JSON.stringify({
+        locations: [
+          {
+            ...rows[0],
+            district: 'Kwai Tsing',
+            contractualName: 'Renamed',
+            address,
+            geometry,
+            geoScore: 99,
+            sourcePage: '9',
+          },
+        ],
+      }),
     });
     expect(patched.status).toBe(200);
     expect(((await patched.json()) as { locations: DraftRow[] }).locations[0]).toMatchObject({
       district: 'Kwai Tsing',
-      contractualName: 'Kwai Chung Clinic',
+      contractualName: 'Renamed',
+      address,
+      geometry,
+      geoScore: null,
+      sourcePage: '1',
     });
     const foreign = await api.fetch(`/api/v1/tender/jobs/${jobId}/draft-locations`, {
       method: 'PATCH',
@@ -172,9 +191,9 @@ describe('tender extraction', () => {
 
     const adopted = await post(`/api/v1/tender/jobs/${jobId}/adopt`);
     expect(adopted.status).toBe(200);
-    const adoptedRows = ((await adopted.json()) as { locations: { district: string | null }[] }).locations;
+    const adoptedRows = ((await adopted.json()) as { locations: Record<string, unknown>[] }).locations;
     expect(adoptedRows).toHaveLength(4);
-    expect(adoptedRows[0].district).toBe('Kwai Tsing');
+    expect(adoptedRows[0]).toMatchObject({ district: 'Kwai Tsing', contractualName: 'Renamed', address, geometry });
     expect(await progress(jobId)).toMatchObject({ adoptedAt: expect.any(String) });
 
     const confirmed = await post('/api/v1/contractual-locations/-/confirm', { contract });

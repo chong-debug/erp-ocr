@@ -1,0 +1,60 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Adding a location clears the list's confirmation; confirm the list again afterwards."
+msgstr "Adding a location clears the list's confirmation; confirm the list again afterwards."
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Department"
+msgstr "Department"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual name"
+msgstr "Contractual name"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Add contractual location"
+msgstr "Add contractual location"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual location added."
+msgstr "Contractual location added."
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Add"
+msgstr "Add"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Mail cc"
+msgstr "Mail cc"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Mail to"
+msgstr "Mail to"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "This field is required."
+msgstr "This field is required."
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Contractual code"
+msgstr "Contractual code"
+
+#: src/app/contractLocation/components/AddContractualLocationDialog.tsx
+msgid "Adding…"
+msgstr "Adding…"

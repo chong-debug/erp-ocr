@@ -115,16 +115,41 @@ export class TenderJobProgressService {
     return { locations: await this.drafts(jobId) };
   }
 
-  /** Apply corrections; like saferp, identity, job, contract, code, name and source fields cannot change. */
+  /**
+   * Apply corrections. Identity, job, contract, source and geocoding fields cannot change. Unlike saferp, the code
+   * and name can: saferp's dashboard sent corrected names with its client-side upload, while here adoption reads the
+   * stored drafts.
+   */
   async patchJobDraftLocations(jobId: string, incoming: readonly DraftContractualLocation[]) {
     await this.findOneOrFail(jobId);
     const locations: DraftContractualLocation[] = [];
     for (const patch of incoming) {
       const existing = await this.draftContractualLocationRepo.findOne({ _id: patch._id, ocrJobId: jobId });
       if (!existing) throw notFound('draft location', patch._id.toHexString());
-      const { department, region, district, category } = patch;
+      const {
+        contractualCode,
+        contractualName,
+        department,
+        region,
+        district,
+        category,
+        address,
+        geoAddress,
+        geometry,
+      } = patch;
       locations.push(
-        await this.draftContractualLocationRepo.persist({ ...existing, department, region, district, category }),
+        await this.draftContractualLocationRepo.persist({
+          ...existing,
+          contractualCode,
+          contractualName,
+          department,
+          region,
+          district,
+          category,
+          address,
+          geoAddress,
+          geometry,
+        }),
       );
     }
     return { locations };

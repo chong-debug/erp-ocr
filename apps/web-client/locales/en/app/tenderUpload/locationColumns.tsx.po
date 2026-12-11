@@ -8,26 +8,57 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgctxt "tender"
-msgid "Item"
-msgstr "Item"
+msgid "Department"
+msgstr "Department"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgctxt "tender"
-msgid "Structure ID"
-msgstr "Structure ID"
+msgid "English address 2/3"
+msgstr "English address 2/3"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgctxt "tender"
+msgid "Actions"
+msgstr "Actions"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Contractual name"
+msgstr "Contractual name"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Edit"
+msgstr "Edit"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Chinese address 2/3"
+msgstr "Chinese address 2/3"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Item no."
+msgstr "Item no."
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Category"
+msgstr "Category"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "District"
+msgstr "District"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Geo address"
+msgstr "Geo address"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Longitude, latitude"
+msgstr "Longitude, latitude"
+
+#: src/app/tenderUpload/locationColumns.tsx
 msgid "Region"
 msgstr "Region"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgctxt "tender"
-msgid "Venue name"
-msgstr "Venue name"
+msgid "Source page"
+msgstr "Source page"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgctxt "tender"
-msgid "Page"
-msgstr "Page"
+msgid "Geo score"
+msgstr "Geo score"

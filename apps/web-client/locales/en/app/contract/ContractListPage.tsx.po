@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "New contract"
+msgstr "New contract"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Job number"
+msgstr "Job number"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Contract name"
+msgstr "Contract name"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Created"
+msgstr "Created"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "No contracts yet. Create one to start."
+msgstr "No contracts yet. Create one to start."
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Contracts"
+msgstr "Contracts"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Location list"
+msgstr "Location list"
+
+#: src/app/contract/ContractListPage.tsx
+msgid "Open a contract to manage its locations, tender and FS251 documents."
+msgstr "Open a contract to manage its locations, tender and FS251 documents."

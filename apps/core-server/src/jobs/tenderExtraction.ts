@@ -4,7 +4,7 @@ import {
   TenderJobProgressRepository,
 } from '@erp-ocr/db/core';
 import type { JobWorker, Task, TaskContext } from '@erp-ocr/jobs';
-import type { DraftContractualLocation, JobProgress } from '@erp-ocr/schema';
+import { type DraftContractualLocation, EMPTY_ADDRESS, type JobProgress } from '@erp-ocr/schema';
 import { Logger } from '@jig-software/logger';
 import { Inject } from '@jig-software/mini-di';
 import { ObjectId } from 'bson';
@@ -38,12 +38,15 @@ export function toDraftLocation(
   sources: ReadonlyMap<number, PageSource>,
   now = new Date(),
 ): DraftContractualLocation {
-  const first = sources.get(row.pages[0]!);
-  if (!first) throw new Error(`Page ${row.pages[0]} has no source file.`);
+  const [firstPage] = row.pages;
+  const first = firstPage === undefined ? undefined : sources.get(firstPage);
+  if (!first) throw new Error(`Page ${firstPage} has no source file.`);
+  // A row continued into another file keeps only the pages of the file it started in.
   const sourcePage = row.pages
-    .map((page) => sources.get(page))
-    .filter((source) => source?.file.equals(first.file))
-    .map((source) => source!.page)
+    .flatMap((page) => {
+      const source = sources.get(page);
+      return source?.file.equals(first.file) ? [source.page] : [];
+    })
     .join(',');
   return {
     _id: new ObjectId(),
@@ -55,6 +58,10 @@ export function toDraftLocation(
     region: row.region,
     district: null,
     category: null,
+    address: { ...EMPTY_ADDRESS },
+    geoAddress: null,
+    geoScore: null,
+    geometry: null,
     rawData: {
       category: null,
       department: null,
@@ -125,7 +132,8 @@ export class TenderExtractionHandler {
       // Cancellation retries through the worker; parsing failures stay failed until a user resumes the job.
       if (context.signal.aborted) throw error;
       this.logger.warn('Tender extraction failed.', { jobId, error });
-      await update({ status: 'failed', currentPhase: 'Failed', errorMessage: (error as Error).message || 'Failed' });
+      const errorMessage = (error instanceof Error && error.message) || 'Failed';
+      await update({ status: 'failed', currentPhase: 'Failed', errorMessage });
     }
   }
 

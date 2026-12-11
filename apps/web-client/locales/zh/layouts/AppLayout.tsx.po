@@ -16,10 +16,10 @@ msgid "System"
 msgstr "系統"
 
 #: src/layouts/AppLayout.tsx
-msgid "Monorepo Template"
-msgstr "Monorepo Template"
+msgctxt "navigation"
+msgid "Contracts"
+msgstr "合約"
 
 #: src/layouts/AppLayout.tsx
-msgctxt "navigation"
-msgid "Document OCR"
-msgstr "文件 OCR"
+msgid "Monorepo Template"
+msgstr "Monorepo Template"

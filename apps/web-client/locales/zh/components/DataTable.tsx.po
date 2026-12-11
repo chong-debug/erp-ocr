@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/components/DataTable.tsx
+msgid "Select all rows"
+msgstr "選取全部列"
+
+#: src/components/DataTable.tsx
+msgid "Expand"
+msgstr "展開"
+
+#: src/components/DataTable.tsx
+msgid "Collapse row"
+msgstr "收合此列"
+
+#: src/components/DataTable.tsx
+msgid "Select row"
+msgstr "選取此列"
+
+#: src/components/DataTable.tsx
+msgid "Previous"
+msgstr "上一頁"
+
+#: src/components/DataTable.tsx
+msgid "Next"
+msgstr "下一頁"
+
+#: src/components/DataTable.tsx
+msgid "Columns"
+msgstr "欄位"
+
+#: src/components/DataTable.tsx
+msgctxt "table"
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/components/DataTable.tsx
+msgid "Page {page} of {pageCount}"
+msgstr "第 {page} 頁，共 {pageCount} 頁"
+
+#: src/components/DataTable.tsx
+msgid "Pages"
+msgstr "分頁"
+
+#: src/components/DataTable.tsx
+msgid "Expand row"
+msgstr "展開此列"

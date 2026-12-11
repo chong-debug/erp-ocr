@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/components/EmailListField.tsx
+msgid "Separate addresses with commas."
+msgstr "以逗號分隔多個電郵地址。"
+
+#: src/components/EmailListField.tsx
+msgid "Not a valid email address: {invalidList}"
+msgstr "電郵地址格式不正確：{invalidList}"

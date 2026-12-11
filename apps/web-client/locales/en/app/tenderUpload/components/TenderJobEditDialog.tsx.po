@@ -1,0 +1,112 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Longitude (WGS84)"
+msgstr "Longitude (WGS84)"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Search item numbers or contractual names…"
+msgstr "Search item numbers or contractual names…"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Department"
+msgstr "Department"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Enter longitude and latitude together, as numbers."
+msgstr "Enter longitude and latitude together, as numbers."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Only filled fields are applied. Contractual name, code, source page and geo score are not included."
+msgstr "Only filled fields are applied. Contractual name, code, source page and geo score are not included."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Uploading…"
+msgstr "Uploading…"
+
+#. placeholder {0}: selection.size
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "{0} row(s) selected"
+msgstr "{0} row(s) selected"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Bulk update (selected rows)"
+msgstr "Bulk update (selected rows)"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Saving…"
+msgstr "Saving…"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Category"
+msgstr "Category"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Contractual locations uploaded."
+msgstr "Contractual locations uploaded."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "District"
+msgstr "District"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Select rows in the table, then apply fields to them under \"Bulk update\". Only selected rows change."
+msgstr "Select rows in the table, then apply fields to them under \"Bulk update\". Only selected rows change."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Latitude (WGS84)"
+msgstr "Latitude (WGS84)"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "No locations match the filter."
+msgstr "No locations match the filter."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Filter locations"
+msgstr "Filter locations"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Geo address"
+msgstr "Geo address"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Apply and save to drafts"
+msgstr "Apply and save to drafts"
+
+#. placeholder {0}: filtered?.length ?? 0
+#. placeholder {1}: locations?.length ?? 0
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Showing {0} of {1}"
+msgstr "Showing {0} of {1}"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Upload to contract"
+msgstr "Upload to contract"
+
+#. placeholder {0}: targets.length
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Saved {0} draft location(s)."
+msgstr "Saved {0} draft location(s)."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "No locations were extracted."
+msgstr "No locations were extracted."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Replace the contract's location list with these {count} location(s)? The list must then be confirmed again."
+msgstr "Replace the contract's location list with these {count} location(s)? The list must then be confirmed again."

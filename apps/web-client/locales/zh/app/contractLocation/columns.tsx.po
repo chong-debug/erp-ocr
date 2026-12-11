@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Department"
+msgstr "部門"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Default inspection team"
+msgstr "預設保養團隊"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Contractual name"
+msgstr "合約地點名稱"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Default emergency call team"
+msgstr "預設緊急呼叫團隊"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Mail cc"
+msgstr "郵件抄送"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Mail to"
+msgstr "收件人"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Region"
+msgstr "區域"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Locations"
+msgstr "地點"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Contractual code"
+msgstr "合約地點代碼"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Add location"
+msgstr "新增地點"

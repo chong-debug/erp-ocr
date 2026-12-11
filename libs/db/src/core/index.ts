@@ -6,3 +6,4 @@ export * from './UserFileRepository';
 export * from './TenderJobProgressRepository';
 export * from './DraftContractualLocationRepository';
 export * from './ContractualLocationRepository';
+export * from './LocationRepository';

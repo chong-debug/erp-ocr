@@ -11,6 +11,10 @@ msgstr ""
 msgid "Match"
 msgstr "Match"
 
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "The OCR PoC could not be reached. FS251 extraction still runs there."
+msgstr "The OCR PoC could not be reached. FS251 extraction still runs there."
+
 #. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
@@ -43,6 +47,14 @@ msgstr "Uploading…"
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "No FS251 files are being processed."
 msgstr "No FS251 files are being processed."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Upload FS251 PDFs and review the extracted records."
+msgstr "Upload FS251 PDFs and review the extracted records."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "FS251 upload"
+msgstr "FS251 upload"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Add this contract to the OCR PoC"

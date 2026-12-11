@@ -8,6 +8,10 @@ msgstr ""
 "Language: zh\n"
 
 #: src/components/StatusPill.tsx
+msgid "In use"
+msgstr "使用中"
+
+#: src/components/StatusPill.tsx
 msgid "Failed"
 msgstr "失敗"
 
@@ -28,12 +32,20 @@ msgid "Action required"
 msgstr "需要處理"
 
 #: src/components/StatusPill.tsx
+msgid "Not confirmed"
+msgstr "未確認"
+
+#: src/components/StatusPill.tsx
 msgid "Unmatched"
 msgstr "未配對"
 
 #: src/components/StatusPill.tsx
 msgid "Matched"
 msgstr "已配對"
+
+#: src/components/StatusPill.tsx
+msgid "Confirmed"
+msgstr "已確認"
 
 #: src/components/StatusPill.tsx
 msgid "Starting"

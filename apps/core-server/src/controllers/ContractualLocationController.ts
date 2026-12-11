@@ -12,9 +12,21 @@ export class ContractualLocationController extends Controller {
     super();
     this.implement(contractualLocationContract, (r) =>
       r.handlers({
+        createContractualLocation: {
+          middlewares: [requirePermission('documents:write')],
+          handler: (init) => this.contractualLocationProvider.create(init),
+        },
         getContractualLocations: {
           middlewares: [requirePermission('documents:read')],
           handler: ({ contract }) => this.contractualLocationProvider.find(contract),
+        },
+        getLocationGroups: {
+          middlewares: [requirePermission('documents:read')],
+          handler: (query) => this.contractualLocationProvider.getLocationGroups(query),
+        },
+        updateContractualLocation: {
+          middlewares: [requirePermission('documents:write')],
+          handler: (_id, patch) => this.contractualLocationProvider.update(_id, patch),
         },
         confirmContractualLocations: {
           middlewares: [requirePermission('documents:write')],

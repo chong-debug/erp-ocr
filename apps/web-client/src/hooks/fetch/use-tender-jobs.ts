@@ -10,6 +10,7 @@ export type TenderJobListType = TenderJobListQuery['type'];
 export const tenderJobKeys = {
   all: ['tenderJobs'] as const,
   list: (type: TenderJobListType, contractId?: string) => [...tenderJobKeys.all, 'list', type, contractId] as const,
+  progress: (jobId: string) => [...tenderJobKeys.all, 'progress', jobId] as const,
   draftLocations: (jobId: string) => [...tenderJobKeys.all, 'draftLocations', jobId] as const,
 };
 
@@ -27,15 +28,33 @@ export function useTenderJobs(type: TenderJobListType, contractId?: string) {
           contractId: contractId ? new ObjectId(contractId) : undefined,
         }),
       ),
-    refetchInterval: (q) => (q.state.data?.some(isActiveJob) ? 3_000 : 30_000),
+    refetchInterval: (q) => (q.state.data?.some(isActiveJob) ? 3_000 : 60_000),
   });
-  return { jobs: query.data, loading: query.isPending, error: query.error, refetch: query.refetch };
+  return {
+    jobs: query.data,
+    loading: query.isPending,
+    fetching: query.isFetching,
+    error: query.error,
+    refetch: query.refetch,
+  };
 }
 
-export function useTenderJobDraftLocations(jobId: string) {
+/** Follows one submitted job until it finishes, like the dashboard's `useTenderJob`. */
+export function useTenderJob(jobId: string | undefined) {
   const query = useQuery({
-    queryKey: tenderJobKeys.draftLocations(jobId),
-    queryFn: () => unwrap(coreServerClient.tender.actions.getJobDraftLocations(jobId)),
+    queryKey: tenderJobKeys.progress(jobId ?? ''),
+    queryFn: () => unwrap(coreServerClient.tender.actions.getJobProgress(jobId!)),
+    enabled: !!jobId,
+    refetchInterval: (q) => (q.state.data && !isActiveJob(q.state.data) ? false : 3_000),
   });
-  return { locations: query.data?.locations, loading: query.isPending, error: query.error };
+  return { job: query.data, error: query.error };
+}
+
+export function useTenderJobDraftLocations(jobId: string | undefined) {
+  const query = useQuery({
+    queryKey: tenderJobKeys.draftLocations(jobId ?? ''),
+    queryFn: () => unwrap(coreServerClient.tender.actions.getJobDraftLocations(jobId!)),
+    enabled: !!jobId,
+  });
+  return { locations: query.data?.locations, loading: query.isPending && !!jobId, error: query.error };
 }
