@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgctxt "tender"
+msgid "Item"
+msgstr "項目編號"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgctxt "tender"
+msgid "Structure ID"
+msgstr "結構編號"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgctxt "tender"
+msgid "Region"
+msgstr "地區"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgctxt "tender"
+msgid "Venue name"
+msgstr "場地名稱"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgctxt "tender"
+msgid "Page"
+msgstr "頁數"

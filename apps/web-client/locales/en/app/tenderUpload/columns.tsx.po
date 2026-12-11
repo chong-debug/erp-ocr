@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Actions"
+msgstr "Actions"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Current phase"
+msgstr "Current phase"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Status"
+msgstr "Status"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "View"
+msgstr "View"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Delete"
+msgstr "Delete"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Document"
+msgstr "Document"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Pages"
+msgstr "Pages"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Created"
+msgstr "Created"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Resume"
+msgstr "Resume"

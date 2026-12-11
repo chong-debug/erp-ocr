@@ -13,9 +13,11 @@ import type { MongoClient } from 'mongodb';
 
 import { AppConfig, WinstonLoggerParamsFactory } from './config';
 import { registerAuditRetention } from './jobs/auditRetention';
+import { registerTenderExtraction, TenderExtractionHandler } from './jobs/tenderExtraction';
 import { DbServices } from './providers/DbService';
 import { JobService } from './providers/JobService';
 import { MigrationService, MIGRATION_SET } from './providers/MigrationService';
+import { UserFileProvider } from './providers/UserFileProvider';
 
 workerMain(async () => {
   container.use(
@@ -25,15 +27,19 @@ workerMain(async () => {
     Provider.value(MIGRATION_SET, CORE_MIGRATIONS),
     MigrationService,
     JobService,
+    UserFileProvider,
+    TenderExtractionHandler,
   );
   const config = await container.resolve(AppConfig);
   const logger = await container.resolve(Logger);
   const jobServ = await container.resolve(JobService);
   const migration = await container.resolve(MigrationService);
+  const tenderExtraction = await container.resolve(TenderExtractionHandler);
   const guard = () => migration.ensureMigrated();
   const client = () => jobServ.get();
   const worker = new JobWorker(logger, config.jobs, client, guard, async (worker, client) => {
     await registerAuditRetention(worker, client.db, config.auditRetention, logger);
+    registerTenderExtraction(worker, tenderExtraction);
   });
   return {
     worker,

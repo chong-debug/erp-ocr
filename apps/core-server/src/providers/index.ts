@@ -5,3 +5,7 @@ export * from './MigrationService';
 export * from './RuntimeSettingsService';
 export * from './TokenService';
 export * from './WebService';
+export * from './UserFileProvider';
+export * from './ServiceContractProvider';
+export * from './ContractualLocationProvider';
+export * from './TenderJobProgressService';

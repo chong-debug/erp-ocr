@@ -3,6 +3,7 @@ import { Link, Outlet } from '@tanstack/react-router';
 
 import { AppToaster } from '../components/AppToaster';
 import { LangPill } from '../components/LangPill';
+import { SessionMenu } from '../components/SessionMenu';
 import { ThemeToggle } from '../components/ThemeToggle';
 
 /** Shared application frame for the API status page. */
@@ -34,6 +35,7 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="flex-1" />
+        <SessionMenu />
         <LangPill />
         <ThemeToggle />
       </header>

@@ -1,0 +1,112 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Match"
+msgstr "Match"
+
+#. placeholder {0}: files.length
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
+msgstr "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Client name"
+msgstr "Client name"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Choose one or more FS251 PDFs or images. Location details are extracted for you to review."
+msgstr "Choose one or more FS251 PDFs or images. Location details are extracted for you to review."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Serial number"
+msgstr "Serial number"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Matching starts after the tender location list is confirmed."
+msgstr "Matching starts after the tender location list is confirmed."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "FS251 extraction still runs on the OCR PoC, which does not know this contract yet."
+msgstr "FS251 extraction still runs on the OCR PoC, which does not know this contract yet."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Uploading…"
+msgstr "Uploading…"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "No FS251 files are being processed."
+msgstr "No FS251 files are being processed."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Add this contract to the OCR PoC"
+msgstr "Add this contract to the OCR PoC"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Upload FS251 certificates"
+msgstr "Upload FS251 certificates"
+
+#. placeholder {0}: records.length
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Extracted records ({0})"
+msgstr "Extracted records ({0})"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Model: {visionModel}. Without it, only free local reference OCR runs."
+msgstr "Model: {visionModel}. Without it, only free local reference OCR runs."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Loading…"
+msgstr "Loading…"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "FS251 extraction still runs on the OCR PoC."
+msgstr "FS251 extraction still runs on the OCR PoC."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Export JSON"
+msgstr "Export JSON"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Submit FS251"
+msgstr "Submit FS251"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
+msgstr "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Use the vision model (paid)"
+msgstr "Use the vision model (paid)"
+
+#. placeholder {0}: files.length
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Submit FS251 ({0})"
+msgstr "Submit FS251 ({0})"
+
+#. placeholder {0}: record.page
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Page {0}"
+msgstr "Page {0}"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
+msgstr "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Premises / address"
+msgstr "Premises / address"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Source"
+msgstr "Source"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "No FS251 records yet."
+msgstr "No FS251 records yet."

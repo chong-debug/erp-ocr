@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/ocr/CreateContractForm.tsx
+msgid "Creating…"
+msgstr "建立中…"
+
+#: src/app/ocr/CreateContractForm.tsx
+msgid "Create contract"
+msgstr "建立合約"
+
+#: src/app/ocr/CreateContractForm.tsx
+msgid "Job number"
+msgstr "工程編號"
+
+#: src/app/ocr/CreateContractForm.tsx
+msgid "Contract name"
+msgstr "合約名稱"
+
+#: src/app/ocr/CreateContractForm.tsx
+msgid "Cancel"
+msgstr "取消"

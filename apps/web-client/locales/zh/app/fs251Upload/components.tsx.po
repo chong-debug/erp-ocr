@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/fs251Upload/components.tsx
+msgid "No finished jobs yet."
+msgstr "尚未有已完成的工作。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Created"
+msgstr "建立時間"
+
+#: src/app/fs251Upload/components.tsx
+msgid "The request failed."
+msgstr "請求失敗。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Finished jobs"
+msgstr "已完成工作"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Status"
+msgstr "狀態"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Details"
+msgstr "詳情"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Resume"
+msgstr "繼續"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Processing"
+msgstr "處理進度"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Resuming…"
+msgstr "繼續中…"

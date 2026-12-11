@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#. placeholder {0}: files.length
+#: src/components/FilePicker.tsx
+msgid "{0} file(s) selected"
+msgstr "已選擇 {0} 個檔案"

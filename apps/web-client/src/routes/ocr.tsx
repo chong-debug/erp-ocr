@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
 
-import { OcrPage } from '../pages/OcrPage';
+import { OcrPage } from '../app/ocr/OcrPage';
+import { ensureAccessToken } from '../lib/auth/client';
 
 const OcrSearch = z.object({
   contract: z.string().min(1).optional().catch(undefined),
@@ -10,6 +11,10 @@ const OcrSearch = z.object({
 
 export const Route = createFileRoute('/ocr')({
   validateSearch: OcrSearch,
+  // Contract data needs a signed-in user; a page load first renews the session from the refresh cookie.
+  beforeLoad: async ({ location }) => {
+    if (!(await ensureAccessToken())) throw redirect({ to: '/login', search: { redirect: location.href } });
+  },
   component: OcrRoute,
 });
 

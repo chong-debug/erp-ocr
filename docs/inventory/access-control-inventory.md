@@ -17,10 +17,13 @@ and belong to core-server.
 - `users:update-role-assignment`
 - `users:update-status`
 - `users:delete`
+- `documents:read`
+- `documents:write`
 
 ### `viewer`
 
 - `settings:read`
+- `documents:read`
 
 A role assigned at resource scope does not satisfy a global requirement.
 
@@ -43,6 +46,13 @@ A role assigned at resource scope does not satisfy a global requirement.
 | `users:update-role-assignment` | Replace the complete role-assignment set                 | `PUT /api/v1/users/:userId/role-assignments`                                     | Not implemented | Global |
 | `users:update-status`          | Activate or deactivate a user                            | `POST /api/v1/users/:userId/activate`<br>`POST /api/v1/users/:userId/deactivate` | Not implemented | Global |
 | `users:delete`                 | Permanently delete a user and linked auth account        | `DELETE /api/v1/users/:userId`                                                   | Not implemented | Global |
+
+### Documents
+
+| Permission        | Capability                                                                                         | Endpoints                                                                                                                                                                                                                                                                                                     | Web-client page | Scope  |
+| ----------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
+| `documents:read`  | List service contracts, tender jobs, draft and contractual locations; read uploads                 | `GET /api/v1/service-contracts`<br>`GET /api/v1/service-contracts/:_id`<br>`GET /api/v1/contractual-locations`<br>`GET /api/v1/tender/jobs`<br>`GET /api/v1/tender/jobs/:jobId/progress`<br>`GET /api/v1/tender/jobs/:jobId/draft-locations`<br>`GET /api/v1/user-files/:_id/content`                         | `/ocr`          | Global |
+| `documents:write` | Create service contracts; upload, correct, resume, delete and adopt tender jobs; confirm locations | `POST /api/v1/service-contracts`<br>`POST /api/v1/contractual-locations/-/confirm`<br>`POST /api/v1/tender/jobs`<br>`PATCH /api/v1/tender/jobs/:jobId/draft-locations`<br>`POST /api/v1/tender/jobs/:jobId/resume`<br>`DELETE /api/v1/tender/jobs/:jobId/progress`<br>`POST /api/v1/tender/jobs/:jobId/adopt` | `/ocr`          | Global |
 
 ### Audit
 

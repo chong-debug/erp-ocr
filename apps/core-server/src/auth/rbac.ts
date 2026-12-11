@@ -5,6 +5,8 @@ export type Principal = User & { sessionId: ObjectId };
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   admin: new Set([
     'audit:read',
+    'documents:read',
+    'documents:write',
     'settings:read',
     'settings:update',
     'users:create',
@@ -14,7 +16,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'users:update-status',
     'users:delete',
   ]),
-  viewer: new Set(['settings:read']),
+  viewer: new Set(['documents:read', 'settings:read']),
 };
 const grants = (a: RoleAssignment, permission: Permission) => ROLE_PERMISSIONS[a.role].has(permission);
 /** Targets come from trusted application resource metadata, including any ancestors a project chooses to resolve. */

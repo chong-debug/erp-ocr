@@ -67,6 +67,10 @@ origin for browser use.
 Read endpoints must not change state. Cookie-authenticated writes require a separate CSRF design before they can be
 enabled. Clients handle expired access by refreshing and retrying; an image element cannot renew a session itself.
 
+The web client keeps the access token in memory only and sends it as a Bearer token on every core request. A page
+load, or a token within 30 seconds of expiry, renews it through one serialized refresh; a failed refresh or a 401
+response ends the session and protected pages return to `/login`. Uploaded-file links rely on the access cookie.
+
 ## Application authorization
 
 Role assignments grant a permission within either a global scope or a resource scope. One assignment must grant

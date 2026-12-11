@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/components/StatusPill.tsx
+msgid "Failed"
+msgstr "失敗"
+
+#: src/components/StatusPill.tsx
+msgid "Queued"
+msgstr "排隊中"
+
+#: src/components/StatusPill.tsx
+msgid "Skipped"
+msgstr "已略過"
+
+#: src/components/StatusPill.tsx
+msgid "Interrupted"
+msgstr "已中斷"
+
+#: src/components/StatusPill.tsx
+msgid "Action required"
+msgstr "需要處理"
+
+#: src/components/StatusPill.tsx
+msgid "Unmatched"
+msgstr "未配對"
+
+#: src/components/StatusPill.tsx
+msgid "Matched"
+msgstr "已配對"
+
+#: src/components/StatusPill.tsx
+msgid "Starting"
+msgstr "啟動中"
+
+#: src/components/StatusPill.tsx
+msgid "Incomplete"
+msgstr "未完成"
+
+#: src/components/StatusPill.tsx
+msgctxt "job status"
+msgid "Processing"
+msgstr "處理中"
+
+#: src/components/StatusPill.tsx
+msgid "Completed"
+msgstr "已完成"
+
+#: src/components/StatusPill.tsx
+msgid "Ready for review"
+msgstr "待檢視"
+
+#: src/components/StatusPill.tsx
+msgid "Awaiting review"
+msgstr "等待審核"

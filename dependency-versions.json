@@ -47,6 +47,7 @@
     "oxfmt": 0,
     "oxlint": 1,
     "oxlint-tsgolint": 7,
+    "pdfjs-dist": 6,
     "react": 19,
     "react-dom": 19,
     "reflect-metadata": 0,

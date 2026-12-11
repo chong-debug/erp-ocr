@@ -19,6 +19,7 @@ versions within those majors. Do not add or swap libraries, or change supported 
 | Web                       | React, Vite, TanStack Router and Query, Jotai                            |
 | Styling/translations      | UnoCSS, Lingui with extracted PO catalogs                                |
 | Notifications             | Sonner for global toast notifications                                    |
+| PDF text extraction       | `pdfjs-dist` (legacy Node build) in the core worker                      |
 | Quality                   | ShellCheck, oxfmt, type-aware oxlint, Vitest, Node's tooling test runner |
 | Docker formatting         | dockerfile-utils                                                         |
 | Commits                   | commitizen and cz-emoji                                                  |

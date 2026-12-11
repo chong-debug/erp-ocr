@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Actions"
+msgstr "操作"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Current phase"
+msgstr "目前階段"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Status"
+msgstr "狀態"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "View"
+msgstr "檢視"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Delete"
+msgstr "刪除"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Document"
+msgstr "文件名稱"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Pages"
+msgstr "頁面進度"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Created"
+msgstr "建立時間"
+
+#: src/app/tenderUpload/columns.tsx
+msgctxt "tender"
+msgid "Resume"
+msgstr "繼續"

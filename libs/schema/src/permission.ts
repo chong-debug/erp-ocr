@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** Operations that application authorization can grant. */
 export const Permission = z.enum([
   'audit:read',
+  'documents:read',
+  'documents:write',
   'settings:read',
   'settings:update',
   'users:create',

@@ -2,10 +2,14 @@ import { KoaDI } from '@jig-software/koa-di';
 import { container } from '@jig-software/mini-di';
 
 import { AuditController } from './AuditController';
+import { ContractualLocationController } from './ContractualLocationController';
 import { MeController } from './MeController';
 import { RuntimeSettingsController } from './RuntimeSettingsController';
+import { ServiceContractController } from './ServiceContractController';
 import { SystemController } from './SystemController';
+import { TenderController } from './TenderController';
 import { UserController } from './UserController';
+import { UserFileController } from './UserFileController';
 
 export async function loadControllers() {
   await container.create(KoaDI.controller(SystemController));
@@ -13,4 +17,8 @@ export async function loadControllers() {
   await container.create(KoaDI.controller(UserController));
   await container.create(KoaDI.controller(AuditController));
   await container.create(KoaDI.controller(RuntimeSettingsController));
+  await container.create(KoaDI.controller(ServiceContractController));
+  await container.create(KoaDI.controller(ContractualLocationController));
+  await container.create(KoaDI.controller(TenderController));
+  await container.create(KoaDI.controller(UserFileController));
 }

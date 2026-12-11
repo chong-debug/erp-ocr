@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "List in use"
+msgstr "使用中的列表"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Tender PDFs"
+msgstr "標書 PDF"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "tender"
+msgid "Processing"
+msgstr "處理中"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Confirm list"
+msgstr "確認列表"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Choose the tender PDFs. The location schedule is extracted for you to review and confirm."
+msgstr "選擇標書 PDF。系統會提取地點表，供你檢查及確認。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "tender"
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "No tender is being processed."
+msgstr "沒有正在處理的標書。"
+
+#. placeholder {0}: result?.locationCount ?? 0
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Extraction preview ({0} locations)"
+msgstr "提取結果預覽（共 {0} 個地點）"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "List confirmed"
+msgstr "列表已確認"
+
+#. placeholder {0}: locations?.length ?? 0
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Contract locations ({0})"
+msgstr "合約地點（{0}）"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Delete this tender job, its draft locations and uploaded files?"
+msgstr "刪除此標書工作、其草稿地點及已上載的檔案？"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Use this list"
+msgstr "採用此列表"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submitting…"
+msgstr "提交中…"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "tender"
+msgid "No finished jobs yet."
+msgstr "尚未有已完成的工作。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "tender"
+msgid "Finished jobs"
+msgstr "已完成工作"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submit a tender to see extracted locations."
+msgstr "提交標書後即可查看提取的地點。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Upload tender PDF"
+msgstr "上傳標書 PDF"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Extraction preview"
+msgstr "提取結果預覽"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "No locations were extracted."
+msgstr "未有提取任何地點。"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submit tender"
+msgstr "提交標書"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "No locations adopted yet."
+msgstr "尚未採用任何地點。"
+
+#. placeholder {0}: formatDate(job.createdAt.toISOString())
+#. placeholder {1}: job.documentName
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Extracted {0} from {1}"
+msgstr "於 {0} 提取自 {1}"

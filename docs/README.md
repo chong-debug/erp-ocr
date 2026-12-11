@@ -23,6 +23,7 @@ Choose a section by what you need to do. Documents are organized by reader and p
 - [Authentication and access control](design/auth.md) and [resource scopes](design/auth-scopes.md): identity, sessions and authorization.
 - [Audit logging](design/audit.md): event ownership, privacy, visibility and consistency.
 - [API error handling](design/error-handling.md): response policy and stable application codes.
+- [Tender location extraction](design/tender-extraction.md): from tender upload to a confirmed contract location list.
 - [Shared authentication interface](design/shared-auth-interface.md): proposed upstream protocol; not an agreed or implemented integration.
 
 ## Operations

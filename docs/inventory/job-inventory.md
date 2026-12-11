@@ -4,10 +4,11 @@ This is the starting job inventory for this project and derived projects. Mainta
 removing a registered job. The [jobs design](../development/jobs.md) describes
 execution, ownership and recovery; linked task definitions own payloads and configuration validation.
 
-| Task definition                                                           | Worker      | Responsibility                                                                 | Default trigger  |
-| ------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------ | ---------------- |
-| [`audit.retention.v1`](../../apps/core-server/src/jobs/auditRetention.ts) | Core worker | Remove expired business and authorization audit records from the core database | Cron `0 0 * * *` |
-| [`audit.retention.v1`](../../apps/auth-server/src/jobs/auditRetention.ts) | Auth worker | Remove expired authentication and account audit records from the auth database | Cron `0 0 * * *` |
+| Task definition                                                            | Worker      | Responsibility                                                                       | Default trigger             |
+| -------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------ | --------------------------- |
+| [`audit.retention.v1`](../../apps/core-server/src/jobs/auditRetention.ts)  | Core worker | Remove expired business and authorization audit records from the core database       | Cron `0 0 * * *`            |
+| [`audit.retention.v1`](../../apps/auth-server/src/jobs/auditRetention.ts)  | Auth worker | Remove expired authentication and account audit records from the auth database       | Cron `0 0 * * *`            |
+| [`tender.extract.v1`](../../apps/core-server/src/jobs/tenderExtraction.ts) | Core worker | Read an uploaded tender PDF and store its venue table as draft contractual locations | Outbox, on upload or resume |
 
 ## Audit retention
 
@@ -21,6 +22,11 @@ policy](../design/audit.md#retention).
 
 The shared [outbox dispatcher](../../libs/jobs/src/outbox.ts) forwards committed enqueue intent to Agenda. It is worker
 infrastructure rather than a registered job; its notification mode follows `jobs.notificationMode`.
+
+## Tender extraction
+
+`tender.extract.v1` is queued when tender PDFs are submitted or a failed job is resumed. See
+[tender location extraction](../design/tender-extraction.md) for its stages and failure handling.
 
 ## Maintaining the inventory
 

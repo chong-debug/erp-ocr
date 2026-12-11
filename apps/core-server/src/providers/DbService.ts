@@ -1,4 +1,13 @@
-import { AuditEventRepository, AuthorizationAuditEventRepository, UserRepository } from '@erp-ocr/db/core';
+import {
+  AuditEventRepository,
+  AuthorizationAuditEventRepository,
+  ContractualLocationRepository,
+  DraftContractualLocationRepository,
+  ServiceContractRepository,
+  TenderJobProgressRepository,
+  UserFileRepository,
+  UserRepository,
+} from '@erp-ocr/db/core';
 import { RuntimeSettingsRepository } from '@erp-ocr/db/shared';
 import { Inject } from '@jig-software/mini-di';
 import { MongoDI, MongoDIOptions } from '@jig-software/mongo-di';
@@ -21,11 +30,16 @@ export class MongoDIOptionsFactory {
   }
 }
 
-/** MongoDB connection and application infrastructure repositories. */
+/** MongoDB connection, application infrastructure and document extraction repositories. */
 export const DbServices = [
   MongoDI.root({ optionsFactory: MongoDIOptionsFactory }),
   MongoDI.repository('runtimeSettings', RuntimeSettingsRepository),
   MongoDI.repository('users', UserRepository),
   MongoDI.repository('auditEvents', AuditEventRepository),
   MongoDI.repository('authorizationAuditEvents', AuthorizationAuditEventRepository),
+  MongoDI.repository('serviceContracts', ServiceContractRepository),
+  MongoDI.repository('userFiles', UserFileRepository),
+  MongoDI.repository('tenderJobProgress', TenderJobProgressRepository),
+  MongoDI.repository('draftContractualLocations', DraftContractualLocationRepository),
+  MongoDI.repository('contractualLocations', ContractualLocationRepository),
 ];
