@@ -28,7 +28,8 @@ Their code uses saferp names instead of the table above, so both systems read al
 - Contracts are `<name>Contract` in `<name>Contract.ts`, with saferp's endpoint names, paths and payloads.
 - Services are `XProvider` or `XService`, injected under their full camel-case name, such as
   `tenderJobProgressService`.
-- In the web client, each page lives in `src/app/<feature>/` (`ocr`, `tenderUpload`, `fs251Upload`) with its table
+- In the web client, each page lives in `src/app/<feature>/` (`contract`, `contractLocation`, `location`, `tenderUpload`,
+  `fs251Upload`) with its table
   columns in `columns.tsx`. Server clients live in `src/lib/<server>/client.ts`, data hooks in
   `src/hooks/fetch/use-*.ts` and commands in `src/hooks/actions/use-*-actions.ts`; the hooks use TanStack Query.
   Shared page parts are in `src/components/`.

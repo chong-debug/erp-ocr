@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Match"
+msgstr "Match"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Actions"
+msgstr "Actions"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Client name"
+msgstr "Client name"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Serial number"
+msgstr "Serial number"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Created"
+msgstr "Created"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Current phase"
+msgstr "Current phase"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "View records"
+msgstr "View records"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Records"
+msgstr "Records"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Job ID"
+msgstr "Job ID"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Files"
+msgstr "Files"
+
+#. placeholder {0}: record.page
+#: src/app/fs251Upload/columns.tsx
+msgid "Page {0}"
+msgstr "Page {0}"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Premises / address"
+msgstr "Premises / address"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Source"
+msgstr "Source"

@@ -26,6 +26,10 @@ export const OcrJob = z.object({
 });
 export type OcrJob = z.infer<typeof OcrJob>;
 
+/** The part of a job's JSON `payload` the page reads: the uploaded sources the job processes. */
+export const OcrJobPayload = z.object({ sources: z.array(z.string()).default([]) });
+export type OcrJobPayload = z.infer<typeof OcrJobPayload>;
+
 export const OcrDocument = z.object({
   id: z.string(),
   kind: z.string(),

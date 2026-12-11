@@ -8,29 +8,21 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Match"
-msgstr "Match"
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "The OCR PoC could not be reached. FS251 extraction still runs there."
 msgstr "The OCR PoC could not be reached. FS251 extraction still runs there."
 
-#. placeholder {0}: files.length
+#. placeholder {0}: finished.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
-msgstr "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
+msgid "{0} FS251 job(s)"
+msgstr "{0} FS251 job(s)"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Client name"
-msgstr "Client name"
+msgid "No finished FS251 jobs."
+msgstr "No finished FS251 jobs."
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Choose one or more FS251 PDFs or images. Location details are extracted for you to review."
 msgstr "Choose one or more FS251 PDFs or images. Location details are extracted for you to review."
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Serial number"
-msgstr "Serial number"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Matching starts after the tender location list is confirmed."
@@ -45,8 +37,9 @@ msgid "Uploading…"
 msgstr "Uploading…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "No FS251 files are being processed."
-msgstr "No FS251 files are being processed."
+msgctxt "upload tab"
+msgid "Upload"
+msgstr "Upload"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Upload FS251 PDFs and review the extracted records."
@@ -57,29 +50,33 @@ msgid "FS251 upload"
 msgstr "FS251 upload"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Processing progress"
+msgstr "Processing progress"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Add this contract to the OCR PoC"
 msgstr "Add this contract to the OCR PoC"
 
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Upload FS251 certificates"
-msgstr "Upload FS251 certificates"
-
-#. placeholder {0}: records.length
+#. placeholder {0}: finished.records.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Extracted records ({0})"
 msgstr "Extracted records ({0})"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Sync progress"
+msgstr "Sync progress"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Model: {visionModel}. Without it, only free local reference OCR runs."
 msgstr "Model: {visionModel}. Without it, only free local reference OCR runs."
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Loading…"
-msgstr "Loading…"
+msgid "Choose FS251 files"
+msgstr "Choose FS251 files"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "FS251 extraction still runs on the OCR PoC."
-msgstr "FS251 extraction still runs on the OCR PoC."
+msgid "Loading…"
+msgstr "Loading…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Export JSON"
@@ -88,6 +85,11 @@ msgstr "Export JSON"
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Submit FS251"
 msgstr "Submit FS251"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgctxt "upload tab"
+msgid "Finished"
+msgstr "Finished"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
@@ -102,22 +104,22 @@ msgstr "Use the vision model (paid)"
 msgid "Submit FS251 ({0})"
 msgstr "Submit FS251 ({0})"
 
-#. placeholder {0}: record.page
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Page {0}"
-msgstr "Page {0}"
-
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
 msgstr "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
 
+#. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Premises / address"
-msgstr "Premises / address"
+msgid "Run paid vision OCR with {model} on {0} file(s), up to {pages} pages each?"
+msgstr "Run paid vision OCR with {model} on {0} file(s), up to {pages} pages each?"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Source"
-msgstr "Source"
+msgid "Close"
+msgstr "Close"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Syncing…"
+msgstr "Syncing…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "No FS251 records yet."

@@ -8,11 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender tab"
-msgid "Finished"
-msgstr "Finished"
-
-#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Upload again"
 msgstr "Upload again"
 
@@ -70,6 +65,11 @@ msgid "Start again"
 msgstr "Start again"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "upload tab"
+msgid "Upload"
+msgstr "Upload"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Item no."
 msgstr "Item no."
 
@@ -120,9 +120,9 @@ msgid "Processing failed: {0}"
 msgstr "Processing failed: {0}"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender tab"
-msgid "Upload"
-msgstr "Upload"
+msgctxt "upload tab"
+msgid "Finished"
+msgstr "Finished"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Choose PDF files (several allowed)"

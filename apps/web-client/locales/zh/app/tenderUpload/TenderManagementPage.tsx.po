@@ -8,11 +8,6 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender tab"
-msgid "Finished"
-msgstr "已完成"
-
-#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Upload again"
 msgstr "重新上傳"
 
@@ -70,6 +65,11 @@ msgid "Start again"
 msgstr "重新開始"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "upload tab"
+msgid "Upload"
+msgstr "上傳"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Item no."
 msgstr "項目編號"
 
@@ -120,9 +120,9 @@ msgid "Processing failed: {0}"
 msgstr "處理失敗：{0}"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgctxt "tender tab"
-msgid "Upload"
-msgstr "上傳"
+msgctxt "upload tab"
+msgid "Finished"
+msgstr "已完成"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Choose PDF files (several allowed)"

@@ -8,29 +8,21 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Match"
-msgstr "配對"
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "The OCR PoC could not be reached. FS251 extraction still runs there."
 msgstr "無法連接 OCR PoC；FS251 提取仍在該處執行。"
 
-#. placeholder {0}: files.length
+#. placeholder {0}: finished.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Run paid vision OCR with {visionModel} on {0} file(s), up to 80 pages each?"
-msgstr "以 {visionModel} 對 {0} 個檔案執行付費視覺 OCR（每個最多 80 頁）？"
+msgid "{0} FS251 job(s)"
+msgstr "{0} 個FS251"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Client name"
-msgstr "客戶名稱"
+msgid "No finished FS251 jobs."
+msgstr "沒有已完成的FS251"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Choose one or more FS251 PDFs or images. Location details are extracted for you to review."
 msgstr "選擇一個或多個 FS251 PDF 或圖片，系統將提取地點資料供您檢視。"
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Serial number"
-msgstr "流水號"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Matching starts after the tender location list is confirmed."
@@ -45,8 +37,9 @@ msgid "Uploading…"
 msgstr "上傳中…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "No FS251 files are being processed."
-msgstr "沒有正在處理的 FS251 檔案。"
+msgctxt "upload tab"
+msgid "Upload"
+msgstr "上傳"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Upload FS251 PDFs and review the extracted records."
@@ -57,29 +50,33 @@ msgid "FS251 upload"
 msgstr "FS251 上傳"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Processing progress"
+msgstr "處理進度"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Add this contract to the OCR PoC"
 msgstr "將此合約加入 OCR PoC"
 
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Upload FS251 certificates"
-msgstr "上傳 FS251 證書"
-
-#. placeholder {0}: records.length
+#. placeholder {0}: finished.records.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Extracted records ({0})"
 msgstr "提取記錄（共 {0} 筆）"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Sync progress"
+msgstr "同步進度"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Model: {visionModel}. Without it, only free local reference OCR runs."
 msgstr "模型：{visionModel}。不使用時只會執行免費的本機參考 OCR。"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Loading…"
-msgstr "載入中…"
+msgid "Choose FS251 files"
+msgstr "選擇FS251檔案"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "FS251 extraction still runs on the OCR PoC."
-msgstr "FS251 提取仍在 OCR PoC 上運行。"
+msgid "Loading…"
+msgstr "載入中…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Export JSON"
@@ -88,6 +85,11 @@ msgstr "匯出 JSON"
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Submit FS251"
 msgstr "提交FS251"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgctxt "upload tab"
+msgid "Finished"
+msgstr "已完成"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
@@ -102,22 +104,22 @@ msgstr "使用視覺模型（付費）"
 msgid "Submit FS251 ({0})"
 msgstr "提交FS251（{0} 個）"
 
-#. placeholder {0}: record.page
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Page {0}"
-msgstr "第 {0} 頁"
-
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
 msgstr "FS251 檔案（PDF、PNG、JPG、WebP；可選擇多個）"
 
+#. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Premises / address"
-msgstr "處所／地址"
+msgid "Run paid vision OCR with {model} on {0} file(s), up to {pages} pages each?"
+msgstr "以 {model} 對 {0} 個檔案執行付費視覺 OCR（每個最多 {pages} 頁）？"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Source"
-msgstr "來源"
+msgid "Close"
+msgstr "關閉"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Syncing…"
+msgstr "同步中…"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "No FS251 records yet."

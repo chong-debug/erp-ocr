@@ -9,6 +9,7 @@ import { FilePicker } from '../../components/FilePicker';
 import { PageShell } from '../../components/PageShell';
 import { Muted, Section } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
+import { TabCard } from '../../components/TabCard';
 import { useTenderActions } from '../../hooks/actions/use-tender-actions';
 import { useTenderJob, useTenderJobDraftLocations, useTenderJobs } from '../../hooks/fetch/use-tender-jobs';
 import { useJobColumns } from './columns';
@@ -35,37 +36,19 @@ export function TenderManagementPage({
   const { t } = useLingui();
   const [editJob, setEditJob] = useState<TenderJobProgressResult>();
   const tabs: { id: TenderTab; label: string }[] = [
-    { id: 'upload', label: t({ message: 'Upload', context: 'tender tab' }) },
-    { id: 'done', label: t({ message: 'Finished', context: 'tender tab' }) },
+    { id: 'upload', label: t({ message: 'Upload', context: 'upload tab' }) },
+    { id: 'done', label: t({ message: 'Finished', context: 'upload tab' }) },
   ];
 
   return (
     <PageShell title={t`Tender upload`} description={t`Upload tender PDFs and review jobs in progress and finished.`}>
-      <div className="rounded-lg border border-border bg-surface shadow-sm">
-        <div role="tablist" className="flex border-b border-border">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() => onTabChange(item.id)}
-              className={`flex-1 cursor-pointer border-0 border-b-2 bg-transparent px-4 py-3 text-md font-500 ${
-                tab === item.id ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <div role="tabpanel" className="p-4">
-          {tab === 'upload' ? (
-            <UploadTab contractId={contractId} onReview={setEditJob} />
-          ) : (
-            <DoneTab contractId={contractId} onEdit={setEditJob} />
-          )}
-        </div>
-      </div>
+      <TabCard tabs={tabs} tab={tab} onTabChange={onTabChange}>
+        {tab === 'upload' ? (
+          <UploadTab contractId={contractId} onReview={setEditJob} />
+        ) : (
+          <DoneTab contractId={contractId} onEdit={setEditJob} />
+        )}
+      </TabCard>
       {editJob && <TenderJobEditDialog key={editJob.jobId} job={editJob} onClose={() => setEditJob(undefined)} />}
     </PageShell>
   );

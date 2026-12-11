@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Match"
+msgstr "配對"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Client name"
+msgstr "客戶名稱"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Serial number"
+msgstr "流水號"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Created"
+msgstr "建立時間"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Current phase"
+msgstr "目前階段"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "View records"
+msgstr "查看記錄"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Records"
+msgstr "記錄數"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Job ID"
+msgstr "工作編號"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Files"
+msgstr "檔案數"
+
+#. placeholder {0}: record.page
+#: src/app/fs251Upload/columns.tsx
+msgid "Page {0}"
+msgstr "第 {0} 頁"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Status"
+msgstr "狀態"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Premises / address"
+msgstr "處所／地址"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Source"
+msgstr "來源"

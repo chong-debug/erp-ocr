@@ -8,40 +8,16 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/fs251Upload/components.tsx
-msgid "No finished jobs yet."
-msgstr "尚未有已完成的工作。"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Actions"
-msgstr "操作"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Created"
-msgstr "建立時間"
-
-#: src/app/fs251Upload/components.tsx
 msgid "The request failed."
 msgstr "請求失敗。"
 
 #: src/app/fs251Upload/components.tsx
-msgid "Finished jobs"
-msgstr "已完成工作"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Status"
-msgstr "狀態"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Details"
-msgstr "詳情"
+msgid "No FS251 files are being processed."
+msgstr "目前沒有處理中的FS251檔案。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Resume"
 msgstr "繼續"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Processing"
-msgstr "處理進度"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Resuming…"

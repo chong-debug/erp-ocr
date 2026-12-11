@@ -9,6 +9,7 @@ export function useStatusLabel() {
     running: t({ message: 'Processing', context: 'job status' }),
     processing: t({ message: 'Processing', context: 'job status' }),
     completed: t`Completed`,
+    complete: t`Completed`,
     done: t`Completed`,
     failed: t`Failed`,
     interrupted: t`Interrupted`,
@@ -32,6 +33,7 @@ export function StatusPill({ status }: { status: string }) {
     status === 'failed' || status === 'incomplete' || status === 'unmatched'
       ? 'bg-danger-soft text-danger'
       : status === 'completed' ||
+          status === 'complete' ||
           status === 'done' ||
           status === 'review_required' ||
           status === 'accepted_auto' ||

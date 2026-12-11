@@ -8,40 +8,16 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/fs251Upload/components.tsx
-msgid "No finished jobs yet."
-msgstr "No finished jobs yet."
-
-#: src/app/fs251Upload/components.tsx
-msgid "Actions"
-msgstr "Actions"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Created"
-msgstr "Created"
-
-#: src/app/fs251Upload/components.tsx
 msgid "The request failed."
 msgstr "The request failed."
 
 #: src/app/fs251Upload/components.tsx
-msgid "Finished jobs"
-msgstr "Finished jobs"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Status"
-msgstr "Status"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Details"
-msgstr "Details"
+msgid "No FS251 files are being processed."
+msgstr "No FS251 files are being processed."
 
 #: src/app/fs251Upload/components.tsx
 msgid "Resume"
 msgstr "Resume"
-
-#: src/app/fs251Upload/components.tsx
-msgid "Processing"
-msgstr "Processing"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Resuming…"
