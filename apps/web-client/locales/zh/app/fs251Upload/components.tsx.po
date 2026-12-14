@@ -8,12 +8,130 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/fs251Upload/components.tsx
-msgid "The request failed."
-msgstr "請求失敗。"
+msgid "Choose…"
+msgstr "選擇…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Candidates"
+msgstr "候選地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Uploaded"
+msgstr "已上傳"
+
+#. placeholder {0}: job.pagesProcessed
+#. placeholder {1}: job.totalPages
+#: src/app/fs251Upload/components.tsx
+msgid "{0} / {1} pages"
+msgstr "{0} / {1} 頁"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reads serial, client and premises. Without it, only free local OCR runs."
+msgstr "讀取流水號、客戶及處所。不使用時只執行免費的本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "The last decision was made before the list was confirmed again."
+msgstr "上次決定是在列表重新確認之前作出的。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Client name"
+msgstr "客戶名稱"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Same as an earlier version; skipped"
+msgstr "與較早版本相同，已略過"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Review FS251 record"
+msgstr "審核 FS251 記錄"
+
+#. placeholder {0}: budget.error ?? '—'
+#: src/app/fs251Upload/components.tsx
+msgid "Funds unavailable: {0}"
+msgstr "無法取得餘額：{0}"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Serial number"
+msgstr "流水號"
+
+#: src/app/fs251Upload/components.tsx
+msgid "None"
+msgstr "無"
 
 #: src/app/fs251Upload/components.tsx
 msgid "No FS251 files are being processed."
 msgstr "目前沒有處理中的FS251檔案。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reject match"
+msgstr "拒絕配對"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Confirm the tender location list before reviewing matches."
+msgstr "請先確認標書地點列表，再審核配對。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Open page"
+msgstr "開啟頁面"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Vision model"
+msgstr "視覺模型"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Note"
+msgstr "備註"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reopen"
+msgstr "重新開啟"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Unavailable: no OpenRouter API key is configured on the server. Local OCR runs instead."
+msgstr "無法使用：伺服器未設定 OpenRouter API 金鑰，改為執行本地 OCR。"
+
+#. placeholder {0}: evidence.sourceText
+#: src/app/fs251Upload/components.tsx
+msgid "Several addresses match “{0}”. Choose one:"
+msgstr "有多個地址符合「{0}」，請選擇一個："
+
+#: src/app/fs251Upload/components.tsx
+msgid "Already uploaded; read again"
+msgstr "已上傳過，將重新讀取"
+
+#. placeholder {0}: record.visionModel
+#: src/app/fs251Upload/components.tsx
+msgid "Read by {0}"
+msgstr "由 {0} 讀取"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Another contractual location"
+msgstr "其他合約地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Use the vision model (paid)"
+msgstr "使用視覺模型（收費）"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Uploaded as a new version"
+msgstr "已上傳為新版本"
+
+#: src/app/fs251Upload/components.tsx
+msgid "No contractual location resembles this record."
+msgstr "沒有與此記錄相近的合約地點。"
+
+#. placeholder {0}: record.page
+#: src/app/fs251Upload/components.tsx
+msgid "Page {0}"
+msgstr "第 {0} 頁"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Premises / address"
+msgstr "處所／地址"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose a vision model to enable it. Local OCR runs instead."
+msgstr "選擇視覺模型後即可啟用，否則執行本地 OCR。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Resume"
@@ -22,3 +140,22 @@ msgstr "繼續"
 #: src/app/fs251Upload/components.tsx
 msgid "Resuming…"
 msgstr "繼續中…"
+
+#. placeholder {0}: usd(budget.remaining)
+#. placeholder {1}: usd(budget.limit)
+#. placeholder {2}: usd(budget.pending)
+#: src/app/fs251Upload/components.tsx
+msgid "Funds: {0} remaining of {1}; {2} reserved by running calls."
+msgstr "餘額：{1} 中尚餘 {0}；執行中的請求預留了 {2}。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Filed here"
+msgstr "已歸入此地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Close"
+msgstr "關閉"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Approve"
+msgstr "核准"

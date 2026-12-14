@@ -2,8 +2,7 @@
 
 A tender's location schedule becomes a service contract's confirmed location list in four stages. Uploading returns at
 once; the core worker reads the PDFs in the background, and people review, adopt and confirm the result. FS251
-certificate extraction is matched against the confirmed list and is not covered here; it still runs on the SAIF OCR
-proof of concept.
+certificates are matched against the confirmed list; see [FS251 certificate extraction](fs251-extraction.md).
 
 ## Stages and where they live
 

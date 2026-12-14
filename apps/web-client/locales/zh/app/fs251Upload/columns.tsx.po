@@ -11,6 +11,15 @@ msgstr ""
 msgid "Match"
 msgstr "配對"
 
+#. placeholder {0}: job.visionModel ?? '—'
+#: src/app/fs251Upload/columns.tsx
+msgid "Vision: {0}"
+msgstr "視覺：{0}"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Review"
+msgstr "審核"
+
 #: src/app/fs251Upload/columns.tsx
 msgid "Actions"
 msgstr "操作"
@@ -18,6 +27,10 @@ msgstr "操作"
 #: src/app/fs251Upload/columns.tsx
 msgid "Client name"
 msgstr "客戶名稱"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Extraction"
+msgstr "擷取方式"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Serial number"
@@ -28,12 +41,17 @@ msgid "Created"
 msgstr "建立時間"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Current phase"
-msgstr "目前階段"
+msgctxt "page count"
+msgid "Pages"
+msgstr "頁數"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "View records"
 msgstr "查看記錄"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Local OCR"
+msgstr "本地 OCR"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Records"
@@ -45,7 +63,7 @@ msgstr "工作編號"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Files"
-msgstr "檔案數"
+msgstr "檔案"
 
 #. placeholder {0}: record.page
 #: src/app/fs251Upload/columns.tsx
@@ -63,3 +81,7 @@ msgstr "處所／地址"
 #: src/app/fs251Upload/columns.tsx
 msgid "Source"
 msgstr "來源"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Reviewed before the list was confirmed again"
+msgstr "在列表重新確認前已審核"

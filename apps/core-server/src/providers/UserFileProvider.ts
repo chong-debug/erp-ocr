@@ -8,8 +8,11 @@ import type { FileType, UserFile } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import type { FileInfo } from '@jig-software/trest-core';
 import type { ObjectId } from 'bson';
+import sharp from 'sharp';
 
-const MAX_PDF_BYTES = 50 * 1024 * 1024;
+import { MAX_IMAGE_PIXELS } from '../fs251/pageImages';
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 async function isPdf(path: string): Promise<boolean> {
   const file = await open(path);
@@ -22,36 +25,77 @@ async function isPdf(path: string): Promise<boolean> {
   }
 }
 
+/** The image's content type, when sharp reads it as a PNG, JPEG or WebP within the pixel limit. */
+async function imageType(path: string): Promise<string | null> {
+  try {
+    const { format } = await sharp(path, { limitInputPixels: MAX_IMAGE_PIXELS }).metadata();
+    return format === 'png' ? 'image/png' : format === 'jpeg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : null;
+  } catch {
+    return null;
+  }
+}
+
 async function sha256(path: string): Promise<string> {
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
   return hash.digest('hex');
 }
 
+/** An upload that passed the checks, with what storing it needs. */
+export interface CheckedUpload {
+  upload: FileInfo;
+  filename: string;
+  contentType: string;
+  sha256: string;
+}
+
 /** Uploaded documents: metadata in `userFiles`, bytes in the `userFiles.bucket` GridFS bucket. */
 export class UserFileProvider {
   @Inject() declare private userFileRepo: UserFileRepository;
 
-  /** Check every upload is a PDF of 50 MB or less, then store them in order. */
-  async storePdfs(uploads: readonly FileInfo[], type: FileType, uploadedBy: ObjectId): Promise<UserFile[]> {
+  /**
+   * Check every upload is a PDF (or, with `allowImages`, a PNG, JPEG or WebP image) of 50 MB or less, before any is
+   * stored, and hash it.
+   */
+  async check(uploads: readonly FileInfo[], allowImages = false): Promise<CheckedUpload[]> {
+    const checked: CheckedUpload[] = [];
     for (const upload of uploads) {
-      if (upload.size > MAX_PDF_BYTES) throw payloadTooLarge('Choose PDF files of 50 MB or less.');
-      if (!upload.size || !(await isPdf(upload.path))) throw badRequest('Uploads must be PDF files.');
+      if (upload.size > MAX_UPLOAD_BYTES) {
+        throw payloadTooLarge(`Choose ${allowImages ? 'files' : 'PDF files'} of 50 MB or less.`);
+      }
+      const contentType = !upload.size
+        ? null
+        : (await isPdf(upload.path))
+          ? 'application/pdf'
+          : allowImages
+            ? await imageType(upload.path)
+            : null;
+      if (!contentType) {
+        throw badRequest(allowImages ? 'Uploads must be PDF, PNG, JPEG or WebP files.' : 'Uploads must be PDF files.');
+      }
+      const filename = (upload.name || (contentType === 'application/pdf' ? 'document.pdf' : 'image')).slice(0, 255);
+      checked.push({ upload, filename, contentType, sha256: await sha256(upload.path) });
     }
+    return checked;
+  }
+
+  /** Store checked uploads in order. */
+  async store(uploads: readonly CheckedUpload[], type: FileType, uploadedBy: ObjectId): Promise<UserFile[]> {
     const stored: UserFile[] = [];
-    for (const upload of uploads) {
-      const filename = (upload.name || 'document.pdf').slice(0, 255);
-      const metadata = {
-        type,
-        filename,
-        contentType: 'application/pdf',
-        size: upload.size,
-        sha256: await sha256(upload.path),
-        uploadedBy,
-      };
+    for (const { upload, filename, contentType, sha256: hash } of uploads) {
+      const metadata = { type, filename, contentType, size: upload.size, sha256: hash, uploadedBy };
       stored.push(await this.userFileRepo.createAndAttach(metadata, createReadStream(upload.path), { filename }));
     }
     return stored;
+  }
+
+  /** Check every upload is a PDF of 50 MB or less, then store them in order. */
+  async storePdfs(uploads: readonly FileInfo[], type: FileType, uploadedBy: ObjectId): Promise<UserFile[]> {
+    return this.store(await this.check(uploads), type, uploadedBy);
+  }
+
+  find(ids: readonly ObjectId[]): Promise<UserFile[]> {
+    return this.userFileRepo.find({ _id: { $in: [...ids] } });
   }
 
   async findOneOrFail(_id: ObjectId): Promise<UserFile> {

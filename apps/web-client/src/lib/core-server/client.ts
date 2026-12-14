@@ -1,5 +1,6 @@
 import {
   contractualLocationContract,
+  fs251Contract,
   locationContract,
   serviceContractContract,
   tenderContract,
@@ -17,6 +18,7 @@ export const coreServerClient = buildTRestClients(
     serviceContracts: serviceContractContract,
     contractualLocation: contractualLocationContract,
     location: locationContract,
+    fs251: fs251Contract,
     tender: tenderContract,
     userFiles: userFileContract,
   },
@@ -35,3 +37,9 @@ export async function unwrap<T>(pending: ActionResult<T>): Promise<T> {
 
 /** Uploaded files open in a new tab, so they are plain same-origin links that carry the session cookie. */
 export const userFileUrl = (fileId: string) => `${BASE}/user-files/${fileId}/content`;
+
+/** Opens an uploaded PDF at one page; browsers ignore the fragment for images. */
+export const userFilePageUrl = (fileId: string, page: number) => `${userFileUrl(fileId)}#page=${page}`;
+
+/** The contract's FS251 audit export, downloaded through a plain link like an uploaded file. */
+export const fs251ExportUrl = (contractId: string) => `${BASE}/fs251/export?${new URLSearchParams({ contractId })}`;

@@ -11,6 +11,15 @@ msgstr ""
 msgid "Match"
 msgstr "Match"
 
+#. placeholder {0}: job.visionModel ?? '—'
+#: src/app/fs251Upload/columns.tsx
+msgid "Vision: {0}"
+msgstr "Vision: {0}"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Review"
+msgstr "Review"
+
 #: src/app/fs251Upload/columns.tsx
 msgid "Actions"
 msgstr "Actions"
@@ -18,6 +27,10 @@ msgstr "Actions"
 #: src/app/fs251Upload/columns.tsx
 msgid "Client name"
 msgstr "Client name"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Extraction"
+msgstr "Extraction"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Serial number"
@@ -28,12 +41,17 @@ msgid "Created"
 msgstr "Created"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Current phase"
-msgstr "Current phase"
+msgctxt "page count"
+msgid "Pages"
+msgstr "Pages"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "View records"
 msgstr "View records"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Local OCR"
+msgstr "Local OCR"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Records"
@@ -63,3 +81,7 @@ msgstr "Premises / address"
 #: src/app/fs251Upload/columns.tsx
 msgid "Source"
 msgstr "Source"
+
+#: src/app/fs251Upload/columns.tsx
+msgid "Reviewed before the list was confirmed again"
+msgstr "Reviewed before the list was confirmed again"

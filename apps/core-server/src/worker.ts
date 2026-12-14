@@ -12,7 +12,11 @@ import { MONGO_CLIENT } from '@jig-software/mongo-di';
 import type { MongoClient } from 'mongodb';
 
 import { AppConfig, WinstonLoggerParamsFactory } from './config';
+import { AlsGeocoder } from './fs251/als';
+import { OpenRouterService } from './fs251/openRouter';
+import { Fs251PageReader } from './fs251/pageReader';
 import { registerAuditRetention } from './jobs/auditRetention';
+import { Fs251ExtractionHandler, registerFs251Extraction } from './jobs/fs251Extraction';
 import { registerTenderExtraction, TenderExtractionHandler } from './jobs/tenderExtraction';
 import { DbServices } from './providers/DbService';
 import { JobService } from './providers/JobService';
@@ -28,18 +32,24 @@ workerMain(async () => {
     MigrationService,
     JobService,
     UserFileProvider,
+    Fs251PageReader,
+    OpenRouterService,
+    AlsGeocoder,
     TenderExtractionHandler,
+    Fs251ExtractionHandler,
   );
   const config = await container.resolve(AppConfig);
   const logger = await container.resolve(Logger);
   const jobServ = await container.resolve(JobService);
   const migration = await container.resolve(MigrationService);
   const tenderExtraction = await container.resolve(TenderExtractionHandler);
+  const fs251Extraction = await container.resolve(Fs251ExtractionHandler);
   const guard = () => migration.ensureMigrated();
   const client = () => jobServ.get();
   const worker = new JobWorker(logger, config.jobs, client, guard, async (worker, client) => {
     await registerAuditRetention(worker, client.db, config.auditRetention, logger);
     registerTenderExtraction(worker, tenderExtraction);
+    registerFs251Extraction(worker, fs251Extraction);
   });
   return {
     worker,

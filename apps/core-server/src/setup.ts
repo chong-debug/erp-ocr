@@ -7,6 +7,7 @@ import { App } from './App';
 import { PrincipalResolver } from './auth/PrincipalResolver';
 import { WinstonLoggerParamsFactory } from './config';
 import { loadControllers } from './controllers';
+import { OpenRouterService } from './fs251/openRouter';
 import {
   DbServices,
   UserService,
@@ -18,6 +19,9 @@ import {
   ServiceContractProvider,
   UserFileProvider,
   TenderJobProgressService,
+  Fs251RecordProvider,
+  Fs251JobProgressService,
+  Fs251VisionService,
   TokenService,
   WebService,
 } from './providers';
@@ -51,6 +55,10 @@ export async function createApp({ config, providers = [] }: SetupOptions): Promi
     ContractualLocationProvider,
     LocationProvider,
     TenderJobProgressService,
+    OpenRouterService,
+    Fs251RecordProvider,
+    Fs251JobProgressService,
+    Fs251VisionService,
     ProvisioningService,
     OrphanAccountCleanupService,
     AuditService,

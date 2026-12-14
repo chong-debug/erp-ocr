@@ -34,3 +34,15 @@ export function useLocationGroups(contractId: string, query: LocationGroupsQuery
     refetch: result.refetch,
   };
 }
+
+/** Every contractual location of a contract, for looking locations up by ID. */
+export function useContractualLocations(contractId: string) {
+  const result = useQuery({
+    queryKey: [...contractualLocationKeys.contract(contractId), 'all'] as const,
+    queryFn: () =>
+      unwrap(
+        coreServerClient.contractualLocation.actions.getContractualLocations({ contract: new ObjectId(contractId) }),
+      ),
+  });
+  return { locations: result.data, loading: result.isPending, error: result.error };
+}

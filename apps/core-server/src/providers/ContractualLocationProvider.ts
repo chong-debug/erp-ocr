@@ -14,6 +14,7 @@ import type { ClientSession, Document, Filter } from 'mongodb';
 import { z } from 'zod';
 
 import { containsText } from './containsText';
+import { Fs251RecordProvider } from './Fs251RecordProvider';
 import { ServiceContractProvider } from './ServiceContractProvider';
 
 const DEFAULT_GROUP_SORT = [['contractualCode', 1]] as const;
@@ -23,13 +24,14 @@ const GroupPageRow = z.object({ _id: objectId(), locationCount: z.number().int()
 
 /**
  * A contract's adopted location list. A tender job's drafts replace the list; confirming it marks the list final so
- * FS251 matching can start. Replacing the list or adding to it clears an earlier confirmation.
+ * FS251 records can be accepted automatically. Replacing the list or adding to it clears an earlier confirmation.
  */
 export class ContractualLocationProvider {
   @Inject() declare private serviceContractProvider: ServiceContractProvider;
   @Inject() declare private serviceContractRepo: ServiceContractRepository;
   @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
   @Inject() declare private locationRepo: LocationRepository;
+  @Inject() declare private fs251RecordProvider: Fs251RecordProvider;
 
   async find(contract: ObjectId) {
     await this.serviceContractProvider.findOneOrFail(contract);
@@ -142,9 +144,12 @@ export class ContractualLocationProvider {
     return location;
   }
 
+  /** A changed name or code can change FS251 matches, so the contract's records are matched again. */
   async update(_id: ObjectId, patch: ContractualLocationPatch) {
     const location = await this.findOneOrFail(_id);
-    return this.contractualLocationRepo.persist({ ...location, ...patch });
+    const updated = await this.contractualLocationRepo.persist({ ...location, ...patch });
+    await this.fs251RecordProvider.rematch(location.contract);
+    return updated;
   }
 
   /** Replace the contract's locations with these drafts, inside the caller's transaction. */
@@ -181,6 +186,8 @@ export class ContractualLocationProvider {
       throw badRequest('Adopt a tender location list before confirming it.');
     }
     await this.serviceContractRepo.persist({ ...serviceContract, locationsConfirmedAt: new Date() });
+    // Automatic acceptance needs a confirmed list, so confirming matches the FS251 records again.
+    await this.fs251RecordProvider.rematch(contract);
     return { success: true };
   }
 }

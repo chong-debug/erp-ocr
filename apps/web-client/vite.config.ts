@@ -27,15 +27,6 @@ export default defineConfig(({ mode }) => {
       port: Number(env.VITE_PORT) || 5180,
       strictPort: true,
       proxy: {
-        // Standalone SAIF OCR PoC. It accepts only same-origin requests, so the browser Origin is dropped here.
-        '/poc-api': {
-          target: env.OCR_POC_TARGET || 'http://127.0.0.1:4317',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/poc-api/, '/api'),
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
-          },
-        },
         '/api/v1/auth/me': { target: env.API_TARGET || 'http://127.0.0.1:3100', changeOrigin: true },
         '/api/v1/auth': { target: env.AUTH_TARGET || 'http://127.0.0.1:3101', changeOrigin: true },
         '/api': { target: env.API_TARGET || 'http://127.0.0.1:3100', changeOrigin: true },

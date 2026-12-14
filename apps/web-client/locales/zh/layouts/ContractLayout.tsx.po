@@ -43,6 +43,11 @@ msgstr "地點"
 
 #: src/layouts/ContractLayout.tsx
 msgctxt "navigation"
+msgid "Documents"
+msgstr "文件"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
 msgid "Contractual locations"
 msgstr "合約地點"
 
@@ -50,6 +55,11 @@ msgstr "合約地點"
 msgctxt "navigation"
 msgid "All contracts"
 msgstr "全部合約"
+
+#: src/layouts/ContractLayout.tsx
+msgctxt "navigation"
+msgid "FS251"
+msgstr "FS251"
 
 #: src/layouts/ContractLayout.tsx
 msgid "Loading contract…"

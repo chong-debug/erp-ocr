@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import { JobsConfig } from '@erp-ocr/jobs';
 import { RuntimeSettings } from '@erp-ocr/schema';
 import { Config } from '@jig-software/config-di';
@@ -9,9 +11,49 @@ import { AuditRetentionConfig } from './jobs/auditRetention';
 
 const LogLevel = z.enum(['error', 'warn', 'info', 'http', 'verbose', 'debug', 'silly']);
 
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+
+/** FS251 certificate extraction. */
+export const Fs251Config = z.strictObject({
+  /**
+   * Tesseract language data (`eng`, `chi_tra`). Missing files are downloaded once from the tesseract.js CDN; for an
+   * offline site, place `eng.traineddata` and `chi_tra.traineddata` here.
+   */
+  ocrDataPath: z
+    .string()
+    .min(1)
+    .default(() => join(process.env.APP_VOLUMES_DIR || './volumes', 'tesseract')),
+  /** Files per upload and pages read per file; later pages are reported as not read. */
+  maxFiles: z.number().int().positive().max(500).default(100),
+  maxFilePages: z.number().int().positive().max(500).default(80),
+  /** Hong Kong Address Lookup Service, for geocoding certificate premises in vision jobs. */
+  alsURL: z.string().url().default('https://www.als.gov.hk/lookup'),
+});
+
+/** Paid vision extraction through OpenRouter; without `apiKey`, only local OCR runs. */
+export const OpenRouterConfig = z.strictObject({
+  apiKey: z.string().min(1).optional(),
+  /** Model namespaces that may be chosen, such as `qwen` for `qwen/qwen2.5-vl-72b-instruct`. */
+  allowedFamilies: z
+    .array(
+      z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9_-]*$/)
+        .toLowerCase(),
+    )
+    .min(1)
+    .default(['deepseek', 'qwen']),
+  /** Reasoning and visible output share this cap; it also bounds the reserved cost. */
+  maxOutputTokens: z.number().int().positive().default(16384),
+  reasoningEffort: z.enum(REASONING_EFFORTS).default('low'),
+});
+
 export const AppConfigSchema = z.strictObject({
   jobs: JobsConfig.prefault({}),
   auditRetention: AuditRetentionConfig.prefault({}),
+  fs251: Fs251Config.prefault({}),
+  openRouter: OpenRouterConfig.prefault({}),
   host: z.string().min(1).default('127.0.0.1'),
   port: z.number().int().min(0).max(65535).default(3100),
   apiPrefix: z

@@ -7,14 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "The OCR PoC could not be reached. FS251 extraction still runs there."
-msgstr "The OCR PoC could not be reached. FS251 extraction still runs there."
-
-#. placeholder {0}: finished.length
+#. placeholder {0}: done.jobs?.length ?? 0
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "{0} FS251 job(s)"
 msgstr "{0} FS251 job(s)"
+
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Every file was uploaded before, so no job was queued."
+msgstr "Every file was uploaded before, so no job was queued."
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "No finished FS251 jobs."
@@ -27,10 +27,6 @@ msgstr "Choose one or more FS251 PDFs or images. Location details are extracted 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Matching starts after the tender location list is confirmed."
 msgstr "Matching starts after the tender location list is confirmed."
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "FS251 extraction still runs on the OCR PoC, which does not know this contract yet."
-msgstr "FS251 extraction still runs on the OCR PoC, which does not know this contract yet."
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Uploading…"
@@ -53,11 +49,7 @@ msgstr "FS251 upload"
 msgid "Processing progress"
 msgstr "Processing progress"
 
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Add this contract to the OCR PoC"
-msgstr "Add this contract to the OCR PoC"
-
-#. placeholder {0}: finished.records.length
+#. placeholder {0}: rows.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Extracted records ({0})"
 msgstr "Extracted records ({0})"
@@ -65,10 +57,6 @@ msgstr "Extracted records ({0})"
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Sync progress"
 msgstr "Sync progress"
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Model: {visionModel}. Without it, only free local reference OCR runs."
-msgstr "Model: {visionModel}. Without it, only free local reference OCR runs."
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Choose FS251 files"
@@ -91,14 +79,6 @@ msgctxt "upload tab"
 msgid "Finished"
 msgstr "Finished"
 
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
-msgstr "Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead."
-
-#: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Use the vision model (paid)"
-msgstr "Use the vision model (paid)"
-
 #. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Submit FS251 ({0})"
@@ -110,8 +90,8 @@ msgstr "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
 
 #. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
-msgid "Run paid vision OCR with {model} on {0} file(s), up to {pages} pages each?"
-msgstr "Run paid vision OCR with {model} on {0} file(s), up to {pages} pages each?"
+msgid "Run paid vision OCR with {model} on {0} file(s), up to {FS251_MAX_FILE_PAGES} pages each?"
+msgstr "Run paid vision OCR with {model} on {0} file(s), up to {FS251_MAX_FILE_PAGES} pages each?"
 
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Close"

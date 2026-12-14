@@ -18,6 +18,8 @@ catalog:
 allowBuilds:
   '@swc/core': true
   esbuild: true
+  # Its only install script is an Open Collective banner; OCR needs no build step.
+  tesseract.js: false
 
 minimumReleaseAgeExclude:
   - '@agendajs/mongo-backend@4.0.6'

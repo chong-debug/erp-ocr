@@ -33,12 +33,13 @@ export function can(principal: Principal, permission: Permission, targets: reado
         )),
   );
 }
+/** A MongoDB filter that limits documents to the caller's scopes; empty for a global grant. */
+export type ScopeFilter =
+  | Record<string, never>
+  | { _authScopes: { $elemMatch: { resourceType: string; resourceId: { $in: string[] } } } };
+
 /** Use alongside the same resource-type mapping as object checks. Global grants need no extra restriction. */
-export function scopeFilter(
-  principal: Principal,
-  permission: Permission,
-  resourceType: string,
-): Record<string, unknown> {
+export function scopeFilter(principal: Principal, permission: Permission, resourceType: string): ScopeFilter {
   const assignments = principal.roleAssignments.filter((a) => grants(a, permission));
   if (assignments.some((a) => a.scope.kind === 'global')) return {};
   const ids = assignments.flatMap((a) =>
@@ -46,4 +47,4 @@ export function scopeFilter(
   );
   return { _authScopes: { $elemMatch: { resourceType, resourceId: { $in: ids } } } };
 }
-export const withScope = <T extends object>(filter: T, scope: Record<string, unknown>) => ({ $and: [filter, scope] });
+export const withScope = <T extends object>(filter: T, scope: ScopeFilter) => ({ $and: [filter, scope] });

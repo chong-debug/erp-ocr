@@ -1,94 +1,89 @@
+import type { Fs251DecisionAction, Fs251ExtractionMode } from '@erp-ocr/schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ObjectId } from 'bson';
 
-import { OcrUploadResult } from '../../lib/ocr-poc/api';
-import { ocrPocClient, OcrPocError, toOcrPocError, unwrap } from '../../lib/ocr-poc/client';
-import { ocrPocKeys } from '../fetch/use-ocr-poc-state';
+import { coreServerClient, unwrap } from '../../lib/core-server/client';
+import { fs251Keys } from '../fetch/use-fs251';
 
-/** The PoC reads at most this many files per job, and this many pages per file. */
+/** core-server reads at most this many files per job, and this many pages per file. */
 export const FS251_MAX_FILES = 100;
 export const FS251_MAX_FILE_PAGES = 80;
 
-/** One uploaded file's outcome; a failed file does not stop the others. */
-export interface Fs251Receipt {
-  name: string;
-  result?: OcrUploadResult;
-  error?: string;
+export interface Fs251Decision {
+  recordId: string;
+  action: Fs251DecisionAction;
+  contractualLocation?: string;
+  note?: string;
 }
 
-/** The files' receipts, and why their OCR job could not be queued, if it could not. */
-export interface Fs251Submission {
-  receipts: Fs251Receipt[];
-  queueError?: OcrPocError;
-}
-
-async function uploadCertificate(pocContractId: string, file: File): Promise<OcrUploadResult> {
-  const [error, result] = await ocrPocClient.actions.uploadDocument(
-    { contractId: pocContractId, kind: 'certificates', filename: file.name },
-    file,
-  );
-  if (result !== null) return result;
-  // An unchanged file is not a failure: the contract declares that 200 answer as an error status.
-  if (error.kind === 'response' && error.status === 200) return OcrUploadResult.parse(error.error);
-  throw toOcrPocError(error);
-}
-
-const failureMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-/**
- * FS251 commands against the OCR PoC, after the dashboard's FS251 page. Each refreshes the contract's PoC state.
- * With a `visionModel` the PoC runs paid vision OCR; without one, free local reference OCR.
- */
-export function useFs251Actions(pocContractId: string) {
+/** FS251 commands, like `useTenderActions`; each refreshes the FS251 jobs, records and vision settings. */
+export function useFs251Actions() {
   const queryClient = useQueryClient();
-  const onSettled = () => queryClient.invalidateQueries({ queryKey: ocrPocKeys.state(pocContractId) });
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: fs251Keys.all });
 
-  const register = useMutation({
-    mutationFn: (title: string) => unwrap(ocrPocClient.actions.createContract({ id: pocContractId, title })),
-    onSettled,
-  });
   const submit = useMutation({
-    mutationFn: async ({ files, visionModel }: { files: File[]; visionModel?: string }): Promise<Fs251Submission> => {
-      const receipts: Fs251Receipt[] = [];
-      // The PoC stores one file per request; upload in order so receipts keep the chosen order.
-      for (const file of files.slice(0, FS251_MAX_FILES)) {
-        try {
-          receipts.push({ name: file.name, result: await uploadCertificate(pocContractId, file) });
-        } catch (error) {
-          receipts.push({ name: file.name, error: failureMessage(error) });
-        }
-      }
-      // Only new or changed files are active; an unchanged file was read before.
-      const sources = receipts.flatMap((receipt) =>
-        receipt.result?.document.active ? [receipt.result.document.source] : [],
-      );
-      if (!sources.length) return { receipts };
-      const [error, queued] = await ocrPocClient.actions.queueJob({
-        kind: 'certificates',
-        contractId: pocContractId,
-        sources,
-        limit: FS251_MAX_FILES,
-        pageLimit: FS251_MAX_FILE_PAGES,
-        referenceOnly: !visionModel,
-        ...(visionModel && { models: { fs251Vision: visionModel } }),
-      });
-      return queued === null ? { receipts, queueError: toOcrPocError(error) } : { receipts };
-    },
+    mutationFn: ({ contractId, files, mode }: { contractId: string; files: File[]; mode: Fs251ExtractionMode }) =>
+      unwrap(
+        coreServerClient.fs251.actions.submitJob(
+          { contractId: new ObjectId(contractId), mode },
+          { file: files.slice(0, FS251_MAX_FILES) },
+        ),
+      ),
     onSettled,
   });
   const resume = useMutation({
-    mutationFn: (jobId: string) => unwrap(ocrPocClient.actions.resumeJob(jobId)),
+    mutationFn: (jobId: string) => unwrap(coreServerClient.fs251.actions.resumeJob(jobId)),
+    onSettled,
+  });
+  const decide = useMutation({
+    mutationFn: ({ recordId, action, contractualLocation, note }: Fs251Decision) =>
+      unwrap(
+        coreServerClient.fs251.actions.decideRecord(new ObjectId(recordId), {
+          action,
+          contractualLocation: contractualLocation ? new ObjectId(contractualLocation) : null,
+          note: note ?? '',
+        }),
+      ),
+    onSettled,
+  });
+  const geography = useMutation({
+    mutationFn: ({
+      recordId,
+      evidenceId,
+      candidateId,
+    }: {
+      recordId: string;
+      evidenceId: string;
+      candidateId: string;
+    }) =>
+      unwrap(coreServerClient.fs251.actions.selectRecordGeography(new ObjectId(recordId), { evidenceId, candidateId })),
+    onSettled,
+  });
+  const visionModel = useMutation({
+    mutationFn: (model: string | null) => unwrap(coreServerClient.fs251.actions.setVisionModel({ model })),
     onSettled,
   });
 
   return {
-    registerContract: register.mutateAsync,
-    isRegistering: register.isPending,
-    registerError: register.error,
-    submitCertificates: (files: File[], visionModel?: string) => submit.mutateAsync({ files, visionModel }),
+    submitJob: (contractId: string, files: File[], mode: Fs251ExtractionMode) =>
+      submit.mutateAsync({ contractId, files, mode }),
     submission: submit.data,
     isSubmitting: submit.isPending,
+    submitError: submit.error,
+    resetSubmission: submit.reset,
     resumeJob: resume.mutateAsync,
     resumingJobId: resume.isPending ? resume.variables : undefined,
     resumeError: resume.error,
+    decideRecord: decide.mutateAsync,
+    selectGeography: geography.mutateAsync,
+    isReviewing: decide.isPending || geography.isPending,
+    reviewError: decide.error ?? geography.error,
+    resetReview: () => {
+      decide.reset();
+      geography.reset();
+    },
+    setVisionModel: visionModel.mutateAsync,
+    isSettingModel: visionModel.isPending,
+    visionModelError: visionModel.error,
   };
 }

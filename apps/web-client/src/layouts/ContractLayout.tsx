@@ -10,7 +10,7 @@ const linkClass =
   'block whitespace-nowrap rounded-md px-3 py-1.5 text-md text-fg-muted no-underline hover:bg-bg-hover hover:text-fg';
 const activeLinkClass = 'bg-bg-active text-fg';
 
-/** A contract's pages with the dashboard's contract sidebar: locations, then document management. */
+/** A contract's pages with the dashboard's contract sidebar: locations, documents, then document management. */
 export function ContractLayout({ contractId }: { contractId: string }) {
   const { t } = useLingui();
   const { serviceContract, loading, error } = useServiceContract(contractId);
@@ -24,6 +24,10 @@ export function ContractLayout({ contractId }: { contractId: string }) {
           label: t({ message: 'Contractual locations', context: 'navigation' }),
         },
       ],
+    },
+    {
+      title: t({ message: 'Documents', context: 'navigation' }),
+      links: [{ to: '/contracts/$contractId/documents/fs251', label: t({ message: 'FS251', context: 'navigation' }) }],
     },
     {
       title: t({ message: 'Document management', context: 'navigation' }),

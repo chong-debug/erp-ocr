@@ -258,21 +258,18 @@ describe('tender extraction', () => {
     expect((await api.fetch(`/api/v1/user-files/${new ObjectId().toHexString()}/content`)).status).toBe(404);
   });
 
-  it('lets viewers read but not change', async () => {
+  it('requires a login, not a role', async () => {
     const contract = await createContract('SC-VIEWER');
     await api.seedUser([{ role: 'viewer', scope: { kind: 'global' } }], 'viewer');
     await api.login('viewer');
     try {
       expect((await api.fetch('/api/v1/service-contracts')).status).toBe(200);
       expect((await api.fetch(`/api/v1/contractual-locations?contract=${contract}`)).status).toBe(200);
-      expect((await submit(contract, [{ bytes: HEALTH_VENUE_TENDER }])).status).toBe(403);
-      expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(403);
-      const create = await api.fetch('/api/v1/service-contracts', {
-        method: 'POST',
-        headers: json,
-        body: JSON.stringify({ jobNumber: 'SC-DENIED', name: 'Denied' }),
-      });
-      expect(create.status).toBe(403);
+      await createContract('SC-VIEWER-CREATED');
+      api.token = undefined;
+      expect((await api.fetch('/api/v1/service-contracts')).status).toBe(401);
+      expect((await submit(contract, [{ bytes: HEALTH_VENUE_TENDER }])).status).toBe(401);
+      expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(401);
     } finally {
       await api.login();
     }

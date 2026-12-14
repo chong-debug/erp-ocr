@@ -21,6 +21,15 @@
     "concurrency": 4,
     "shutdownTimeoutMS": 25000
   },
+  "fs251": {
+    "maxFiles": 100,
+    "maxFilePages": 80
+  },
+  "openRouter": {
+    "allowedFamilies": ["deepseek", "qwen"],
+    "maxOutputTokens": 16384,
+    "reasoningEffort": "low"
+  },
   "auditRetention": {
     "schedule": {
       "kind": "cron",

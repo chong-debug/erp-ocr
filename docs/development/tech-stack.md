@@ -20,6 +20,8 @@ versions within those majors. Do not add or swap libraries, or change supported 
 | Styling/translations      | UnoCSS, Lingui with extracted PO catalogs                                |
 | Notifications             | Sonner for global toast notifications                                    |
 | PDF text extraction       | `pdfjs-dist` (legacy Node build) in the core worker                      |
+| Page images and local OCR | `@napi-rs/canvas` (pdf.js rendering), `sharp`, `tesseract.js`            |
+| FS251 vision extraction   | AI SDK (`ai`) with `@openrouter/ai-sdk-provider`                         |
 | Quality                   | ShellCheck, oxfmt, type-aware oxlint, Vitest, Node's tooling test runner |
 | Docker formatting         | dockerfile-utils                                                         |
 | Commits                   | commitizen and cz-emoji                                                  |

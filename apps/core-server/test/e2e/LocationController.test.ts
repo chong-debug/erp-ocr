@@ -250,7 +250,7 @@ describe('locations', () => {
     expect((await api.fetch(`/api/v1/locations?contract=${new ObjectId().toHexString()}`)).status).toBe(404);
   });
 
-  it('lets viewers read but not change', async () => {
+  it('requires a login, not a role', async () => {
     const contract = await createContract('SC-LOC-VIEWER');
     const { _id } = await addContractualLocation(contract, 'F1', 'Fort');
     await api.seedUser([{ role: 'viewer', scope: { kind: 'global' } }], 'loc-viewer');
@@ -259,18 +259,10 @@ describe('locations', () => {
       expect((await api.fetch(`/api/v1/contractual-locations/-/groups?contract=${contract}`)).status).toBe(200);
       expect((await api.fetch(`/api/v1/locations?contract=${contract}`)).status).toBe(200);
       expect((await api.fetch(`/api/v1/locations/-/count?contract=${contract}`)).status).toBe(200);
-      expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { region: 'X' })).status).toBe(403);
-      expect(
-        (
-          await send('POST', '/api/v1/contractual-locations', {
-            contract,
-            contractualCode: 'F2',
-            contractualName: 'Denied',
-            region: 'NTE',
-            address: { address1: '', chiAddress1: '' },
-          })
-        ).status,
-      ).toBe(403);
+      expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { region: 'X' })).status).toBe(200);
+      api.token = undefined;
+      expect((await api.fetch(`/api/v1/locations?contract=${contract}`)).status).toBe(401);
+      expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { region: 'Y' })).status).toBe(401);
       const site = await send('POST', '/api/v1/locations', {
         contract,
         contractualCode: 'F1',
@@ -278,7 +270,7 @@ describe('locations', () => {
         type: null,
         address: { address1: '', chiAddress1: '' },
       });
-      expect(site.status).toBe(403);
+      expect(site.status).toBe(401);
     } finally {
       await api.login();
     }

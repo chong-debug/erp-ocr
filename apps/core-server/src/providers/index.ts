@@ -10,3 +10,6 @@ export * from './ServiceContractProvider';
 export * from './ContractualLocationProvider';
 export * from './TenderJobProgressService';
 export * from './LocationProvider';
+export * from './Fs251RecordProvider';
+export * from './Fs251JobProgressService';
+export * from './Fs251VisionService';

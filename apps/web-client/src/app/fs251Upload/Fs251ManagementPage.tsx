@@ -1,30 +1,29 @@
-import type { ServiceContract } from '@erp-ocr/schema';
+import type { Fs251JobProgressResult, Fs251RecordResult } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass, primaryButtonClass } from '../../components/buttonStyles';
 import { DataTable } from '../../components/DataTable';
 import { Dialog } from '../../components/Dialog';
 import { FilePicker } from '../../components/FilePicker';
-import { Card, PageShell } from '../../components/PageShell';
+import { PageShell } from '../../components/PageShell';
 import { Muted, Section } from '../../components/Section';
 import { TabCard } from '../../components/TabCard';
 import { FS251_MAX_FILE_PAGES, FS251_MAX_FILES, useFs251Actions } from '../../hooks/actions/use-fs251-actions';
-import { useOcrPocState } from '../../hooks/fetch/use-ocr-poc-state';
+import { useContractualLocations } from '../../hooks/fetch/use-contractual-locations';
+import { useFs251Jobs, useFs251Records, useFs251VisionSettings } from '../../hooks/fetch/use-fs251';
 import { useServiceContract } from '../../hooks/fetch/use-service-contracts';
-import { exportUrl, jobSources, type OcrState } from '../../lib/ocr-poc/client';
-import { type Fs251FinishedJob, useFs251JobColumns, useObservationColumns } from './columns';
-import { ACTIVE_STATUSES, ErrorText, ProgressJobs, STOPPED_STATUSES } from './components';
+import { fs251ExportUrl } from '../../lib/core-server/client';
+import { useFs251JobColumns, useRecordColumns } from './columns';
+import { ProgressJobs, RecordReviewDialog, UploadReceipts, VisionOption } from './components';
 
 export type Fs251Tab = 'upload' | 'done';
 
-/** PoC job kinds that read FS251 certificates. */
-const FS251_KINDS = new Set(['certificates', 'vision']);
-
-/** Shown until the tender location list is confirmed, since the PoC matches records against that list. */
-function MatchingNote({ state }: { state: OcrState }) {
+/** Shown until the tender location list is confirmed, since records are matched against that list. */
+function MatchingNote({ confirmed }: { confirmed: boolean }) {
   const { t } = useLingui();
-  if (state.contract?.confirmed === 1) return null;
+  if (confirmed) return null;
   return (
     <div className="mt-3">
       <Muted>{t`Matching starts after the tender location list is confirmed.`}</Muted>
@@ -32,45 +31,33 @@ function MatchingNote({ state }: { state: OcrState }) {
   );
 }
 
-/** Choose FS251 files, submit them for OCR and follow the jobs in progress. */
-function UploadTab({
-  pocContractId,
-  state,
-  syncing,
-  onSync,
-}: {
-  pocContractId: string;
-  state: OcrState;
-  syncing: boolean;
-  onSync: () => void;
-}) {
+/** Choose FS251 files, submit them for extraction and follow the jobs in progress. */
+function UploadTab({ contractId }: { contractId: string }) {
   const { t } = useLingui();
-  const actions = useFs251Actions(pocContractId);
+  const actions = useFs251Actions();
+  const inProgress = useFs251Jobs('in-progress', contractId);
+  const { settings, error: settingsError } = useFs251VisionSettings();
   const [files, setFiles] = useState<File[]>([]);
   const [useVision, setUseVision] = useState(false);
-  const visionModel = state.ai.selections?.fs251Vision ?? undefined;
-  const visionAvailable = state.ai.configured && Boolean(visionModel);
-  const locked = state.activeTasks.length > 0 || actions.isSubmitting;
-  const progressJobs = state.jobs.filter(
-    (job) => FS251_KINDS.has(job.kind) && (ACTIVE_STATUSES.has(job.status) || STOPPED_STATUSES.has(job.status)),
-  );
+  const vision = useVision && Boolean(settings?.configured && settings.model);
+  const locked = actions.isSubmitting;
 
   const start = () => {
     if (files.length === 0) return;
-    const model = useVision && visionAvailable ? visionModel : undefined;
-    const pages = FS251_MAX_FILE_PAGES;
+    const model = settings?.model;
     if (
-      model &&
-      !window.confirm(t`Run paid vision OCR with ${model} on ${files.length} file(s), up to ${pages} pages each?`)
+      vision &&
+      !window.confirm(
+        t`Run paid vision OCR with ${model} on ${files.length} file(s), up to ${FS251_MAX_FILE_PAGES} pages each?`,
+      )
     )
       return;
-    actions.submitCertificates(files, model).then(
+    actions.submitJob(contractId, files, vision ? 'vision' : 'local').then(
       () => setFiles([]),
       () => undefined,
     );
   };
 
-  const submission = actions.submission;
   return (
     <>
       <p className="mb-4 mt-0 text-fg-muted">
@@ -86,23 +73,15 @@ function UploadTab({
           disabled={locked}
           onChange={(selected) => setFiles(selected.slice(0, FS251_MAX_FILES))}
         />
-        <label className="mb-4 flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5"
-            checked={useVision && visionAvailable}
-            disabled={!visionAvailable || locked}
-            onChange={(event) => setUseVision(event.target.checked)}
-          />
-          <span>
-            {t`Use the vision model (paid)`}
-            <span className="block text-xs text-fg-muted">
-              {visionAvailable
-                ? t`Model: ${visionModel}. Without it, only free local reference OCR runs.`
-                : t`Unavailable: configure OpenRouter and choose an FS251 vision model in the PoC. Local reference OCR runs instead.`}
-            </span>
-          </span>
-        </label>
+        <VisionOption
+          settings={settings}
+          checked={useVision}
+          onCheckedChange={setUseVision}
+          onModelChange={(model) => void actions.setVisionModel(model).catch(() => undefined)}
+          disabled={locked || actions.isSettingModel}
+          modelError={actions.visionModelError}
+        />
+        <ApiErrorAlert error={settingsError} />
         <button type="button" className={primaryButtonClass} disabled={files.length === 0 || locked} onClick={start}>
           {actions.isSubmitting
             ? t`Uploading…`
@@ -110,58 +89,70 @@ function UploadTab({
               ? t`Submit FS251 (${files.length})`
               : t`Submit FS251`}
         </button>
-        <ErrorText error={submission?.queueError} />
-        {submission && submission.receipts.length > 0 && (
-          <ul className="mb-0 mt-4 flex flex-col gap-1 pl-5 text-sm">
-            {submission.receipts.map((receipt) => (
-              <li key={receipt.name} className={receipt.error ? 'text-danger' : 'text-fg-muted'}>
-                {receipt.name}: {receipt.error ?? receipt.result?.message ?? receipt.result?.action}
-              </li>
-            ))}
-          </ul>
+        <ApiErrorAlert error={actions.submitError} />
+        {actions.submission && (
+          <>
+            <UploadReceipts receipts={actions.submission.receipts} />
+            {actions.submission.jobId === null && (
+              <Muted>{t`Every file was uploaded before, so no job was queued.`}</Muted>
+            )}
+          </>
         )}
       </Section>
 
       <Section
         title={t`Processing progress`}
         actions={
-          <button type="button" className={buttonClass} disabled={syncing} onClick={onSync}>
-            {syncing ? t`Syncing…` : t`Sync progress`}
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={inProgress.fetching}
+            onClick={() => void inProgress.refetch()}
+          >
+            {inProgress.fetching ? t`Syncing…` : t`Sync progress`}
           </button>
         }
       >
-        <ProgressJobs
-          jobs={progressJobs}
-          onResume={(job) => void actions.resumeJob(job.id).catch(() => undefined)}
-          resumingJobId={actions.resumingJobId}
-          disabled={locked}
-        />
-        <ErrorText error={actions.resumeError} />
+        {inProgress.error ? (
+          <ApiErrorAlert error={inProgress.error} />
+        ) : inProgress.loading ? (
+          <Muted>{t`Loading…`}</Muted>
+        ) : (
+          <ProgressJobs
+            jobs={inProgress.jobs ?? []}
+            onResume={(job) => void actions.resumeJob(job.jobId).catch(() => undefined)}
+            resumingJobId={actions.resumingJobId}
+            disabled={locked}
+          />
+        )}
+        <ApiErrorAlert error={actions.resumeError} />
       </Section>
     </>
   );
 }
 
-/** The records one finished job extracted, opened from its row. */
+/** The records one finished job last read, opened from its row; each record opens for review. */
 function JobRecordsDialog({
-  finished,
-  state,
+  job,
+  records,
+  onReview,
   onClose,
 }: {
-  finished: Fs251FinishedJob;
-  state: OcrState;
+  job: Fs251JobProgressResult;
+  records: readonly Fs251RecordResult[];
+  onReview: (record: Fs251RecordResult) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const fileNames = new Map(state.documents.map((document) => [document.source, document.original_name]));
-  const columns = useObservationColumns(fileNames);
+  const columns = useRecordColumns(onReview);
+  const rows = records.filter((record) => record.jobId === job.jobId);
   return (
     <Dialog
       open
       onClose={onClose}
       size="xl"
-      title={t`Extracted records (${finished.records.length})`}
-      description={finished.job.id}
+      title={t`Extracted records (${rows.length})`}
+      description={job.documentName}
       footer={
         <button type="button" className={buttonClass} onClick={onClose}>
           {t`Close`}
@@ -170,115 +161,80 @@ function JobRecordsDialog({
     >
       <DataTable
         columns={columns}
-        rows={finished.records}
-        rowKey={(record) => record.id}
+        rows={rows}
+        rowKey={(record) => record._id.toHexString()}
         empty={t`No FS251 records yet.`}
       />
-      <MatchingNote state={state} />
     </Dialog>
   );
 }
 
-/** Finished FS251 jobs in one table; each row opens the records its files produced. */
-function DoneTab({ pocContractId, state }: { pocContractId: string; state: OcrState }) {
+/** Finished FS251 jobs in one table; each row opens the records it read, and each record opens for review. */
+function DoneTab({ contractId, confirmed }: { contractId: string; confirmed: boolean }) {
   const { t } = useLingui();
-  const [viewing, setViewing] = useState<Fs251FinishedJob>();
+  const done = useFs251Jobs('done', contractId);
+  const { records, error: recordsError } = useFs251Records(contractId);
+  const { locations } = useContractualLocations(contractId);
+  const actions = useFs251Actions();
+  const [viewing, setViewing] = useState<Fs251JobProgressResult>();
+  const [reviewingId, setReviewingId] = useState<string>();
   const columns = useFs251JobColumns(setViewing);
-  const records = state.observations.filter((observation) => !observation.superseded);
-  const finished = state.jobs
-    .filter((job) => FS251_KINDS.has(job.kind) && !ACTIVE_STATUSES.has(job.status) && !STOPPED_STATUSES.has(job.status))
-    .map((job): Fs251FinishedJob => {
-      const sources = jobSources(job);
-      return { job, sources, records: records.filter((record) => sources.includes(record.source)) };
-    });
+  // Follow the record through refreshes, so the dialog shows the result of each decision.
+  const reviewing = records?.find((record) => record._id.toHexString() === reviewingId);
+
+  const openReview = (record: Fs251RecordResult) => {
+    actions.resetReview();
+    setReviewingId(record._id.toHexString());
+  };
   return (
     <>
+      <ApiErrorAlert error={done.error ?? recordsError} />
       <DataTable
         columns={columns}
-        rows={finished}
-        rowKey={({ job }) => job.id}
-        total={t`${finished.length} FS251 job(s)`}
+        rows={done.jobs}
+        loading={done.loading}
+        rowKey={(job) => job.jobId}
+        total={t`${done.jobs?.length ?? 0} FS251 job(s)`}
         toolbar={
-          <a className={`${buttonClass} no-underline`} href={exportUrl(pocContractId)} download>
+          <a className={`${buttonClass} no-underline`} href={fs251ExportUrl(contractId)} download>
             {t`Export JSON`}
           </a>
         }
         empty={t`No finished FS251 jobs.`}
       />
-      <MatchingNote state={state} />
-      {viewing && <JobRecordsDialog finished={viewing} state={state} onClose={() => setViewing(undefined)} />}
-    </>
-  );
-}
-
-/** Asks the PoC to add a contract it does not know yet. */
-function RegisterWithPoc({ contract }: { contract: ServiceContract }) {
-  const { t } = useLingui();
-  const actions = useFs251Actions(contract.jobNumber);
-  return (
-    <Card>
-      <Muted>{t`FS251 extraction still runs on the OCR PoC, which does not know this contract yet.`}</Muted>
-      <button
-        type="button"
-        className={`${buttonClass} mt-3`}
-        disabled={actions.isRegistering}
-        onClick={() => void actions.registerContract(contract.name).catch(() => undefined)}
-      >
-        {t`Add this contract to the OCR PoC`}
-      </button>
-      <ErrorText error={actions.registerError} />
-    </Card>
-  );
-}
-
-/** The PoC keys contracts by their job number. */
-function Fs251Content({
-  contract,
-  tab,
-  onTabChange,
-}: {
-  contract: ServiceContract;
-  tab: Fs251Tab;
-  onTabChange: (tab: Fs251Tab) => void;
-}) {
-  const { t } = useLingui();
-  const pocContractId = contract.jobNumber;
-  const { state, loading, fetching, error, refetch } = useOcrPocState(pocContractId);
-  const tabs: { id: Fs251Tab; label: string }[] = [
-    { id: 'upload', label: t({ message: 'Upload', context: 'upload tab' }) },
-    { id: 'done', label: t({ message: 'Finished', context: 'upload tab' }) },
-  ];
-
-  if (loading)
-    return (
-      <Card>
-        <Muted>{t`Loading…`}</Muted>
-      </Card>
-    );
-  if (error || state === undefined) {
-    return (
-      <Card>
-        <Muted>{t`The OCR PoC could not be reached. FS251 extraction still runs there.`}</Muted>
-        <ErrorText error={error} />
-      </Card>
-    );
-  }
-  if (!state?.contract) return <RegisterWithPoc contract={contract} />;
-  return (
-    <TabCard tabs={tabs} tab={tab} onTabChange={onTabChange}>
-      {tab === 'upload' ? (
-        <UploadTab pocContractId={pocContractId} state={state} syncing={fetching} onSync={() => void refetch()} />
-      ) : (
-        <DoneTab pocContractId={pocContractId} state={state} />
+      <MatchingNote confirmed={confirmed} />
+      {viewing && (
+        <JobRecordsDialog
+          job={viewing}
+          records={records ?? []}
+          onReview={openReview}
+          onClose={() => setViewing(undefined)}
+        />
       )}
-    </TabCard>
+      {reviewing && (
+        <RecordReviewDialog
+          key={reviewing._id.toHexString()}
+          record={reviewing}
+          locations={locations ?? []}
+          confirmed={confirmed}
+          busy={actions.isReviewing}
+          error={actions.reviewError}
+          onDecide={(decision) => void actions.decideRecord(decision).catch(() => undefined)}
+          onSelectGeography={(evidenceId, candidateId) =>
+            void actions
+              .selectGeography({ recordId: reviewing._id.toHexString(), evidenceId, candidateId })
+              .catch(() => undefined)
+          }
+          onClose={() => setReviewingId(undefined)}
+        />
+      )}
+    </>
   );
 }
 
 /**
  * FS251 upload, after the dashboard's `Fs251ManagementPage`: the upload tab submits files and follows their
- * processing; the finished tab lists finished jobs and opens their records. FS251 extraction still runs on the
- * standalone SAIF OCR PoC; the PoC is asked to add the contract when it does not know it.
+ * processing; the finished tab lists finished jobs and opens their records for review.
  */
 export function Fs251ManagementPage({
   contractId,
@@ -291,9 +247,19 @@ export function Fs251ManagementPage({
 }) {
   const { t } = useLingui();
   const { serviceContract } = useServiceContract(contractId);
+  const tabs: { id: Fs251Tab; label: string }[] = [
+    { id: 'upload', label: t({ message: 'Upload', context: 'upload tab' }) },
+    { id: 'done', label: t({ message: 'Finished', context: 'upload tab' }) },
+  ];
   return (
     <PageShell title={t`FS251 upload`} description={t`Upload FS251 PDFs and review the extracted records.`}>
-      {serviceContract && <Fs251Content contract={serviceContract} tab={tab} onTabChange={onTabChange} />}
+      <TabCard tabs={tabs} tab={tab} onTabChange={onTabChange}>
+        {tab === 'upload' ? (
+          <UploadTab contractId={contractId} />
+        ) : (
+          <DoneTab contractId={contractId} confirmed={Boolean(serviceContract?.locationsConfirmedAt)} />
+        )}
+      </TabCard>
     </PageShell>
   );
 }

@@ -16,6 +16,10 @@ msgid "Failed"
 msgstr "失敗"
 
 #: src/components/StatusPill.tsx
+msgid "Approved"
+msgstr "已核准"
+
+#: src/components/StatusPill.tsx
 msgid "Queued"
 msgstr "排隊中"
 
@@ -24,8 +28,20 @@ msgid "Skipped"
 msgstr "已略過"
 
 #: src/components/StatusPill.tsx
+msgid "Awaiting list confirmation"
+msgstr "等待確認列表"
+
+#: src/components/StatusPill.tsx
 msgid "Interrupted"
 msgstr "已中斷"
+
+#: src/components/StatusPill.tsx
+msgid "Rejected"
+msgstr "已拒絕"
+
+#: src/components/StatusPill.tsx
+msgid "Replaced"
+msgstr "已被取代"
 
 #: src/components/StatusPill.tsx
 msgid "Action required"

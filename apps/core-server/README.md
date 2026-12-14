@@ -31,6 +31,17 @@ Supply the MongoDB URL and database name. Defaults bind to loopback on `3100` wi
 Pending migrations prevent HTTP startup. Dependency failures are retried; SIGINT/SIGTERM drain requests before
 shutdown. Lifecycle extensions must preserve MongoDB and pending HTTP listeners during failed-start recovery.
 
+## FS251 extraction
+
+FS251 extraction runs in the worker; see [FS251 certificate extraction](../../docs/design/fs251-extraction.md).
+
+- `fs251.ocrDataPath` holds the Tesseract language data, `eng.traineddata` and `chi_tra.traineddata`. It defaults to
+  `tesseract` under `APP_VOLUMES_DIR`. Missing files are downloaded on first use; provide them on offline hosts.
+- `fs251.maxFiles` and `fs251.maxFilePages` limit one job to 100 files of up to 80 pages by default.
+- `fs251.alsURL` is the Hong Kong Address Lookup Service endpoint.
+- `openRouter.apiKey` enables paid vision extraction. Keep it out of version control. `openRouter.allowedFamilies`,
+  `openRouter.maxOutputTokens` and `openRouter.reasoningEffort` limit the models offered and the cost of each call.
+
 ## Probes and HTTP behavior
 
 | Route             | Behavior                                                           |

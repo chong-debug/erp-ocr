@@ -60,6 +60,11 @@
     "vitest": 5,
     "zod": 4,
     "agenda": 6,
-    "@agendajs/mongo-backend": 4
+    "@agendajs/mongo-backend": 4,
+    "tesseract.js": 7,
+    "sharp": 0,
+    "@napi-rs/canvas": 1,
+    "ai": 7,
+    "@openrouter/ai-sdk-provider": 3
   }
 }

@@ -9,6 +9,7 @@ execution, ownership and recovery; linked task definitions own payloads and conf
 | [`audit.retention.v1`](../../apps/core-server/src/jobs/auditRetention.ts)  | Core worker | Remove expired business and authorization audit records from the core database       | Cron `0 0 * * *`            |
 | [`audit.retention.v1`](../../apps/auth-server/src/jobs/auditRetention.ts)  | Auth worker | Remove expired authentication and account audit records from the auth database       | Cron `0 0 * * *`            |
 | [`tender.extract.v1`](../../apps/core-server/src/jobs/tenderExtraction.ts) | Core worker | Read an uploaded tender PDF and store its venue table as draft contractual locations | Outbox, on upload or resume |
+| [`fs251.extract.v1`](../../apps/core-server/src/jobs/fs251Extraction.ts)   | Core worker | Read uploaded FS251 pages into records and match them against contractual locations  | Outbox, on upload or resume |
 
 ## Audit retention
 
@@ -27,6 +28,11 @@ infrastructure rather than a registered job; its notification mode follows `jobs
 
 `tender.extract.v1` is queued when tender PDFs are submitted or a failed job is resumed. See
 [tender location extraction](../design/tender-extraction.md) for its stages and failure handling.
+
+## FS251 extraction
+
+`fs251.extract.v1` is queued when FS251 files are submitted or a failed job is resumed. Vision jobs make paid OpenRouter
+calls. See [FS251 certificate extraction](../design/fs251-extraction.md) for its modes and spending limits.
 
 ## Maintaining the inventory
 

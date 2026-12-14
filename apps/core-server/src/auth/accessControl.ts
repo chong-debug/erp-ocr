@@ -52,9 +52,8 @@ export function requireAuditPrincipal(ctx: Context): Principal {
   return principal;
 }
 
-export const requirePermission =
-  (permission: Permission): Middleware =>
-  (ctx, next) => {
-    assertPermission(ctx, permission);
-    return next();
-  };
+/** Router-level gate: rejects unauthenticated requests. Handlers check their own permission with `assertPermission`. */
+export const userPass: Middleware = (ctx, next) => {
+  requirePrincipal(ctx);
+  return next();
+};

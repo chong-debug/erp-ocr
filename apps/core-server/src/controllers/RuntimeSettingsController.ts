@@ -2,7 +2,7 @@ import { runtimeSettingsContr } from '@erp-ocr/contract/core';
 import { Controller } from '@jig-software/koa-di';
 import { Inject } from '@jig-software/mini-di';
 
-import { requirePermission } from '../auth/accessControl';
+import { assertPermission, userPass } from '../auth/accessControl';
 import { RuntimeSettingsService } from '../providers';
 
 export class RuntimeSettingsController extends Controller {
@@ -12,14 +12,18 @@ export class RuntimeSettingsController extends Controller {
   constructor() {
     super();
     this.implement(runtimeSettingsContr, (r) =>
-      r.handlers({
+      r.middlewares(userPass).handlers({
         getRuntimeSettings: {
-          middlewares: [requirePermission('settings:read')],
-          handler: () => this.runtimeSettingsServ.current(),
+          handler: (ctx) => {
+            assertPermission(ctx, 'settings:read');
+            return this.runtimeSettingsServ.current();
+          },
         },
         patchRuntimeSettings: {
-          middlewares: [requirePermission('settings:update')],
-          handler: (patch) => this.runtimeSettingsServ.update(patch),
+          handler: (patch, ctx) => {
+            assertPermission(ctx, 'settings:update');
+            return this.runtimeSettingsServ.update(patch);
+          },
         },
       }),
     );

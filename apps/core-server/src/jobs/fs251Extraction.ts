@@ -1,0 +1,199 @@
+import {
+  ContractualLocationRepository,
+  Fs251JobProgressRepository,
+  Fs251RecordRepository,
+  ServiceContractRepository,
+} from '@erp-ocr/db/core';
+import type { JobWorker, Task, TaskContext } from '@erp-ocr/jobs';
+import { type Fs251JobProgress, type Fs251Record, Fs251VisionResponse, type UserFile } from '@erp-ocr/schema';
+import { Logger } from '@jig-software/logger';
+import { Inject } from '@jig-software/mini-di';
+import { z } from 'zod';
+
+import { AppConfig } from '../config';
+import { AlsGeocoder, geocodePremises } from '../fs251/als';
+import { matchRecord, type MatchLocation } from '../fs251/matching';
+import { OpenRouterService } from '../fs251/openRouter';
+import { Fs251PageReader, type Fs251OpenFile } from '../fs251/pageReader';
+import { readReferences } from '../fs251/references';
+import { applyVision, VISION_EXTRACTION_VERSION, VISION_PROMPT, VISION_SYSTEM } from '../fs251/vision';
+import { UserFileProvider } from '../providers/UserFileProvider';
+
+/**
+ * Queued by `Fs251JobProgressService.submit` and `resumeJob` through the jobs outbox; the core worker
+ * (`src/worker.ts`) registers the handler with `registerFs251Extraction` and runs it.
+ */
+export const fs251ExtractionTask: Task<{ jobId: string }> = {
+  name: 'fs251.extract.v1',
+  schema: z.strictObject({ jobId: z.string().min(1).max(64) }),
+};
+
+/** After this many address lookups fail in a row, the rest of the job skips the service. */
+const MAX_GEOCODING_FAILURES = 3;
+const GEOCODING_UNAVAILABLE = 'Address service unavailable after repeated failures. Retry geocoding later.';
+
+const message = (error: unknown) => (error instanceof Error && error.message) || 'Failed';
+
+/** What one job run reads and writes, shared by its steps. */
+interface RunState {
+  job: Fs251JobProgress;
+  contractNumber: string;
+  confirmed: boolean;
+  locations: MatchLocation[];
+  signal: AbortSignal;
+  geocodingFailures: number;
+  pagesProcessed: number;
+  totalPages: number;
+}
+
+/**
+ * Reads a queued job's FS251 files into records, as the PoC's `certificates` job. Every page is prepared with local
+ * OCR; in a vision job the vision model then reads it, the premises are geocoded and the record is matched against
+ * the contract's contractual locations. Repeating a run is safe: records are keyed by contract, file content and page,
+ * a reviewed record is never overwritten, and a page already read by the same vision model is not paid for again.
+ */
+export class Fs251ExtractionHandler {
+  @Inject() declare private appConfig: AppConfig;
+  @Inject() declare private fs251JobProgressRepo: Fs251JobProgressRepository;
+  @Inject() declare private fs251RecordRepo: Fs251RecordRepository;
+  @Inject() declare private serviceContractRepo: ServiceContractRepository;
+  @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
+  @Inject() declare private userFileProvider: UserFileProvider;
+  @Inject() declare private fs251PageReader: Fs251PageReader;
+  @Inject() declare private openRouterService: OpenRouterService;
+  @Inject() declare private alsGeocoder: AlsGeocoder;
+  @Inject() declare protected logger: Logger;
+
+  async run(jobId: string, context: Pick<TaskContext, 'signal'>): Promise<void> {
+    const job = await this.fs251JobProgressRepo.findOne({ jobId });
+    if (!job || job.status === 'done') return;
+    const session = this.fs251PageReader.session();
+    try {
+      await this.update(jobId, { status: 'processing', currentPhase: 'Starting', errorMessage: null });
+      const contract = await this.serviceContractRepo.findOne({ _id: job.contractId });
+      if (!contract) throw new Error('The service contract no longer exists.');
+      // Fail before reading anything when the chosen model cannot be used; no paid request is made.
+      if (job.mode === 'vision') await this.openRouterService.visionModel(job.visionModel ?? '');
+      const state: RunState = {
+        job,
+        contractNumber: contract.jobNumber,
+        confirmed: !!contract.locationsConfirmedAt,
+        locations: await this.contractualLocationRepo.find({ contract: job.contractId }),
+        signal: context.signal,
+        geocodingFailures: 0,
+        pagesProcessed: 0,
+        totalPages: 0,
+      };
+      const files = await this.userFileProvider.find(job.files);
+      const ordered = job.files.flatMap((id) => files.filter((file) => file._id.equals(id)));
+      for (const [index, file] of ordered.entries()) {
+        const label = `File ${index + 1}/${ordered.length}`;
+        await this.update(jobId, { currentPhase: label });
+        const open = await session.open(
+          await this.userFileProvider.readContent(file._id),
+          file.contentType,
+          context.signal,
+        );
+        try {
+          await this.readFile(state, file, open, label);
+        } finally {
+          await open.close();
+        }
+      }
+      const recordCount = await this.fs251RecordRepo.count({ contract: job.contractId, file: { $in: job.files } });
+      await this.update(jobId, {
+        status: 'done',
+        currentPhase: `Finished ${ordered.length} files. ${
+          state.confirmed
+            ? 'Review extracted premises and proposed matches.'
+            : 'Confirm the location list to generate matches.'
+        }`,
+        recordCount,
+      });
+    } catch (error) {
+      // Cancellation retries through the worker; other failures stay failed until a user resumes the job.
+      if (context.signal.aborted) throw error;
+      this.logger.warn('FS251 extraction failed.', { jobId, error });
+      await this.update(jobId, { status: 'failed', currentPhase: 'Failed', errorMessage: message(error) });
+    } finally {
+      await session.close();
+    }
+  }
+
+  private async readFile(state: RunState, file: UserFile, open: Fs251OpenFile, label: string) {
+    const { job, signal } = state;
+    const { maxFilePages } = this.appConfig.fs251;
+    state.totalPages += Math.min(open.pages.length, maxFilePages);
+    await this.update(job.jobId, { totalPages: state.totalPages });
+    const references = await readReferences(
+      open,
+      { contract: job.contractId, file: file._id, fileName: file.filename, sha256: file.sha256, jobId: job.jobId },
+      maxFilePages,
+      (phase) => this.update(job.jobId, { currentPhase: `${label} · ${phase}` }),
+      signal,
+    );
+    for (const reference of references) {
+      signal.throwIfAborted();
+      await this.readPage(state, reference, open, label);
+      state.pagesProcessed++;
+      await this.update(job.jobId, { pagesProcessed: state.pagesProcessed });
+    }
+  }
+
+  /** Save one page's record, unless that would discard a review or repeat a paid reading. */
+  private async readPage(state: RunState, reference: Fs251Record, open: Fs251OpenFile, label: string) {
+    const { job } = state;
+    const existing = await this.fs251RecordRepo.findOne({ contract: job.contractId, key: reference.key });
+    if (existing) {
+      if (job.mode === 'local' || existing.decisions.length) return;
+      if (existing.vision?.model === job.visionModel && existing.extractionVersion === VISION_EXTRACTION_VERSION)
+        return;
+    }
+    let record: Fs251Record = existing
+      ? { ...reference, _id: existing._id, createdAt: existing.createdAt, geography: existing.geography }
+      : reference;
+    if (job.mode === 'vision' && job.visionModel) {
+      await this.update(job.jobId, { currentPhase: `${label} · Vision OCR page ${record.page}` });
+      const { image, orientation } = await open.prepare(record.page);
+      const { output, raw } = await this.openRouterService.structuredCall({
+        stage: 'vision-address',
+        modelId: job.visionModel,
+        schema: Fs251VisionResponse,
+        system: VISION_SYSTEM,
+        prompt: VISION_PROMPT,
+        images: [image],
+        signal: state.signal,
+      });
+      record = applyVision(record, output, raw, job.visionModel, orientation, state.contractNumber);
+      await this.update(job.jobId, { currentPhase: `${label} · Geocoding certificate page ${record.page}` });
+      record = await geocodePremises(
+        record,
+        (query) => this.alsGeocoder.lookup(query),
+        state.geocodingFailures >= MAX_GEOCODING_FAILURES ? GEOCODING_UNAVAILABLE : undefined,
+      );
+      const failed = record.geography.filter((e) => e.active && e.status === 'failed');
+      if (failed.length) {
+        state.geocodingFailures++;
+        this.logger.warn('FS251 geocoding failed.', { jobId: job.jobId, errors: failed.map((e) => e.error) });
+      } else state.geocodingFailures = 0;
+    }
+    if (record.serial) {
+      const sameSerial = await this.fs251RecordRepo.findOne(
+        { contract: job.contractId, serial: record.serial, key: { $ne: record.key } },
+        { projection: { _id: 1 } },
+      );
+      if (sameSerial) record.warnings.push(`Repeated serial number; compare record ${sameSerial._id.toHexString()}`);
+    }
+    record.match = matchRecord(record, state.locations, state.confirmed);
+    if (existing) await this.fs251RecordRepo.persist(record);
+    else await this.fs251RecordRepo.create(record);
+  }
+
+  private async update(jobId: string, set: Partial<Fs251JobProgress>) {
+    await this.fs251JobProgressRepo.updateOne({ jobId }, { $set: { ...set, updatedAt: new Date() } });
+  }
+}
+
+export function registerFs251Extraction(worker: JobWorker, handler: Fs251ExtractionHandler): void {
+  worker.define(fs251ExtractionTask, (payload, context) => handler.run(payload.jobId, context));
+}
