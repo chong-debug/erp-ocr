@@ -1,14 +1,10 @@
-import { join } from 'node:path';
-
-import { ConfigDI } from '@jig-software/config-di';
-
-import { AppConfig } from './config';
+import { appConfigProvider } from './config';
 import { createApp } from './setup';
 import { stopApp } from './shutdown';
 
 async function bootstrap() {
   const app = await createApp({
-    config: ConfigDI.config(AppConfig, { configPath: join(process.env.APP_VOLUMES_DIR || './volumes', 'config.json') }),
+    config: appConfigProvider(),
   });
   let stopping = false;
   const shutdown = (signal: NodeJS.Signals) => {

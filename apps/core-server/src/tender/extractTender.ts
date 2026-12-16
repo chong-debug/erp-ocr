@@ -2,6 +2,7 @@ import type { TenderResultStatus } from '@erp-ocr/schema';
 
 import type { PageText } from './pdfText';
 import { BUILTIN_TEMPLATES, type TableTemplate } from './tableTemplates';
+import { LOW_TEXT_LENGTH } from './tenderAi';
 import { TENDER_CONFIG } from './tenderConfig';
 import {
   continuityWarnings,
@@ -25,41 +26,43 @@ export interface TenderExtraction {
 }
 
 export interface TenderExtractionOptions {
+  /** Templates to parse with; the built-in ones by default. */
+  templates?: readonly TableTemplate[];
   progress?: (pagesProcessed: number, totalPages: number, phase: string) => Promise<void> | void;
   signal?: AbortSignal;
 }
 
-/** Pages with less native text than this are probably scans, which this parser cannot read. */
-const LOW_TEXT_LENGTH = 80;
-
 /**
- * Read the location schedule of a tender from its PDF text; ported from the SAIF OCR PoC `runTenderTables`.
+ * Read the location schedule of a tender with the built-in table templates, for free; ported from the SAIF OCR PoC
+ * `runTenderTables` without its model steps.
  *
  * 1. Find the schedule pages by keyword (`discoverTablePages`).
- * 2. Split each page into table sections and pick the built-in template that fits each one (`selectTemplate`).
- *    A section without headers right after a parsed page continues that page's table.
+ * 2. Split each page into table sections and pick the template that fits each one (`selectTemplate`). A section
+ *    without headers right after a parsed page continues that page's table.
  * 3. Rebuild rows from the template's columns (`parseTablePage`) and merge rows of the same item.
  * 4. Report what needs review: unmatched sections, empty tables, duplicate items, numbering gaps and scanned pages.
+ *
+ * A tender this cannot read needs Full AI extraction (`discoverAndExtract`).
  */
 export async function extractTender(
   pages: readonly PageText[],
   options: TenderExtractionOptions = {},
 ): Promise<TenderExtraction> {
-  const templates = BUILTIN_TEMPLATES;
-  const selectedPages = discoverTablePages(pages, templates);
-  if (selectedPages.length > TENDER_CONFIG.maxPages) {
-    throw new Error(`The location schedule spans more than ${TENDER_CONFIG.maxPages} pages.`);
-  }
-
+  const templates = options.templates ?? BUILTIN_TEMPLATES;
   const warnings: string[] = [];
   const sectionWarnings: string[] = [];
   const failed = new Set<number>();
   const rows: ParsedLocation[] = [];
   let actionRequired = false;
+
+  const selectedPages = discoverTablePages(pages, templates);
+  if (selectedPages.length > TENDER_CONFIG.maxPages) {
+    throw new Error(`The location schedule spans more than ${TENDER_CONFIG.maxPages} pages.`);
+  }
+
   let previous: TableTemplate | undefined;
   let lastPage = 0;
   let done = 0;
-
   for (const page of pages.filter((p) => selectedPages.includes(p.page))) {
     options.signal?.throwIfAborted();
     await options.progress?.(done, selectedPages.length, `Parsing physical page ${page.page}`);
@@ -79,6 +82,9 @@ export async function extractTender(
         actionRequired = true;
         pageComplete = false;
         sectionWarnings.push(...selection.warnings.map((w) => `${label}: ${w}`));
+        if (!selection.warnings.some((w) => w.includes('too close'))) {
+          sectionWarnings.push(`${label}: No table template fits this section; run Full AI extraction (paid).`);
+        }
         continue;
       }
       const extracted = parseTablePage(section, template, continuation);
@@ -97,7 +103,7 @@ export async function extractTender(
 
   if (!selectedPages.length) {
     actionRequired = true;
-    warnings.push('No schedule pages selected. Adjust discovery keywords or select physical pages manually.');
+    warnings.push('No schedule pages found by keyword. Run Full AI extraction (paid) to let a model find them.');
   }
   const locations = mergeLocations(rows);
   if (locations.some((l) => l.warnings.includes(DUPLICATE_ITEM_WARNING))) {
@@ -107,7 +113,7 @@ export async function extractTender(
   const lowTextPages = pages.filter((p) => p.text.trim().length < LOW_TEXT_LENGTH).map((p) => p.page);
   if (lowTextPages.length) {
     warnings.push(
-      `${lowTextPages.length} pages have insufficient native text. Keyword discovery cannot establish coverage of scans; select relevant physical pages manually.`,
+      `${lowTextPages.length} pages have insufficient native text. Keyword discovery cannot establish coverage of scans; run Full AI extraction (paid).`,
     );
   }
   warnings.push(...sectionWarnings, ...continuityWarnings(locations));
@@ -122,7 +128,7 @@ export async function extractTender(
     locations,
     indexedPages: pages.length,
     selectedPages,
-    failedPages: [...failed],
+    failedPages: [...failed].sort((a, b) => a - b),
     lowTextPages,
     warnings: [...new Set(warnings)],
   };

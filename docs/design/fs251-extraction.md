@@ -72,7 +72,7 @@ record, and handover aliases for locations.
 
 ## Configuration
 
-Set `openRouter.apiKey` in core-server's `config.json` to enable vision; without it only local OCR runs. Tesseract
-language data (`eng`, `chi_tra`) is read from `fs251.ocrDataPath`, by default `tesseract` under `APP_VOLUMES_DIR`.
-Missing files are downloaded on first use, so an offline host must have them in place. See the
-[core-server README](../../apps/core-server/README.md#fs251-extraction) for the settings.
+Set `OPENROUTER_API_KEY` for core-server, in its environment or its `.env` file, to enable vision; without it only
+local OCR runs. Tesseract language data (`eng`, `chi_tra`) is read from `fs251.ocrDataPath`, by default `tesseract`
+under `APP_VOLUMES_DIR`. Missing files are downloaded on first use, so an offline host must have them in place. See the
+[core-server README](../../apps/core-server/README.md#fs251-and-tender-extraction) for the settings.

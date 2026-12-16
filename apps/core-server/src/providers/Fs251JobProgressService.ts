@@ -159,7 +159,7 @@ export class Fs251JobProgressService {
   /** The chosen vision model; the worker checks it against the catalog before any paid call. */
   private async visionModel(): Promise<string> {
     if (!this.openRouterService.configured) {
-      throw conflict('Vision extraction is not configured: set openRouter.apiKey for core-server.');
+      throw conflict('Vision extraction is not configured: set OPENROUTER_API_KEY for core-server.');
     }
     const model = (await this.runtimeSettingsService.current()).fs251VisionModel;
     if (!model) throw conflict('Choose an FS251 vision model first.');

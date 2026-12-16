@@ -15,6 +15,7 @@
     "test:docker": "scripts/test.sh",
     "provision:user": "node ./dist/provision-user.mjs",
     "cleanup:orphan-accounts": "node ./dist/cleanup-orphan-accounts.mjs",
+    "tender:ai": "node ./dist/tender-ai.mjs",
     "worker": "NODE_ENV=production node ./dist/worker.mjs"
   },
   "dependencies": {

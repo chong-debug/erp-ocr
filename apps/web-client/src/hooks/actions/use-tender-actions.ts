@@ -1,3 +1,4 @@
+import type { TenderAiModelsBody, TenderRerunBody, TenderSubmitAction } from '@erp-ocr/contract/core';
 import type { DraftContractualLocation } from '@erp-ocr/schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
@@ -18,12 +19,27 @@ export function useTenderActions() {
       ),
     );
   const submit = useMutation({
-    mutationFn: ({ contractId, files }: { contractId: string; files: File[] }) =>
-      unwrap(coreServerClient.tender.actions.submitJob({ contractId: new ObjectId(contractId) }, { file: files })),
+    mutationFn: ({ contractId, files, action }: { contractId: string; files: File[]; action: TenderSubmitAction }) =>
+      unwrap(
+        coreServerClient.tender.actions.submitJob({ contractId: new ObjectId(contractId), action }, { file: files }),
+      ),
     onSettled,
+  });
+  const rerun = useMutation({
+    mutationFn: ({ jobId, action }: { jobId: string; action: TenderRerunBody['action'] }) =>
+      unwrap(coreServerClient.tender.actions.rerunJob(jobId, { action })),
+    onSettled,
+  });
+  const models = useMutation({
+    mutationFn: (body: TenderAiModelsBody) => unwrap(coreServerClient.tender.actions.setAiModels(body)),
+    onSuccess: (settings) => queryClient.setQueryData(tenderJobKeys.ai(), settings),
   });
   const resume = useMutation({
     mutationFn: (jobId: string) => unwrap(coreServerClient.tender.actions.resumeJob(jobId)),
+    onSettled,
+  });
+  const fallback = useMutation({
+    mutationFn: (jobId: string) => unwrap(coreServerClient.tender.actions.approveModelFallback(jobId)),
     onSettled,
   });
   const remove = useMutation({
@@ -39,17 +55,28 @@ export function useTenderActions() {
       unwrap(coreServerClient.tender.actions.patchJobDraftLocations(jobId, { locations })),
     onSuccess: (_, { jobId }) => queryClient.invalidateQueries({ queryKey: tenderJobKeys.draftLocations(jobId) }),
   });
-  const mutations = [submit, resume, remove, adopt, patch];
+  const mutations = [submit, rerun, resume, fallback, remove, adopt, patch];
 
   return {
-    submitJob: (contractId: string, files: File[]) => submit.mutateAsync({ contractId, files }),
+    submitJob: (contractId: string, files: File[], action: TenderSubmitAction = 'parse') =>
+      submit.mutateAsync({ contractId, files, action }),
+    /** Queues a paid re-run of a finished job as a new job; the earlier job and its drafts are kept. */
+    rerunJob: (jobId: string, action: TenderRerunBody['action']) => rerun.mutateAsync({ jobId, action }),
     resumeJob: resume.mutateAsync,
+    /** Runs a failed job again with its discovery model in place of an extraction model that gave no answer. */
+    approveModelFallback: fallback.mutateAsync,
     deleteJobProgress: remove.mutateAsync,
     adoptJobDraftLocations: adopt.mutateAsync,
     patchJobDraftLocations: (jobId: string, locations: DraftContractualLocation[]) =>
       patch.mutateAsync({ jobId, locations }),
-    /** The job a resume, delete or adopt is running for. */
-    pendingJobId: [resume, remove, adopt].find((m) => m.isPending)?.variables,
+    /** The job a re-run, resume, delete or adopt is running for. */
+    pendingJobId: rerun.isPending
+      ? rerun.variables.jobId
+      : [resume, fallback, remove, adopt].find((m) => m.isPending)?.variables,
+    /** Shared settings: changing a model applies to everyone's later paid jobs. */
+    setAiModels: models.mutateAsync,
+    isSettingModels: models.isPending,
+    modelsError: models.error,
     isSubmitting: submit.isPending,
     isAdopting: adopt.isPending,
     isPatching: patch.isPending,

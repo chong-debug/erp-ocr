@@ -1,4 +1,4 @@
-/** One column of a tender location table. */
+/** One column of a tender location table, ported from the SAIF OCR PoC `tableTemplateSchema`. */
 export interface TableColumn {
   field: 'item' | 'name' | 'region' | 'structureId' | 'ignore';
   /** Header texts that identify the column. */
@@ -11,7 +11,7 @@ export interface TableColumn {
   valuePattern: string | null;
 }
 
-/** Layout of a known tender location table; ported from the SAIF OCR PoC built-in templates. */
+/** The declarative layout of a tender location table; the free parser reads text-layer PDFs with the built-in ones. */
 export interface TableTemplate {
   id: string;
   version: number;

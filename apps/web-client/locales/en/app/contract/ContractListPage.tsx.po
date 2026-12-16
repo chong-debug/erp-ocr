@@ -20,6 +20,10 @@ msgid "Contract name"
 msgstr "Contract name"
 
 #: src/app/contract/ContractListPage.tsx
+msgid "Open a contract to manage its locations and tender documents."
+msgstr "Open a contract to manage its locations and tender documents."
+
+#: src/app/contract/ContractListPage.tsx
 msgid "Created"
 msgstr "Created"
 
@@ -34,7 +38,3 @@ msgstr "Contracts"
 #: src/app/contract/ContractListPage.tsx
 msgid "Location list"
 msgstr "Location list"
-
-#: src/app/contract/ContractListPage.tsx
-msgid "Open a contract to manage its locations, tender and FS251 documents."
-msgstr "Open a contract to manage its locations, tender and FS251 documents."

@@ -19,6 +19,11 @@ msgstr "Search item numbers or contractual names…"
 msgid "Department"
 msgstr "Department"
 
+#. placeholder {0}: actionLabel(job)
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Extracted with {0}."
+msgstr "Extracted with {0}."
+
 #: src/app/tenderUpload/components/TenderJobEditDialog.tsx
 msgid "Enter longitude and latitude together, as numbers."
 msgstr "Enter longitude and latitude together, as numbers."
@@ -26,6 +31,10 @@ msgstr "Enter longitude and latitude together, as numbers."
 #: src/app/tenderUpload/components/TenderJobEditDialog.tsx
 msgid "Only filled fields are applied. Contractual name, code, source page and geo score are not included."
 msgstr "Only filled fields are applied. Contractual name, code, source page and geo score are not included."
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "{aiRows} row(s) were read by a model (marked ✦); check them against the source page before uploading."
+msgstr "{aiRows} row(s) were read by a model (marked ✦); check them against the source page before uploading."
 
 #: src/app/tenderUpload/components/TenderJobEditDialog.tsx
 msgid "Cancel"
@@ -43,6 +52,10 @@ msgstr "{0} row(s) selected"
 #: src/app/tenderUpload/components/TenderJobEditDialog.tsx
 msgid "Bulk update (selected rows)"
 msgstr "Bulk update (selected rows)"
+
+#: src/app/tenderUpload/components/TenderJobEditDialog.tsx
+msgid "Rows with warnings"
+msgstr "Rows with warnings"
 
 #: src/app/tenderUpload/components/TenderJobEditDialog.tsx
 msgid "Saving…"

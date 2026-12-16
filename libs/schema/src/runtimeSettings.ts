@@ -4,6 +4,10 @@ import { z } from 'zod';
 export const RuntimeSettings = z.strictObject({
   /** OpenRouter model for FS251 vision extraction; vision jobs are refused until one is chosen. */
   fs251VisionModel: z.string().trim().min(1).max(200).nullish(),
+  /** OpenRouter model that finds a tender's schedule pages from its page index; text-only models are allowed. */
+  tenderDiscoveryModel: z.string().trim().min(1).max(200).nullish(),
+  /** OpenRouter model that learns table structures and reads schedule rows; it must read images, for scans. */
+  tenderExtractionModel: z.string().trim().min(1).max(200).nullish(),
 });
 export type RuntimeSettings = z.infer<typeof RuntimeSettings>;
 

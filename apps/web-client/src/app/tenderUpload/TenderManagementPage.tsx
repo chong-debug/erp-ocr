@@ -11,11 +11,19 @@ import { Muted, Section } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
 import { TabCard } from '../../components/TabCard';
 import { useTenderActions } from '../../hooks/actions/use-tender-actions';
-import { useTenderJob, useTenderJobDraftLocations, useTenderJobs } from '../../hooks/fetch/use-tender-jobs';
-import { useJobColumns } from './columns';
+import {
+  isPaidJob,
+  pendingFallback,
+  useTenderAiSettings,
+  useTenderJob,
+  useTenderJobDraftLocations,
+  useTenderJobs,
+} from '../../hooks/fetch/use-tender-jobs';
+import { useActionLabel, useJobColumns } from './columns';
+import { aiAvailable, TenderAiOption } from './components/TenderAiOption';
 import { TenderJobEditDialog } from './components/TenderJobEditDialog';
 
-type TenderTab = 'upload' | 'done';
+export type TenderTab = 'upload' | 'done';
 
 const percent = (job: TenderJobProgressResult) =>
   job.totalPages > 0 ? Math.round((job.pagesProcessed / job.totalPages) * 100) : 0;
@@ -58,7 +66,11 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
   const { t } = useLingui();
   const [files, setFiles] = useState<File[]>([]);
   const [jobId, setJobId] = useState<string>();
+  const [useAi, setUseAi] = useState(false);
   const actions = useTenderActions();
+  const confirmFallback = useConfirmFallback();
+  const ai = useTenderAiSettings();
+  const paid = useAi && aiAvailable(ai.settings);
   const inProgress = useTenderJobs('in-progress', contractId);
   const { job, error: jobError } = useTenderJob(jobId);
   const phase = !jobId
@@ -71,12 +83,22 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
   const working = actions.isSubmitting || phase === 'processing';
   const run = (action: Promise<unknown>) => void action.catch(() => undefined);
 
-  const submit = () =>
+  const submit = () => {
+    const models = ai.settings;
+    if (
+      paid &&
+      models &&
+      !window.confirm(
+        t`Run paid AI extraction on ${files.length} file(s)? Discovery model: ${models.discoveryModel ?? '—'}. Extraction model: ${models.extractionModel ?? '—'}.`,
+      )
+    )
+      return;
     run(
-      actions.submitJob(contractId, files).then(({ jobId: submitted }) => {
+      actions.submitJob(contractId, files, paid ? 'ai' : 'parse').then(({ jobId: submitted }) => {
         setJobId(submitted);
       }),
     );
+  };
   const reset = () => {
     setJobId(undefined);
     setFiles([]);
@@ -89,6 +111,17 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
         {t`Choose one or more tender PDFs. Location data is extracted for you to review before it is saved.`}
       </p>
       <Section title={t`Choose tender PDF files`}>
+        <TenderAiOption
+          settings={ai.settings}
+          checked={useAi}
+          onCheckedChange={setUseAi}
+          onModelsChange={(body) => void actions.setAiModels(body).catch(() => undefined)}
+          onRefreshModels={() => void ai.refreshModels().catch(() => undefined)}
+          onRefreshBudget={() => void ai.refetch()}
+          refreshing={ai.fetching}
+          disabled={working || actions.isSettingModels}
+          error={actions.modelsError ?? ai.error}
+        />
         <FilePicker
           id="tender-pdf-upload"
           label={t`Choose PDF files (several allowed)`}
@@ -106,9 +139,11 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
         >
           {actions.isSubmitting
             ? t`Submitting…`
-            : files.length > 0
-              ? t`Submit tender (${files.length})`
-              : t`Submit tender`}
+            : paid
+              ? t`Submit tender with AI (paid, ${files.length})`
+              : files.length > 0
+                ? t`Submit tender (${files.length})`
+                : t`Submit tender`}
         </button>
         <ApiErrorAlert error={actions.error} />
       </Section>
@@ -139,7 +174,10 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
                 key={item.jobId}
                 job={item}
                 busy={actions.pendingJobId === item.jobId}
-                onResume={() => run(actions.resumeJob(item.jobId))}
+                onResume={() => {
+                  if (!isPaidJob(item) || window.confirm(t`Resume this job? It may make paid model calls.`))
+                    run(actions.resumeJob(item.jobId));
+                }}
                 onDelete={() => {
                   if (window.confirm(t`Delete this tender job, its draft locations and uploaded files?`))
                     run(actions.deleteJobProgress(item.jobId));
@@ -157,13 +195,41 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
             ✗ {job?.errorMessage ? t`Processing failed: ${job.errorMessage}` : t`The job's progress could not be read.`}
           </div>
           <ApiErrorAlert error={jobError} />
-          <button type="button" className={buttonClass} onClick={reset}>
-            {t`Start again`}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {job && pendingFallback(job) && (
+              <button
+                type="button"
+                className={primaryButtonClass}
+                disabled={actions.pendingJobId === job.jobId}
+                onClick={() => {
+                  if (confirmFallback(job)) run(actions.approveModelFallback(job.jobId));
+                }}
+              >
+                {t`Retry with ${pendingFallback(job)?.to ?? ''} (paid)`}
+              </button>
+            )}
+            <button type="button" className={buttonClass} onClick={reset}>
+              {t`Start again`}
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
+}
+
+/** Ask before a failed job runs again with its discovery model in place of an extraction model that gave no answer. */
+function useConfirmFallback() {
+  const { t } = useLingui();
+  return (job: TenderJobProgressResult) => {
+    const fallback = pendingFallback(job);
+    return (
+      !!fallback &&
+      window.confirm(
+        t`The extraction model ${fallback.from} gave no answer. Retry this job with the discovery model ${fallback.to}? Answers already received are reused; the remaining steps make paid calls.`,
+      )
+    );
+  };
 }
 
 function ProgressCard({
@@ -178,6 +244,7 @@ function ProgressCard({
   onDelete: () => void;
 }) {
   const { t } = useLingui();
+  const actionLabel = useActionLabel();
   const failed = job.status === 'failed';
   const value = percent(job);
   return (
@@ -201,6 +268,7 @@ function ProgressCard({
       </div>
       <p className="mb-0 mt-1 text-right text-xs text-fg-muted">{value}%</p>
       <p className="mb-0 mt-2 text-sm text-fg-muted">{t`Document: ${job.documentName}`}</p>
+      <p className="mb-0 mt-1 text-sm text-fg-muted">{t`Method: ${actionLabel(job)}`}</p>
       {failed && (
         <>
           {job.errorMessage && <p className="mb-0 mt-2 text-sm text-danger">{job.errorMessage}</p>}
@@ -295,11 +363,23 @@ function ExtractionPreview({
 
 function DoneTab({ contractId, onEdit }: { contractId: string; onEdit: (job: TenderJobProgressResult) => void }) {
   const { t } = useLingui();
+  const confirmFallback = useConfirmFallback();
   const done = useTenderJobs('done', contractId);
   const actions = useTenderActions();
   const columns = useJobColumns({
     pendingJobId: actions.pendingJobId,
     onEdit,
+    onRerun: (job, action, label) => {
+      if (window.confirm(t`${label}: queue a new paid job on the same files? This job and its drafts are kept.`))
+        void actions.rerunJob(job.jobId, action).catch(() => undefined);
+    },
+    onResume: (job) => {
+      if (window.confirm(t`Resume this job? It may make paid model calls.`))
+        void actions.resumeJob(job.jobId).catch(() => undefined);
+    },
+    onApproveFallback: (job) => {
+      if (confirmFallback(job)) void actions.approveModelFallback(job.jobId).catch(() => undefined);
+    },
     onDelete: (job) => {
       if (window.confirm(t`Remove this finished job record, its draft locations and uploaded files?`))
         void actions.deleteJobProgress(job.jobId).catch(() => undefined);

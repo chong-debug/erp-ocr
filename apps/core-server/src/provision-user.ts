@@ -13,7 +13,7 @@ import { ObjectId } from 'bson';
 import type { MongoClient } from 'mongodb';
 
 import { provisionUser } from './auth/provisionUser';
-import { AppConfig, AppConfigSchema } from './config';
+import { AppConfig, AppConfigFileSchema } from './config';
 import { MigrationService } from './providers/MigrationService';
 import { ProvisioningService } from './providers/ProvisioningService';
 import { createApp } from './setup';
@@ -74,7 +74,7 @@ async function main() {
     localInput = parsed.data;
     console.info(`Provisioning request ID: ${localInput.requestId}`);
   }
-  const config = AppConfigSchema.parse(JSON.parse(await readFile(values.config, 'utf8')));
+  const config = AppConfigFileSchema.parse(JSON.parse(await readFile(values.config, 'utf8')));
   const app = await createApp({ config: Provider.value(AppConfig, config) });
   try {
     await (await container.resolve(MigrationService)).ensureMigrated();

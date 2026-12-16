@@ -10,6 +10,7 @@ import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
 import { CoreApiError } from './errors';
+import { OpenRouterBudget } from './openRouter';
 
 export const Fs251JobListQuery = z.object({
   type: z.enum(['in-progress', 'done']),
@@ -34,16 +35,9 @@ export type Fs251GeographyBody = z.infer<typeof Fs251GeographyBody>;
 export const Fs251VisionModelBody = z.object({ model: z.string().trim().min(1).max(200).nullable() });
 export type Fs251VisionModelBody = z.infer<typeof Fs251VisionModelBody>;
 
-/** The OpenRouter key's funds in US dollars, as the spending check sees them. */
-export const Fs251VisionBudget = z.object({
-  status: z.enum(['not_configured', 'ready', 'unavailable']),
-  remaining: z.number().nullable(),
-  limit: z.number().nullable(),
-  committed: z.number(),
-  pending: z.number(),
-  error: z.string().nullable(),
-});
-export type Fs251VisionBudget = z.infer<typeof Fs251VisionBudget>;
+/** The OpenRouter key's funds; see `OpenRouterBudget`. */
+export const Fs251VisionBudget = OpenRouterBudget;
+export type Fs251VisionBudget = OpenRouterBudget;
 
 /** Whether vision extraction can run: a configured key, the chosen model, the models to choose from and the funds. */
 export const Fs251VisionSettingsResult = z.object({

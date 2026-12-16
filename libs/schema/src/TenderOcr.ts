@@ -8,7 +8,7 @@ export const TenderJobSubmitResult = z.object({
 
 export type TenderJobSubmitResult = z.infer<typeof TenderJobSubmitResult>;
 
-/** saferp `TenderJobProgressResult`, plus the parser report and adoption state. */
+/** saferp `TenderJobProgressResult`, plus the parser report, how the job read its files and adoption state. */
 export const TenderJobProgressResult = JobProgress.pick({
   contractId: true,
   currentPhase: true,
@@ -20,6 +20,10 @@ export const TenderJobProgressResult = JobProgress.pick({
   totalPages: true,
   files: true,
   result: true,
+  action: true,
+  models: true,
+  modelFallback: true,
+  rerunOf: true,
   adoptedAt: true,
   createdAt: true,
 });

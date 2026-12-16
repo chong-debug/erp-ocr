@@ -385,6 +385,9 @@ describe('OpenRouter checks', () => {
     expect(resolveReasoningEffort(model, 'low')).toBe('low');
     expect(resolveReasoningEffort(model, 'high')).toBeNull();
     expect(resolveReasoningEffort({ ...model, reasoning: { mandatory: true } }, 'none')).toBeNull();
+    // A model that lists no efforts reasons by default; `none` still switches it off.
+    expect(resolveReasoningEffort({ ...model, reasoning: { mandatory: false } }, 'none')).toBe('none');
+    expect(resolveReasoningEffort({ ...model, reasoning: undefined }, 'none')).toBeNull();
   });
 
   it('refuses incomplete or inconsistent key budgets', () => {

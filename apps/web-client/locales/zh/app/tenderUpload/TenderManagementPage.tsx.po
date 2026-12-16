@@ -21,6 +21,11 @@ msgstr "{0} / {1} 頁"
 msgid "Department"
 msgstr "部門"
 
+#. placeholder {0}: files.length
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Submit tender with AI (paid, {0})"
+msgstr "以 AI 提交標書（收費，{0}）"
+
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Upload tender PDFs and review jobs in progress and finished."
 msgstr "上傳標書 PDF 並檢視未完成處理與已完成列表"
@@ -37,9 +42,22 @@ msgstr "刪除"
 msgid "Choose one or more tender PDFs. Location data is extracted for you to review before it is saved."
 msgstr "選擇一個或多個標書 PDF。系統會提取地點資料，供你在儲存前檢視。"
 
+#. placeholder {0}: fallback.from
+#. placeholder {1}: fallback.to
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "The extraction model {0} gave no answer. Retry this job with the discovery model {1}? Answers already received are reused; the remaining steps make paid calls."
+msgstr "擷取模型 {0} 沒有回應。改用搜尋模型 {1} 重試此工作？已取得的回應會重用，其餘步驟會產生付費請求。"
+
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Address"
 msgstr "地址"
+
+#. placeholder {0}: files.length
+#. placeholder {1}: models.discoveryModel ?? '—'
+#. placeholder {2}: models.extractionModel ?? '—'
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Run paid AI extraction on {0} file(s)? Discovery model: {1}. Extraction model: {2}."
+msgstr "為 {0} 個檔案執行收費 AI 擷取？搜尋模型：{1}。擷取模型：{2}。"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgctxt "tender"
@@ -114,6 +132,10 @@ msgstr "{0} 個標書"
 msgid "Venue name"
 msgstr "場地名稱"
 
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Resume this job? It may make paid model calls."
+msgstr "繼續此工作？可能會產生收費的模型請求。"
+
 #. placeholder {0}: job.errorMessage
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Processing failed: {0}"
@@ -123,6 +145,11 @@ msgstr "處理失敗：{0}"
 msgctxt "upload tab"
 msgid "Finished"
 msgstr "已完成"
+
+#. placeholder {0}: actionLabel(job)
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Method: {0}"
+msgstr "方法：{0}"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Choose PDF files (several allowed)"
@@ -153,6 +180,11 @@ msgstr "未有提取任何地點。"
 msgid "Tender upload"
 msgstr "標書上傳"
 
+#. placeholder {0}: pendingFallback(job)?.to ?? ''
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Retry with {0} (paid)"
+msgstr "改用 {0} 重試（付費）"
+
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submit tender"
 msgstr "提交標書"
@@ -164,6 +196,10 @@ msgstr "選擇標書 PDF 檔案"
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Syncing…"
 msgstr "同步中…"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{label}: queue a new paid job on the same files? This job and its drafts are kept."
+msgstr "{label}：以相同檔案排入新的收費工作？此工作及其草稿會保留。"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Contract number: {contractNumber}"

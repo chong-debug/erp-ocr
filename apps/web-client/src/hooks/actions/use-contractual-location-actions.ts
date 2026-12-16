@@ -4,7 +4,6 @@ import { ObjectId } from 'bson';
 
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
 import { contractualLocationKeys } from '../fetch/use-contractual-locations';
-import { fs251Keys } from '../fetch/use-fs251';
 import { serviceContractKeys } from '../fetch/use-service-contracts';
 
 /** Contractual location commands; each refreshes the location lists and the contract's confirmation. */
@@ -12,8 +11,7 @@ export function useContractualLocationActions() {
   const queryClient = useQueryClient();
   const onSettled = () =>
     Promise.all(
-      // Updating or confirming locations matches the contract's FS251 records again.
-      [serviceContractKeys.all, contractualLocationKeys.all, fs251Keys.all].map((queryKey) =>
+      [serviceContractKeys.all, contractualLocationKeys.all].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     );

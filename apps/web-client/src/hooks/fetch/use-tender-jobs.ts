@@ -1,6 +1,6 @@
 import type { TenderJobListQuery } from '@erp-ocr/contract/core';
 import type { TenderJobProgressResult } from '@erp-ocr/schema';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
@@ -12,9 +12,20 @@ export const tenderJobKeys = {
   list: (type: TenderJobListType, contractId?: string) => [...tenderJobKeys.all, 'list', type, contractId] as const,
   progress: (jobId: string) => [...tenderJobKeys.all, 'progress', jobId] as const,
   draftLocations: (jobId: string) => [...tenderJobKeys.all, 'draftLocations', jobId] as const,
+  ai: () => [...tenderJobKeys.all, 'ai'] as const,
 };
 
-/** Waiting or running jobs; failed jobs stay in the in-progress list until they are resumed or deleted. */
+/** Paid actions start new jobs with their own models; only `parse` is free. */
+export const isPaidJob = (job: TenderJobProgressResult) => job.action !== 'parse';
+
+/** The model fallback a failed job offers, when its extraction model gave no answer and it waits for approval. */
+export const pendingFallback = (job: TenderJobProgressResult) =>
+  job.status === 'failed' && job.modelFallback && !job.modelFallback.approvedAt ? job.modelFallback : null;
+
+/**
+ * Waiting or running jobs. Failed free jobs stay in the in-progress list until they are resumed or deleted; failed
+ * paid jobs are listed with the finished ones.
+ */
 export const isActiveJob = (job: TenderJobProgressResult) => job.status === 'queued' || job.status === 'processing';
 
 /** Lists tender jobs like the dashboard hook; polls quickly while a job is queued or processing. */
@@ -57,4 +68,24 @@ export function useTenderJobDraftLocations(jobId: string | undefined) {
     enabled: !!jobId,
   });
   return { locations: query.data?.locations, loading: query.isPending && !!jobId, error: query.error };
+}
+
+/**
+ * Whether paid tender steps can run: the OpenRouter key, the chosen models, the models to choose from and the funds.
+ * `refreshModels` reads the provider's model list again; `refetch` reads the funds again.
+ */
+export function useTenderAiSettings() {
+  const queryClient = useQueryClient();
+  const get = (refresh: boolean) =>
+    unwrap(coreServerClient.tender.actions.getAiSettings({ refresh: refresh ? 'true' : undefined }));
+  const query = useQuery({ queryKey: tenderJobKeys.ai(), queryFn: () => get(false), staleTime: 60_000 });
+  return {
+    settings: query.data,
+    loading: query.isPending,
+    fetching: query.isFetching,
+    error: query.error,
+    refetch: query.refetch,
+    refreshModels: () =>
+      queryClient.fetchQuery({ queryKey: tenderJobKeys.ai(), queryFn: () => get(true), staleTime: 0 }),
+  };
 }

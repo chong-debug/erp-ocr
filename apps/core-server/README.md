@@ -31,7 +31,7 @@ Supply the MongoDB URL and database name. Defaults bind to loopback on `3100` wi
 Pending migrations prevent HTTP startup. Dependency failures are retried; SIGINT/SIGTERM drain requests before
 shutdown. Lifecycle extensions must preserve MongoDB and pending HTTP listeners during failed-start recovery.
 
-## FS251 extraction
+## FS251 and tender extraction
 
 FS251 extraction runs in the worker; see [FS251 certificate extraction](../../docs/design/fs251-extraction.md).
 
@@ -39,8 +39,25 @@ FS251 extraction runs in the worker; see [FS251 certificate extraction](../../do
   `tesseract` under `APP_VOLUMES_DIR`. Missing files are downloaded on first use; provide them on offline hosts.
 - `fs251.maxFiles` and `fs251.maxFilePages` limit one job to 100 files of up to 80 pages by default.
 - `fs251.alsURL` is the Hong Kong Address Lookup Service endpoint.
-- `openRouter.apiKey` enables paid vision extraction. Keep it out of version control. `openRouter.allowedFamilies`,
-  `openRouter.maxOutputTokens` and `openRouter.reasoningEffort` limit the models offered and the cost of each call.
+- `OPENROUTER_API_KEY` enables paid FS251 vision extraction and the paid tender actions. Set it in the environment or in a `.env` file beside
+  `config.json`, copied from [the example](.env.example); `config.json` rejects a key. Variables already in the
+  environment take precedence over the file.
+- `openRouter.allowedFamilies`, `openRouter.maxOutputTokens` and `openRouter.reasoningEffort` limit the models offered
+  and the cost of each call. `OPENROUTER_ALLOWED_FAMILIES` (comma-separated), `OPENROUTER_MAX_OUTPUT_TOKENS` and
+  `OPENROUTER_REASONING_EFFORT` override them. Empty variables are ignored.
+- Restart the server and worker after editing `.env`; the development watcher restarts on its own.
+
+Paid tender extraction is described in [tender location extraction](../../docs/design/tender-extraction.md#paid-ai-extraction).
+To run it from a shell, against a contract's job number, without the worker:
+
+```sh
+pnpm --filter @erp-ocr/core-server build
+pnpm --filter @erp-ocr/core-server tender:ai --contract JOB_NUMBER --user-id USER_ID tender.pdf
+```
+
+It runs Full AI extraction (`ai`). `--discovery-model` and `--extraction-model` replace the models chosen on the website for this run. The command saves the result as a finished
+job of the contract, then prints a JSON summary comparing it with the contract's current locations, which are never
+sent to the model. It spends OpenRouter funds like the website does.
 
 ## Probes and HTTP behavior
 

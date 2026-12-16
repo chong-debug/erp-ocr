@@ -1,9 +1,6 @@
-import { join } from 'node:path';
-
 import { CORE_MIGRATIONS } from '@erp-ocr/db/migrations';
 import 'reflect-metadata';
 import { JobWorker, workerMain } from '@erp-ocr/jobs';
-import { ConfigDI } from '@jig-software/config-di';
 import { Logger } from '@jig-software/logger';
 import { LoggerDI } from '@jig-software/logger-di';
 import { WinstonLogger } from '@jig-software/logger-winston';
@@ -11,7 +8,7 @@ import { container, Provider } from '@jig-software/mini-di';
 import { MONGO_CLIENT } from '@jig-software/mongo-di';
 import type { MongoClient } from 'mongodb';
 
-import { AppConfig, WinstonLoggerParamsFactory } from './config';
+import { AppConfig, appConfigProvider, WinstonLoggerParamsFactory } from './config';
 import { AlsGeocoder } from './fs251/als';
 import { OpenRouterService } from './fs251/openRouter';
 import { Fs251PageReader } from './fs251/pageReader';
@@ -25,7 +22,7 @@ import { UserFileProvider } from './providers/UserFileProvider';
 
 workerMain(async () => {
   container.use(
-    ConfigDI.config(AppConfig, { configPath: join(process.env.APP_VOLUMES_DIR || './volumes', 'config.json') }),
+    appConfigProvider(),
     LoggerDI.logger(WinstonLogger, { paramsFactory: WinstonLoggerParamsFactory }),
     ...DbServices,
     Provider.value(MIGRATION_SET, CORE_MIGRATIONS),

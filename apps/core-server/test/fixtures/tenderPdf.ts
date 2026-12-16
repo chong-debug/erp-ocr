@@ -62,3 +62,19 @@ export const HEALTH_VENUE_TENDER = buildPdf([
 
 /** A PDF with text but no location schedule. */
 export const PLAIN_PDF = buildPdf([[[40, 100, 'General conditions of contract, with no location schedule at all.']]]);
+
+/** A schedule whose headers no built-in template knows, so only Full AI extraction can read it. */
+export const PREMISES_TENDER = buildPdf([
+  [
+    [40, 60, 'List of premises for the maintenance service'],
+    [40, 100, 'No.'],
+    [120, 100, 'Premises'],
+    [330, 100, 'Quantity'],
+    [40, 130, 'P1'],
+    [120, 130, 'Kwai Chung Depot'],
+    [330, 130, '1'],
+    [40, 160, 'P2'],
+    [120, 160, 'Tsuen Wan Depot'],
+    [330, 160, '1'],
+  ],
+]);

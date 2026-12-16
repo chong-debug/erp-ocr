@@ -40,6 +40,10 @@ msgid "Category"
 msgstr "Category"
 
 #: src/app/tenderUpload/locationColumns.tsx
+msgid "Read by a model"
+msgstr "Read by a model"
+
+#: src/app/tenderUpload/locationColumns.tsx
 msgid "District"
 msgstr "District"
 
@@ -50,6 +54,10 @@ msgstr "Geo address"
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Longitude, latitude"
 msgstr "Longitude, latitude"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Text the model quoted from the page"
+msgstr "Text the model quoted from the page"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Region"

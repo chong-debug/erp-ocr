@@ -8,10 +8,6 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/tenderUpload/columns.tsx
-msgid "Extraction result"
-msgstr "提取結果"
-
-#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "操作"
 
@@ -20,12 +16,29 @@ msgid "Delete"
 msgstr "刪除"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Re-run of"
+msgstr "重新執行自"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Created"
 msgstr "建立時間"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Resume (may make paid calls)"
+msgstr "繼續（可能產生收費請求）"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Edit"
 msgstr "編輯"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Method"
+msgstr "方法"
+
+#. placeholder {0}: job.result.requests
+#: src/app/tenderUpload/columns.tsx
+msgid "{0} paid request(s)"
+msgstr "{0} 個收費請求"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Current phase"
@@ -36,9 +49,26 @@ msgid "Page progress"
 msgstr "頁數進度"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Full AI extraction (paid)"
+msgstr "完整 AI 擷取（收費）"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Table parser"
+msgstr "表格解析器"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Status"
 msgstr "狀態"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Needs action"
+msgstr "待處理"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Document name"
 msgstr "文件名稱"
+
+#. placeholder {0}: pendingFallback(job)?.to ?? ''
+#: src/app/tenderUpload/columns.tsx
+msgid "Retry with {0} (paid)"
+msgstr "改用 {0} 重試（付費）"

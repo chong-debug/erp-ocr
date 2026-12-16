@@ -1,7 +1,13 @@
 import type { TenderJobListQuery } from '@erp-ocr/contract/core';
 import { DraftContractualLocationRepository, TenderJobProgressRepository } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
-import type { DraftContractualLocation, JobProgress, TenderJobProgressResult } from '@erp-ocr/schema';
+import type {
+  DraftContractualLocation,
+  JobProgress,
+  TenderJobAction,
+  TenderJobModels,
+  TenderJobProgressResult,
+} from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import { MONGO_CLIENT } from '@jig-software/mongo-di';
 import type { FileInfo } from '@jig-software/trest-core';
@@ -12,6 +18,7 @@ import { tenderExtractionTask } from '../jobs/tenderExtraction';
 import { ContractualLocationProvider } from './ContractualLocationProvider';
 import { JobService } from './JobService';
 import { ServiceContractProvider } from './ServiceContractProvider';
+import { TenderAiService } from './TenderAiService';
 import { UserFileProvider } from './UserFileProvider';
 
 const MAX_TENDER_FILES = 10;
@@ -29,6 +36,10 @@ function toProgressResult(job: JobProgress): TenderJobProgressResult {
     totalPages: job.totalPages,
     files: job.files,
     result: job.result,
+    action: job.action,
+    models: job.models,
+    modelFallback: job.modelFallback,
+    rerunOf: job.rerunOf,
     adoptedAt: job.adoptedAt,
     createdAt: job.createdAt,
   };
@@ -38,8 +49,10 @@ function toProgressResult(job: JobProgress): TenderJobProgressResult {
  * The life of a tender job, in order:
  *
  * 1. `submit` stores the PDFs and queues `tender.extract.v1`; the core worker's `TenderExtractionHandler` then reads
- *    them and writes draft locations (`queued` → `processing` → `done` or `failed`).
- * 2. `listJobs` / `getJobProgress` report progress; `resumeJob` queues a failed job again.
+ *    them and writes draft locations (`queued` → `processing` → `done` or `failed`). `rerunJob` queues a paid re-run
+ *    of a finished job as a new job on the same files.
+ * 2. `listJobs` / `getJobProgress` report progress; `resumeJob` queues a failed job again. A job whose extraction
+ *    model gave no answer offers its discovery model instead, which `approveModelFallback` accepts.
  * 3. `getJobDraftLocations` / `patchJobDraftLocations` review and correct the drafts.
  * 4. `adoptJobDraftLocations` makes the drafts the contract's locations, which are then confirmed through
  *    `ContractualLocationProvider.confirm`.
@@ -50,44 +63,96 @@ export class TenderJobProgressService {
   @Inject() declare private serviceContractProvider: ServiceContractProvider;
   @Inject() declare private contractualLocationProvider: ContractualLocationProvider;
   @Inject() declare private userFileProvider: UserFileProvider;
+  @Inject() declare private tenderAiService: TenderAiService;
   @Inject() declare private tenderJobProgressRepo: TenderJobProgressRepository;
   @Inject() declare private draftContractualLocationRepo: DraftContractualLocationRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
 
-  /** Store the PDFs, then record the job and its enqueue intent in one transaction so neither exists alone. */
-  async submit(contractId: ObjectId, uploads: readonly FileInfo[], submittedBy: ObjectId) {
+  /**
+   * Store the PDFs, then record the job and its enqueue intent in one transaction so neither exists alone. Uploads
+   * take `parse` or `ai`; the command line passes `queue: false` and runs the job itself, with
+   * `models` replacing the shared choices.
+   */
+  async submit(
+    contractId: ObjectId,
+    uploads: readonly FileInfo[],
+    action: TenderJobAction,
+    submittedBy: ObjectId,
+    { queue = true, models: overrides }: { queue?: boolean; models?: Partial<TenderJobModels> } = {},
+  ) {
     await this.serviceContractProvider.findOneOrFail(contractId);
     if (!uploads.length) throw badRequest('Choose at least one tender PDF.');
     if (uploads.length > MAX_TENDER_FILES) throw badRequest(`Upload at most ${MAX_TENDER_FILES} tender PDFs at once.`);
+    // Check the models before storing anything, so a refused paid upload leaves no files behind.
+    const models = await this.tenderAiService.modelsFor(action, overrides);
     const files = await this.userFileProvider.storePdfs(uploads, 'TenderDocument', submittedBy);
     const jobId = new ObjectId().toHexString();
     await this.transact(async (session) => {
       await this.tenderJobProgressRepo.create(
         {
-          contractId,
-          jobId,
-          status: 'queued',
-          currentPhase: 'Queued',
+          ...this.queuedJob(contractId, jobId, submittedBy),
           documentName: files.map((file) => file.filename).join(', '),
-          errorMessage: null,
-          pagesProcessed: 0,
-          totalPages: 0,
           files: files.map((file) => file._id),
-          result: null,
-          adoptedAt: null,
-          submittedBy,
+          action,
+          models,
+          rerunOf: null,
         },
         { session },
       );
-      await this.enqueue(jobId, session);
+      if (queue) await this.enqueue(jobId, session);
     });
     return { jobId };
   }
 
-  /** Like saferp, every job that is not `done`, failed ones included, is listed as in progress. */
+  /**
+   * Queue a paid re-run of a finished job as a new job on the same files, so the earlier job's drafts and any
+   * corrections to them stay.
+   *
+   * The re-run uses the earlier job's models where it had them, then the shared settings, then the first listed
+   * model.
+   */
+  async rerunJob(jobId: string, action: Exclude<TenderJobAction, 'parse'>, submittedBy: ObjectId) {
+    const earlier = await this.findOneOrFail(jobId);
+    if (earlier.status !== 'done') throw conflict('Only finished tender jobs can be re-run.');
+    const models = await this.tenderAiService.modelsFor(
+      action,
+      {
+        ...(earlier.models.discovery && { discovery: earlier.models.discovery }),
+        ...(earlier.models.extraction && { extraction: earlier.models.extraction }),
+      },
+      { firstListed: true },
+    );
+    const rerunId = new ObjectId().toHexString();
+    await this.transact(async (session) => {
+      await this.tenderJobProgressRepo.create(
+        {
+          ...this.queuedJob(earlier.contractId, rerunId, submittedBy),
+          documentName: earlier.documentName,
+          files: earlier.files,
+          action,
+          models,
+          rerunOf: earlier.jobId,
+        },
+        { session },
+      );
+      await this.enqueue(rerunId, session);
+    });
+    return { jobId: rerunId };
+  }
+
+  /**
+   * Like saferp, every job that is not `done` is listed as in progress, except failed paid jobs: they are listed
+   * with the finished jobs, where their outcome and cost are reviewed and they can be resumed.
+   */
   async listJobs({ type, contractId }: TenderJobListQuery) {
+    const failedPaid = { status: 'failed' as const, action: { $ne: 'parse' as const } };
     const jobs = await this.tenderJobProgressRepo.find(
-      { ...(contractId && { contractId }), status: type === 'done' ? 'done' : { $ne: 'done' } },
+      {
+        ...(contractId && { contractId }),
+        ...(type === 'done'
+          ? { $or: [{ status: 'done' as const }, failedPaid] }
+          : { status: { $ne: 'done' as const }, $nor: [failedPaid] }),
+      },
       { sort: { createdAt: -1, _id: -1 }, limit: MAX_LISTED_JOBS },
     );
     return jobs.map(toProgressResult);
@@ -100,12 +165,35 @@ export class TenderJobProgressService {
   async resumeJob(jobId: string) {
     const job = await this.findOneOrFail(jobId);
     if (job.status !== 'failed') throw conflict('Only failed tender jobs can be resumed.');
+    // Resuming with the same models declines a pending fallback; an approved one is kept as a record.
+    const modelFallback = job.modelFallback?.approvedAt ? job.modelFallback : null;
+    return this.requeue({ ...job, modelFallback });
+  }
+
+  /**
+   * Approve a pending fallback: the job runs again with its discovery model as the extraction model. Answers already
+   * received are reused from the response cache, so only the steps not yet answered are paid for.
+   */
+  async approveModelFallback(jobId: string) {
+    const job = await this.findOneOrFail(jobId);
+    const fallback = job.modelFallback;
+    if (job.status !== 'failed' || !fallback || fallback.approvedAt) {
+      throw conflict('This tender job has no model fallback waiting for approval.');
+    }
+    return this.requeue({
+      ...job,
+      models: { ...job.models, extraction: fallback.to },
+      modelFallback: { ...fallback, approvedAt: new Date() },
+    });
+  }
+
+  private requeue(job: JobProgress) {
     return this.transact(async (session) => {
       const queued = await this.tenderJobProgressRepo.persist(
         { ...job, status: 'queued', currentPhase: 'Queued', errorMessage: null },
         { session },
       );
-      await this.enqueue(jobId, session);
+      await this.enqueue(job.jobId, session);
       return toProgressResult(queued);
     });
   }
@@ -168,7 +256,7 @@ export class TenderJobProgressService {
     return { locations: await this.contractualLocationProvider.find(job.contractId) };
   }
 
-  /** Remove the job, its drafts and its uploads; adopted contract locations stay. */
+  /** Remove the job, its drafts and the uploads no other job uses; adopted contract locations stay. */
   async deleteJobProgress(jobId: string) {
     const job = await this.findOneOrFail(jobId);
     if (job.status === 'processing') throw conflict('Wait for the tender job to finish before deleting it.');
@@ -176,7 +264,11 @@ export class TenderJobProgressService {
       await this.draftContractualLocationRepo.deleteMany({ ocrJobId: jobId }, { session });
       await this.tenderJobProgressRepo.deleteOne({ jobId }, { session });
     });
-    await this.userFileProvider.deleteMany(job.files);
+    // Re-runs share their files with the job they started from.
+    const shared = await this.tenderJobProgressRepo.find({ files: { $in: job.files } }, { projection: { files: 1 } });
+    const inUse = new Set(shared.flatMap((other) => other.files.map((file) => file.toHexString())));
+    const unused = job.files.filter((file) => !inUse.has(file.toHexString()));
+    if (unused.length) await this.userFileProvider.deleteMany(unused);
     return { success: true };
   }
 
@@ -184,6 +276,23 @@ export class TenderJobProgressService {
     const job = await this.tenderJobProgressRepo.findOne({ jobId });
     if (!job) throw notFound('tender job', jobId);
     return job;
+  }
+
+  /** The fields every new job starts with. */
+  private queuedJob(contractId: ObjectId, jobId: string, submittedBy: ObjectId) {
+    return {
+      contractId,
+      jobId,
+      status: 'queued' as const,
+      currentPhase: 'Queued',
+      errorMessage: null,
+      pagesProcessed: 0,
+      totalPages: 0,
+      result: null,
+      modelFallback: null,
+      adoptedAt: null,
+      submittedBy,
+    };
   }
 
   private drafts(jobId: string) {

@@ -13,6 +13,10 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
   /** Plain-text name for the column toggle when the header is not text. */
   label?: string;
+  /** Column width in pixels, as the dashboard's column `size`. */
+  size?: number;
+  /** False keeps the column out of the column toggle, as the dashboard's `enableHiding: false`. */
+  hideable?: boolean;
 }
 
 export interface DataTableSort {
@@ -51,6 +55,7 @@ export function DataTable<T>({
   selection,
   onSelectionChange,
   renderSubRow,
+  canExpand,
   columnToggle,
   toolbar,
   total,
@@ -67,6 +72,8 @@ export function DataTable<T>({
   selection?: ReadonlySet<string>;
   onSelectionChange?: (selection: Set<string>) => void;
   renderSubRow?: (row: T) => ReactNode;
+  /** Rows that cannot expand show a disabled toggle; every row can expand by default. */
+  canExpand?: (row: T) => boolean;
   columnToggle?: boolean;
   toolbar?: ReactNode;
   total?: ReactNode;
@@ -101,16 +108,18 @@ export function DataTable<T>({
               <details className="relative">
                 <summary className={`${buttonClass} list-none`}>{t`Columns`}</summary>
                 <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col gap-1 rounded-md border border-border bg-surface p-2 shadow-md">
-                  {columns.map((column) => (
-                    <label key={column.id} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={!hidden.has(column.id)}
-                        onChange={() => setHidden((set) => toggle(set, column.id))}
-                      />
-                      {column.label ?? column.header}
-                    </label>
-                  ))}
+                  {columns
+                    .filter((column) => column.hideable !== false)
+                    .map((column) => (
+                      <label key={column.id} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={!hidden.has(column.id)}
+                          onChange={() => setHidden((set) => toggle(set, column.id))}
+                        />
+                        {column.label ?? column.header}
+                      </label>
+                    ))}
                 </div>
               </details>
             )}
@@ -121,7 +130,6 @@ export function DataTable<T>({
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-[1] bg-bg-subtle">
             <tr>
-              {renderSubRow && <th className="w-8 border-b border-border" aria-label={t`Expand`} />}
               {selection && (
                 <th className="w-8 border-b border-border px-3 py-2">
                   <input
@@ -139,9 +147,11 @@ export function DataTable<T>({
                   />
                 </th>
               )}
+              {renderSubRow && <th className="w-8 border-b border-border" aria-label={t`Expand`} />}
               {visible.map((column) => (
                 <th
                   key={column.id}
+                  style={column.size ? { width: column.size, minWidth: column.size } : undefined}
                   className="border-b border-border px-3 py-2 text-left text-xs font-500 text-fg-muted"
                   aria-sort={sort?.id === column.id ? (sort.desc ? 'descending' : 'ascending') : undefined}
                 >
@@ -168,19 +178,6 @@ export function DataTable<T>({
               return (
                 <Fragment key={key}>
                   <tr className={selection?.has(key) ? 'bg-accent-soft' : undefined}>
-                    {renderSubRow && (
-                      <td className="border-b border-border px-2 py-2 align-top">
-                        <button
-                          type="button"
-                          aria-expanded={open}
-                          aria-label={open ? t`Collapse row` : t`Expand row`}
-                          className="cursor-pointer border-0 bg-transparent p-0 text-fg-muted hover:text-fg"
-                          onClick={() => setExpanded((set) => toggle(set, key))}
-                        >
-                          {open ? '▾' : '▸'}
-                        </button>
-                      </td>
-                    )}
                     {selection && (
                       <td className="border-b border-border px-3 py-2 align-top">
                         <input
@@ -189,6 +186,20 @@ export function DataTable<T>({
                           checked={selection.has(key)}
                           onChange={() => onSelectionChange?.(toggle(selection, key))}
                         />
+                      </td>
+                    )}
+                    {renderSubRow && (
+                      <td className="border-b border-border px-2 py-2 align-top">
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          aria-label={open ? t`Collapse row` : t`Expand row`}
+                          disabled={canExpand ? !canExpand(row) : false}
+                          className="cursor-pointer border-0 bg-transparent p-0 text-fg-muted hover:text-fg disabled:cursor-default disabled:opacity-30"
+                          onClick={() => setExpanded((set) => toggle(set, key))}
+                        >
+                          {open ? '▾' : '▸'}
+                        </button>
                       </td>
                     )}
                     {visible.map((column) => (

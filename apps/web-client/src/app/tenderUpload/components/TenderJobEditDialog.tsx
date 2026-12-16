@@ -12,7 +12,8 @@ import { TextField } from '../../../components/Field';
 import { StatusPill } from '../../../components/StatusPill';
 import { useTenderActions } from '../../../hooks/actions/use-tender-actions';
 import { useTenderJobDraftLocations } from '../../../hooks/fetch/use-tender-jobs';
-import { useDraftLocationColumns } from '../locationColumns';
+import { useActionLabel } from '../columns';
+import { isAiRow, useDraftLocationColumns } from '../locationColumns';
 import { parseLngLat, TenderLocationEditDialog } from './TenderLocationEditDialog';
 
 const FIELD_KEYS = ['department', 'region', 'district', 'category', 'geoAddress'] as const;
@@ -56,7 +57,9 @@ export function TenderJobEditDialog({ job, onClose }: { job: TenderJobProgressRe
   const addressLabels = useAddressLabels();
   const { locations, loading, error } = useTenderJobDraftLocations(job.jobId);
   const actions = useTenderActions();
+  const actionLabel = useActionLabel();
   const [search, setSearch] = useState('');
+  const [warningsOnly, setWarningsOnly] = useState(false);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [batch, setBatch] = useState<BatchForm>(EMPTY_BATCH);
   const [batchOpen, setBatchOpen] = useState(true);
@@ -64,13 +67,16 @@ export function TenderJobEditDialog({ job, onClose }: { job: TenderJobProgressRe
   const columns = useDraftLocationColumns(setEditing);
 
   const query = search.trim().toLowerCase();
-  const filtered = query
+  const filtering = Boolean(query) || warningsOnly;
+  const filtered = filtering
     ? locations?.filter(
         (draft) =>
-          (draft.contractualCode ?? '').toLowerCase().includes(query) ||
-          draft.contractualName.toLowerCase().includes(query),
+          (!warningsOnly || draft.warnings.length > 0) &&
+          ((draft.contractualCode ?? '').toLowerCase().includes(query) ||
+            draft.contractualName.toLowerCase().includes(query)),
       )
     : locations;
+  const aiRows = locations?.filter(isAiRow).length ?? 0;
   const batchGeometry = parseLngLat(batch.longitude, batch.latitude);
   const hasBatchInput = Object.values(batch).some((value) => value.trim());
 
@@ -149,20 +155,37 @@ export function TenderJobEditDialog({ job, onClose }: { job: TenderJobProgressRe
         }
       >
         <div className="flex flex-col gap-3">
+          {job.action !== 'parse' && (
+            <p className="m-0 rounded-md bg-warning-soft p-3 text-sm text-warning">
+              {t`Extracted with ${actionLabel(job)}.`}{' '}
+              {aiRows > 0 &&
+                t`${aiRows} row(s) were read by a model (marked ✦); check them against the source page before uploading.`}
+            </p>
+          )}
           {job.result?.warnings.map((warning) => (
             <p key={warning} className="m-0 text-sm text-warning">
               ⚑ {warning}
             </p>
           ))}
-          <div className="max-w-md">
-            <TextField
-              label={t`Filter locations`}
-              type="search"
-              placeholder={t`Search item numbers or contractual names…`}
-              value={search}
-              onChange={setSearch}
-              hint={query ? t`Showing ${filtered?.length ?? 0} of ${locations?.length ?? 0}` : undefined}
-            />
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="max-w-md flex-1">
+              <TextField
+                label={t`Filter locations`}
+                type="search"
+                placeholder={t`Search item numbers or contractual names…`}
+                value={search}
+                onChange={setSearch}
+                hint={filtering ? t`Showing ${filtered?.length ?? 0} of ${locations?.length ?? 0}` : undefined}
+              />
+            </div>
+            <label className="mb-2 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={warningsOnly}
+                onChange={(event) => setWarningsOnly(event.target.checked)}
+              />
+              {t`Rows with warnings`}
+            </label>
           </div>
           {error ? (
             <ApiErrorAlert error={error} />

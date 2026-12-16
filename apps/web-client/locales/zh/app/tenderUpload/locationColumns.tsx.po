@@ -40,6 +40,10 @@ msgid "Category"
 msgstr "類別"
 
 #: src/app/tenderUpload/locationColumns.tsx
+msgid "Read by a model"
+msgstr "由模型讀取"
+
+#: src/app/tenderUpload/locationColumns.tsx
 msgid "District"
 msgstr "地區"
 
@@ -50,6 +54,10 @@ msgstr "地理地址"
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Longitude, latitude"
 msgstr "經度、緯度"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Text the model quoted from the page"
+msgstr "模型從頁面引用的文字"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Region"

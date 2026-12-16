@@ -11,6 +11,8 @@ export interface ParsedLocation {
   pages: number[];
   method: string;
   warnings: string[];
+  /** The source text a model quoted for the row; absent for rows parsed by a template. */
+  evidenceQuote?: string;
 }
 
 export const DUPLICATE_ITEM_WARNING = 'Same tender item has differing extracted descriptions';
@@ -88,7 +90,7 @@ export function selectTemplate(
     warnings: [
       ambiguous
         ? 'Template scores are too close; choose a template manually.'
-        : 'No approved template confidently matches the required columns.',
+        : 'No template confidently matches the required columns.',
     ],
   };
 }

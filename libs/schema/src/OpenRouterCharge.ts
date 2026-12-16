@@ -1,6 +1,8 @@
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
+import { JsonValue } from './json';
+
 /**
  * One paid OpenRouter request. Its upper-bound cost is reserved before the request and settled with the provider's
  * reported cost afterwards; `cost_unverified` means the provider reported no cost, so the reservation stays counted.
@@ -28,3 +30,18 @@ export const OpenRouterBudgetLock = z.object({
   reservations: z.number().int().nonnegative(),
 });
 export type OpenRouterBudgetLock = z.infer<typeof OpenRouterBudgetLock>;
+
+/**
+ * A model answer kept so the same request is never paid for twice. The ID is a SHA-256 of the model, stage, caller's
+ * cache key, instructions, prompt and images; the answer is parsed again with the caller's schema when reused.
+ */
+export const OpenRouterResponse = z.object({
+  _id: z.string().regex(/^[0-9a-f]{64}$/),
+  model: z.string(),
+  stage: z.string(),
+  output: JsonValue,
+  raw: JsonValue,
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+export type OpenRouterResponse = z.infer<typeof OpenRouterResponse>;

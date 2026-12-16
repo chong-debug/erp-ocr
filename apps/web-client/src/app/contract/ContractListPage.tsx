@@ -24,7 +24,7 @@ export function ContractListPage() {
   return (
     <PageShell
       title={t`Contracts`}
-      description={t`Open a contract to manage its locations, tender and FS251 documents.`}
+      description={t`Open a contract to manage its locations and tender documents.`}
       actions={
         !creating && (
           <button type="button" className={buttonClass} onClick={() => setCreating(true)}>

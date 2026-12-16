@@ -34,7 +34,9 @@ const reply = (body: unknown) =>
 async function fakeFetch(input: string | URL | Request): Promise<Response> {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   if (url.endsWith('/models')) return reply({ data: [MODEL, { id: 'other/text', context_length: 1, pricing: {} }] });
-  if (url.endsWith('/key')) return reply({ data: { limit: 10, limit_remaining: provider.remaining } });
+  if (url.endsWith('/key')) {
+    return reply({ data: { limit: 10, limit_remaining: provider.remaining, limit_reset: 'monthly' } });
+  }
   if (url.includes('/generation')) return reply({ data: { total_cost: 0.003 } });
   if (url.endsWith('/chat/completions')) {
     provider.completions++;
@@ -86,6 +88,7 @@ beforeAll(async () => {
 
 afterEach(async () => {
   await api.db.collection('openRouterCharges').deleteMany({});
+  await api.db.collection('openRouterResponses').deleteMany({});
   Object.assign(provider, { remaining: 1, cost: 0.004 });
 });
 
@@ -132,6 +135,34 @@ describe('OpenRouter spending ledger', () => {
     });
     await call();
     expect(provider.completions).toBe(before + 1);
+  });
+
+  it('reuses a cached answer to the same request without paying again', async () => {
+    const cachedCall = (prompt: string) =>
+      openRouter.structuredCall({
+        stage: 'tender-direct-extraction',
+        modelId: MODEL.id,
+        schema: z.object({ answer: z.string() }),
+        system: 'Answer.',
+        prompt,
+        images: [],
+        cacheKey: 'tender:1',
+      });
+    // Without an image the bound is $0.002, so the provider reports less.
+    provider.cost = 0.001;
+    const before = provider.completions;
+    expect(await cachedCall('Read this.')).toMatchObject({ output: { answer: 'ok' }, cached: false });
+    expect(await cachedCall('Read this.')).toMatchObject({ output: { answer: 'ok' }, cached: true });
+    expect(provider.completions).toBe(before + 1);
+    expect(await charges()).toHaveLength(1);
+    // A different prompt is a different request.
+    expect(await cachedCall('Read that.')).toMatchObject({ cached: false });
+    expect(provider.completions).toBe(before + 2);
+  });
+
+  it('reports the settled cost and when the limit resets', async () => {
+    await call();
+    expect(await openRouter.budget()).toMatchObject({ settled: 0.004, limitReset: 'monthly' });
   });
 
   it('stops after a charge exceeds its reservation', async () => {

@@ -11,6 +11,7 @@ esbuild
       worker: 'src/worker.ts',
       'provision-user': 'src/provision-user.ts',
       'cleanup-orphan-accounts': 'src/cleanup-orphan-accounts.ts',
+      'tender-ai': 'src/tender-ai.ts',
     },
     bundle: true,
     platform: 'node',

@@ -1,5 +1,7 @@
+import { APICallError } from 'ai';
 import { describe, expect, it } from 'vitest';
 
+import { noResponse } from '../../src/jobs/tenderExtraction';
 import { extractTender } from '../../src/tender/extractTender';
 import { pdfText } from '../../src/tender/pdfText';
 import { continuityWarnings, mergeLocations, structureIds } from '../../src/tender/tenderTable';
@@ -32,7 +34,7 @@ describe('tender extraction', () => {
     expect(result.status).toBe('action_required');
     expect(result.locations).toEqual([]);
     expect(result.warnings).toContain(
-      'No schedule pages selected. Adjust discovery keywords or select physical pages manually.',
+      'No schedule pages found by keyword. Run Full AI extraction (paid) to let a model find them.',
     );
   });
 
@@ -52,5 +54,19 @@ describe('tender extraction', () => {
 
   it('normalizes structure identifiers', () => {
     expect(structureIds('Footbridge HF012 near KS34A and hf12')).toEqual(['HF12', 'KS34A']);
+  });
+});
+
+describe('model failures with no answer', () => {
+  const apiError = (statusCode: number | undefined) =>
+    new APICallError({ message: 'failed', url: 'https://openrouter.ai', requestBodyValues: {}, statusCode });
+
+  it('counts timeouts, network failures and overloaded providers, but not refusals or budget failures', () => {
+    expect(noResponse(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))).toBe(true);
+    expect(noResponse(apiError(undefined))).toBe(true);
+    expect(noResponse(apiError(429))).toBe(true);
+    expect(noResponse(apiError(503))).toBe(true);
+    expect(noResponse(apiError(400))).toBe(false);
+    expect(noResponse(new Error('Remaining API key budget cannot cover the request.'))).toBe(false);
   });
 });

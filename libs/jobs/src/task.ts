@@ -12,6 +12,13 @@ export interface TaskContext {
   signal: AbortSignal;
 }
 
+/** The abort reason when a job runs past its `timeoutMS`; a worker shutdown aborts with another reason. */
+export class JobTimeoutError extends Error {
+  constructor() {
+    super('Job execution timeout.');
+  }
+}
+
 export interface TaskOptions {
   concurrency?: number;
   timeoutMS?: number;

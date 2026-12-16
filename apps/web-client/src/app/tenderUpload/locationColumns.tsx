@@ -19,6 +19,9 @@ const formatLngLat = (draft: DraftContractualLocation) => {
   return coordinates && coordinates.length >= 2 ? `${coordinates[0]}, ${coordinates[1]}` : '—';
 };
 
+/** A row a model read directly, rather than the table parser. */
+export const isAiRow = (draft: DraftContractualLocation) => draft.rawData.method.startsWith('llm-');
+
 /** Draft location columns, after the dashboard's tender `createLocationColumns` without teams. */
 export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation) => void) {
   const { t } = useLingui();
@@ -35,7 +38,17 @@ export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation
       header: t`Contractual name`,
       cell: (d) => (
         <span className="inline-block min-w-32 whitespace-normal break-words text-xs font-500 leading-snug">
+          {isAiRow(d) && (
+            <span className="mr-1 text-warning" title={t`Read by a model`}>
+              ✦
+            </span>
+          )}
           {d.contractualName}
+          {d.rawData.evidenceQuote && (
+            <span className="block font-400 text-fg-muted" title={t`Text the model quoted from the page`}>
+              “{d.rawData.evidenceQuote}”
+            </span>
+          )}
           {d.warnings.map((warning) => (
             <span key={warning} className="block font-400 text-warning">
               ⚑ {warning}

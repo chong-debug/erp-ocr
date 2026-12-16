@@ -1,53 +1,124 @@
 import type { ContractualLocation, ContractualLocationWithLocations } from '@erp-ocr/schema';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { MouseEvent } from 'react';
 
 import { buttonClass } from '../../components/buttonStyles';
 import type { DataTableColumn } from '../../components/DataTable';
 
+/** The dashboard's `TruncateTextCell`: the value, or `-` when blank, with the full value as its tooltip. */
+function TextCell({
+  value,
+  className,
+  tooltip = true,
+}: {
+  value?: string | null;
+  className?: string;
+  tooltip?: boolean;
+}) {
+  return (
+    <div className={`w-full min-w-0 ${className ?? ''}`} title={tooltip && value ? value : undefined}>
+      {value?.trim() ? value : '-'}
+    </div>
+  );
+}
+
+/** The dashboard's `LinkCell`: a link-styled button, disabled when there is nowhere to go. */
+function LinkCell({ value, onClick }: { value?: string | null; onClick?: (e: MouseEvent<HTMLButtonElement>) => void }) {
+  return (
+    <button
+      type="button"
+      className="w-full max-w-full min-w-0 cursor-pointer border-0 bg-transparent p-0 text-left font-500 text-accent hover:underline disabled:cursor-default disabled:text-fg disabled:no-underline"
+      onClick={onClick}
+      onContextMenu={onClick}
+      disabled={!onClick}
+    >
+      <div className="w-full min-w-0 truncate font-500" title={value ?? undefined}>
+        {value?.trim() ? value : '-'}
+      </div>
+    </button>
+  );
+}
+
 /**
- * Contractual location group columns in the dashboard's `createLocationGroupColumns` order. erp-ocr has no teams yet,
- * so the two team columns stay empty.
+ * The dashboard's `createLocationGroupColumns`: the same columns, order, widths and cells. The table adds the select
+ * and expand columns in front, as the dashboard's table does. erp-ocr has no teams yet, so the two team columns show
+ * `-`; mail recipients are stored as email addresses rather than contact records. Excel export is not ported.
  */
 export function useLocationGroupColumns(
   onAddLocation?: (location: ContractualLocation) => void,
+  onNavigateToContractualLocation?: (
+    contractualLocation: ContractualLocation,
+    e: MouseEvent<HTMLButtonElement>,
+  ) => void,
 ): DataTableColumn<ContractualLocationWithLocations>[] {
   const { t } = useLingui();
-  const emails = (list: readonly string[]) =>
-    list.length ? <span className="break-all">{list.join(', ')}</span> : '—';
-  const notAvailable = () => <span className="text-fg-muted">—</span>;
+  const getContactEmails = (emails: readonly string[]) => emails.join(', ') || '-';
+  const getTeamName = () => '-';
+
   return [
     {
       id: 'contractualCode',
-      header: t`Contractual code`,
-      cell: (group) => group.contractualLocation.contractualCode,
-      className: 'whitespace-nowrap font-500',
+      header: t`Contract Code`,
+      cell: (group) => {
+        const cl = group.contractualLocation;
+        return (
+          <LinkCell
+            value={cl.contractualCode}
+            onClick={onNavigateToContractualLocation && ((e) => onNavigateToContractualLocation(cl, e))}
+          />
+        );
+      },
+      size: 140,
       sortable: true,
     },
     {
       id: 'contractualName',
-      header: t`Contractual name`,
-      cell: (group) => group.contractualLocation.contractualName,
+      header: t`Contract Name`,
+      cell: (group) => <TextCell value={group.contractualLocation.contractualName} className="font-500" />,
+      size: 1400,
       sortable: true,
     },
     {
       id: 'department',
-      header: t`Department`,
-      cell: (group) => group.contractualLocation.department || '—',
+      header: t`Division`,
+      cell: (group) => <TextCell value={group.contractualLocation.department} />,
+      size: 150,
     },
     {
       id: 'region',
-      header: t`Region`,
-      cell: (group) => group.contractualLocation.region || '—',
+      header: t({ message: 'Region', context: 'saferp location field' }),
+      cell: (group) => <TextCell value={group.contractualLocation.region} />,
+      size: 150,
     },
-    { id: 'mailTo', header: t`Mail to`, cell: (group) => emails(group.contractualLocation.mailTo) },
-    { id: 'mailCc', header: t`Mail cc`, cell: (group) => emails(group.contractualLocation.mailCc) },
-    { id: 'defaultInspectionTeam', header: t`Default inspection team`, cell: notAvailable },
-    { id: 'defaultEmergencyCallTeam', header: t`Default emergency call team`, cell: notAvailable },
+    {
+      id: 'mailTo',
+      header: t`Recipients`,
+      cell: (group) => <TextCell value={getContactEmails(group.contractualLocation.mailTo)} />,
+      size: 250,
+    },
+    {
+      id: 'mailCc',
+      header: t`CC`,
+      cell: (group) => <TextCell value={getContactEmails(group.contractualLocation.mailCc)} />,
+      size: 250,
+    },
+    {
+      id: 'defaultInspectionTeam',
+      header: t`Default Inspection Team`,
+      cell: () => <TextCell value={getTeamName()} tooltip={false} />,
+      size: 120,
+    },
+    {
+      id: 'defaultEmergencyCallTeam',
+      header: t`Default Emergency Call Team`,
+      cell: () => <TextCell value={getTeamName()} tooltip={false} />,
+      size: 120,
+    },
     {
       id: 'locationCount',
-      header: t`Locations`,
-      cell: (group) => group.locationCount,
-      className: 'tabular-nums',
+      header: t`Location Count`,
+      cell: (group) => <TextCell value={String(group.locationCount || 0)} tooltip={false} />,
+      size: 200,
       sortable: true,
     },
     ...(onAddLocation
@@ -57,9 +128,11 @@ export function useLocationGroupColumns(
             header: t`Actions`,
             cell: (group: ContractualLocationWithLocations) => (
               <button type="button" className={buttonClass} onClick={() => onAddLocation(group.contractualLocation)}>
-                <Trans>Add location</Trans>
+                + <Trans>Add Location</Trans>
               </button>
             ),
+            hideable: false,
+            size: 120,
           },
         ]
       : []),

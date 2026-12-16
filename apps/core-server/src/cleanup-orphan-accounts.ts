@@ -6,7 +6,7 @@ import { OrphanAccountCleanupContext } from '@erp-ocr/contract/auth';
 import { container, Provider } from '@jig-software/mini-di';
 import { ObjectId } from 'bson';
 
-import { AppConfig, AppConfigSchema } from './config';
+import { AppConfig, AppConfigFileSchema } from './config';
 import { MigrationService } from './providers/MigrationService';
 import { cleanupCutoff, OrphanAccountCleanupService } from './providers/OrphanAccountCleanupService';
 import { createApp } from './setup';
@@ -48,7 +48,7 @@ async function main() {
     );
   if (!rawIds.length && (values.operator !== undefined || values['provisioning-stopped']))
     throw new Error('Deletion options require explicit --delete-account IDs.');
-  const config = AppConfigSchema.parse(JSON.parse(await readFile(values.config, 'utf8')));
+  const config = AppConfigFileSchema.parse(JSON.parse(await readFile(values.config, 'utf8')));
   const app = await createApp({ config: Provider.value(AppConfig, config) });
   try {
     await (await container.resolve(MigrationService)).ensureMigrated();

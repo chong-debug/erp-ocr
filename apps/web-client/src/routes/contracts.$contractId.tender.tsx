@@ -19,7 +19,7 @@ function TenderRoute() {
       key={contractId}
       contractId={contractId}
       tab={tab ?? 'upload'}
-      onTabChange={(next) => void navigate({ search: next === 'done' ? { tab: 'done' } : {}, replace: true })}
+      onTabChange={(next) => void navigate({ search: next === 'upload' ? {} : { tab: next }, replace: true })}
     />
   );
 }

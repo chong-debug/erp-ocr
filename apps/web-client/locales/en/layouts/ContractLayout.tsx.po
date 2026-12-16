@@ -18,11 +18,6 @@ msgstr "Document management"
 
 #: src/layouts/ContractLayout.tsx
 msgctxt "navigation"
-msgid "FS251 upload"
-msgstr "FS251 upload"
-
-#: src/layouts/ContractLayout.tsx
-msgctxt "navigation"
 msgid "Tender upload"
 msgstr "Tender upload"
 
@@ -43,11 +38,6 @@ msgstr "Locations"
 
 #: src/layouts/ContractLayout.tsx
 msgctxt "navigation"
-msgid "Documents"
-msgstr "Documents"
-
-#: src/layouts/ContractLayout.tsx
-msgctxt "navigation"
 msgid "Contractual locations"
 msgstr "Contractual locations"
 
@@ -55,11 +45,6 @@ msgstr "Contractual locations"
 msgctxt "navigation"
 msgid "All contracts"
 msgstr "All contracts"
-
-#: src/layouts/ContractLayout.tsx
-msgctxt "navigation"
-msgid "FS251"
-msgstr "FS251"
 
 #: src/layouts/ContractLayout.tsx
 msgid "Loading contract…"

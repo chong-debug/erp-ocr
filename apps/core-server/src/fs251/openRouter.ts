@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 
-import { OpenRouterBudgetLockRepository, OpenRouterChargeRepository } from '@erp-ocr/db/core';
+import {
+  OpenRouterBudgetLockRepository,
+  OpenRouterChargeRepository,
+  OpenRouterResponseRepository,
+} from '@erp-ocr/db/core';
 import { JsonValue } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import { MONGO_CLIENT } from '@jig-software/mongo-di';
@@ -40,6 +44,7 @@ export type ModelInfo = z.infer<typeof ModelInfo>;
 const dollars = z.number().finite().nonnegative();
 const KeyInfo = z.object({
   limit: dollars.nullable(),
+  limit_reset: z.string().nullish(),
   limit_remaining: dollars.nullable(),
   effective_budget: z.object({ limit_usd: dollars.nullable(), remaining_usd: dollars.nullable() }).nullish(),
 });
@@ -51,8 +56,12 @@ export interface BudgetSummary {
   /** What may still be reserved: the provider's remaining funds less unsettled reservations; null without a limit. */
   remaining: number | null;
   limit: number | null;
+  /** When the limit resets, such as `monthly`; null when it never resets or is unknown. */
+  limitReset: string | null;
   /** Settled costs, plus reservations whose cost is not settled. */
   committed: number;
+  /** Costs settled with the provider's reported cost. */
+  settled: number;
   pending: number;
   error: string | null;
 }
@@ -108,9 +117,13 @@ export function requestBound(model: ModelInfo, maxOutputTokens: number, imageCou
   };
 }
 
-/** The effort to send: null leaves the model's default, for efforts the model does not list. */
+/**
+ * The effort to send: null leaves the model's default, for efforts the model does not list. `none` switches optional
+ * reasoning off even on a model that lists no efforts: such a model reasons by default, which multiplies a request's
+ * time and output tokens.
+ */
 export function resolveReasoningEffort(model: ModelInfo, requested: ReasoningEffort): ReasoningEffort | null {
-  if (requested === 'none' && model.reasoning?.mandatory) return null;
+  if (requested === 'none') return model.reasoning && !model.reasoning.mandatory ? 'none' : null;
   const supported = model.reasoning?.supported_efforts;
   if (supported === null || (Array.isArray(supported) && supported.includes(requested))) return requested;
   return null;
@@ -157,16 +170,39 @@ function providerRemaining(info: KeyInfo): number | null {
   return limits.length ? Math.min(...limits) : null;
 }
 
-/** A structured request to a vision model. */
+/** A structured request to a model. */
 export interface StructuredRequest<T> {
   stage: string;
   modelId: string;
   schema: z.ZodType<T>;
   system: string;
   prompt: string;
-  /** PNG page images. */
+  /** PNG page images; a request with images needs a model that reads them. */
   images: readonly Buffer[];
+  /**
+   * Reuse an earlier answer to the same request instead of paying again. The key names the caller's input, such as a
+   * file hash and pages; the cache entry also covers the model, stage, instructions, prompt and images.
+   */
+  cacheKey?: string;
   signal?: AbortSignal;
+}
+
+/** Prices in US dollars per million tokens, for display; null when the catalog lists none. */
+export function modelPrices(model: ModelInfo): { promptPrice: number | null; completionPrice: number | null } {
+  const perMillion = (value: string | undefined) => {
+    const n = Number(value);
+    // Rounded to a millionth of a dollar, which also removes floating-point noise such as 0.19999999999999998.
+    return value === undefined || value === '' || !Number.isFinite(n) || n < 0 ? null : Math.round(n * 1e12) / 1e6;
+  };
+  return { promptPrice: perMillion(model.pricing.prompt), completionPrice: perMillion(model.pricing.completion) };
+}
+
+/** The cache entry of a request: everything that decides the answer, hashed. */
+export function responseCacheId(request: StructuredRequest<unknown>): string {
+  const hash = createHash('sha256');
+  hash.update(JSON.stringify([request.modelId, request.stage, request.cacheKey ?? '', request.system, request.prompt]));
+  for (const image of request.images) hash.update(createHash('sha256').update(image).digest());
+  return hash.digest('hex');
 }
 
 /**
@@ -179,6 +215,7 @@ export class OpenRouterService {
   @Inject() declare private appConfig: AppConfig;
   @Inject() declare private openRouterChargeRepo: OpenRouterChargeRepository;
   @Inject() declare private openRouterBudgetLockRepo: OpenRouterBudgetLockRepository;
+  @Inject() declare private openRouterResponseRepo: OpenRouterResponseRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
   private catalog?: { models: ModelInfo[]; at: number };
 
@@ -203,9 +240,21 @@ export class OpenRouterService {
     }
   }
 
+  get allowedFamilies(): readonly string[] {
+    return this.appConfig.openRouter.allowedFamilies;
+  }
+
   /** Image-capable models of the allowed families, from a catalog cached for five minutes. */
-  async visionModels(): Promise<ModelInfo[]> {
-    if (!this.catalog || Date.now() - this.catalog.at > CATALOG_TTL_MS) {
+  visionModels(): Promise<ModelInfo[]> {
+    return this.models(true);
+  }
+
+  /**
+   * Models of the allowed families with structured output and known prices, from a catalog cached for five minutes;
+   * `refresh` reads the catalog again.
+   */
+  async models(needsImages: boolean, refresh = false): Promise<ModelInfo[]> {
+    if (refresh || !this.catalog || Date.now() - this.catalog.at > CATALOG_TTL_MS) {
       const response = await fetch(`${API}/models`, { signal: AbortSignal.timeout(METADATA_TIMEOUT_MS) });
       if (!response.ok) {
         throw new OpenRouterError(`OpenRouter model list unavailable (${response.status}). No paid request was made.`);
@@ -220,17 +269,24 @@ export class OpenRouterService {
     }
     const families = this.appConfig.openRouter.allowedFamilies;
     return this.catalog.models
-      .filter((m) => families.includes(m.id.split('/')[0]!.toLowerCase()) && modelCompatible(m, true))
+      .filter((m) => families.includes(m.id.split('/')[0]!.toLowerCase()) && modelCompatible(m, needsImages))
       .sort((a, b) => a.id.localeCompare(b.id));
   }
 
+  /** The listed vision model, or an error that says no paid request was made. */
+  visionModel(id: string): Promise<ModelInfo> {
+    return this.model(id, true);
+  }
+
   /** The listed model, or an error that says no paid request was made. */
-  async visionModel(id: string): Promise<ModelInfo> {
+  async model(id: string, needsImages: boolean): Promise<ModelInfo> {
     this.assertAllowedModel(id);
-    const model = (await this.visionModels()).find((m) => m.id === id);
+    const model = (await this.models(needsImages)).find((m) => m.id === id);
     if (!model) {
       throw new OpenRouterError(
-        'The vision model is unavailable or does not support images and structured output. Choose another model. No paid request was made.',
+        needsImages
+          ? `The model ${id} is unavailable or does not support images and structured output. Choose another model. No paid request was made.`
+          : `The model ${id} is unavailable or does not support structured output. Choose another model. No paid request was made.`,
       );
     }
     return model;
@@ -250,24 +306,31 @@ export class OpenRouterService {
   /** Settled costs and unsettled reservations of this key. */
   private async ledger(keyId: string) {
     const charges = await this.openRouterChargeRepo.find({ keyId });
-    let committed = 0;
+    let settled = 0;
     let pending = 0;
     for (const charge of charges) {
-      if (charge.actual !== null) committed += charge.actual;
-      else {
-        committed += charge.reserved;
-        pending += charge.reserved;
-      }
+      if (charge.actual !== null) settled += charge.actual;
+      else pending += charge.reserved;
     }
-    return { committed, pending };
+    return { committed: settled + pending, settled, pending };
   }
 
   /** The key's funds now, for display; a failed lookup is reported, not thrown. */
   async budget(): Promise<BudgetSummary> {
     const keyId = this.keyId;
-    if (!keyId)
-      return { status: 'not_configured', remaining: null, limit: null, committed: 0, pending: 0, error: null };
-    const { committed, pending } = await this.ledger(keyId);
+    if (!keyId) {
+      return {
+        status: 'not_configured',
+        remaining: null,
+        limit: null,
+        limitReset: null,
+        committed: 0,
+        settled: 0,
+        pending: 0,
+        error: null,
+      };
+    }
+    const { committed, settled, pending } = await this.ledger(keyId);
     try {
       const info = await this.keyInfo();
       const funds = providerRemaining(info);
@@ -275,14 +338,25 @@ export class OpenRouterService {
         status: 'ready',
         remaining: funds === null ? null : Math.max(0, funds - pending),
         limit: info.effective_budget?.limit_usd ?? info.limit,
+        limitReset: info.limit_reset ?? null,
         committed,
+        settled,
         pending,
         error: null,
       };
     } catch (error) {
       const message =
         error instanceof OpenRouterError ? error.message : 'OpenRouter key budget lookup unavailable. Try again later.';
-      return { status: 'unavailable', remaining: 0, limit: null, committed, pending, error: message };
+      return {
+        status: 'unavailable',
+        remaining: 0,
+        limit: null,
+        limitReset: null,
+        committed,
+        settled,
+        pending,
+        error: message,
+      };
     }
   }
 
@@ -369,13 +443,20 @@ export class OpenRouterService {
 
   /**
    * Make one paid structured request and return the parsed output with the provider's raw answer. The request may not
-   * fall back to another provider and is capped at the reserved prices.
+   * fall back to another provider and is capped at the reserved prices. With a `cacheKey`, an earlier answer to the
+   * same request is returned instead, with no request or reservation; only answers that passed the schema are kept.
    */
-  async structuredCall<T>(request: StructuredRequest<T>): Promise<{ output: T; raw: JsonValue }> {
+  async structuredCall<T>(request: StructuredRequest<T>): Promise<{ output: T; raw: JsonValue; cached: boolean }> {
+    const cacheId = request.cacheKey === undefined ? null : responseCacheId(request);
+    if (cacheId) {
+      const hit = await this.openRouterResponseRepo.findOne({ _id: cacheId });
+      const output = hit && request.schema.safeParse(hit.output);
+      if (hit && output?.success) return { output: output.data, raw: hit.raw, cached: true };
+    }
     const { apiKey, maxOutputTokens, reasoningEffort: requestedEffort } = this.appConfig.openRouter;
     const keyId = this.keyId;
-    if (!apiKey || !keyId) throw new OpenRouterError('Configure openRouter.apiKey for core-server first.');
-    const model = await this.visionModel(request.modelId);
+    if (!apiKey || !keyId) throw new OpenRouterError('Configure OPENROUTER_API_KEY for core-server first.');
+    const model = await this.model(request.modelId, request.images.length > 0);
     const reasoningEffort = resolveReasoningEffort(model, requestedEffort);
     const bound = requestBound(model, maxOutputTokens, request.images.length);
     const chargeId = await this.reserve(keyId, bound.amount, {
@@ -426,7 +507,9 @@ export class OpenRouterService {
     try {
       const result = await generateText({
         model: provider(model.id, {
-          ...(reasoningEffort !== null && { reasoning: { effort: reasoningEffort } }),
+          ...(reasoningEffort !== null && {
+            reasoning: { effort: reasoningEffort, ...(reasoningEffort === 'none' && { enabled: false }) },
+          }),
           provider: { allow_fallbacks: false, require_parameters: true, max_price: bound.prices },
         }),
         maxOutputTokens,
@@ -460,6 +543,20 @@ export class OpenRouterService {
     }
     await this.settle(chargeId, captured.id ?? null, captured.cost);
     if (failure !== undefined || output === undefined) throw failure;
-    return { output, raw: captured.raw ?? null };
+    const raw = captured.raw ?? null;
+    if (cacheId) {
+      const stored = JsonValue.safeParse(output);
+      if (stored.success) {
+        await this.openRouterResponseRepo.updateOne(
+          { _id: cacheId },
+          {
+            $set: { model: model.id, stage: request.stage, output: stored.data, raw, updatedAt: new Date() },
+            $setOnInsert: { createdAt: new Date() },
+          },
+          { upsert: true },
+        );
+      }
+    }
+    return { output, raw, cached: false };
   }
 }

@@ -8,6 +8,7 @@ import {
   LocationRepository,
   OpenRouterBudgetLockRepository,
   OpenRouterChargeRepository,
+  OpenRouterResponseRepository,
   ServiceContractRepository,
   TenderJobProgressRepository,
   UserFileRepository,
@@ -52,4 +53,5 @@ export const DbServices = [
   MongoDI.repository('fs251Records', Fs251RecordRepository),
   MongoDI.repository('openRouterCharges', OpenRouterChargeRepository),
   MongoDI.repository('openRouterBudgetLocks', OpenRouterBudgetLockRepository),
+  MongoDI.repository('openRouterResponses', OpenRouterResponseRepository),
 ];

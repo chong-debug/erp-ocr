@@ -10,6 +10,7 @@ const worker = process.argv.includes('--worker');
 const OUTFILE = worker ? 'dist/worker.mjs' : 'dist/index.mjs';
 const ENTRY_POINT = worker ? 'src/worker.ts' : 'src/bootstrap.ts';
 const CONFIG_PATH = resolve(process.env.APP_VOLUMES_DIR || './volumes', 'config.json');
+const ENV_PATH = resolve(process.env.APP_VOLUMES_DIR || './volumes', '.env');
 
 let serverProcess = null;
 
@@ -68,7 +69,7 @@ const configWatcherPlugin = {
   setup(build) {
     build.onLoad({ filter: escapedRegExp(resolve(__dirname, ENTRY_POINT)) }, () => {
       return {
-        watchFiles: [resolve(__dirname, 'package.json'), resolve(__dirname, 'tsconfig.json'), CONFIG_PATH],
+        watchFiles: [resolve(__dirname, 'package.json'), resolve(__dirname, 'tsconfig.json'), CONFIG_PATH, ENV_PATH],
       };
     });
   },

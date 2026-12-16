@@ -5,7 +5,7 @@ import type { Job } from 'agenda';
 import { JobClient } from './client';
 import { Schedule, type JobsConfig } from './config';
 import { OutboxDispatcher } from './outbox';
-import type { Task, TaskContext, TaskOptions } from './task';
+import { JobTimeoutError, type Task, type TaskContext, type TaskOptions } from './task';
 
 export class JobWorker extends Lifecycle {
   private client?: JobClient;
@@ -37,7 +37,7 @@ export class JobWorker extends Lifecycle {
       async (job: Job<{ key: string; payload: unknown }>) => {
         const controller = new AbortController();
         this.active.add(controller);
-        const timer = setTimeout(() => controller.abort(new Error('Job execution timeout.')), timeoutMS);
+        const timer = setTimeout(() => controller.abort(new JobTimeoutError()), timeoutMS);
         const startedAt = Date.now();
         const metadata = { task: task.name, jobId: String(job.attrs._id) };
         try {

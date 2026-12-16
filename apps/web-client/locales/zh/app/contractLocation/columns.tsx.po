@@ -8,45 +8,46 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Department"
-msgstr "部門"
+msgid "Default Emergency Call Team"
+msgstr "預設緊急呼叫團隊"
 
 #: src/app/contractLocation/columns.tsx
 msgid "Actions"
 msgstr "操作"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Default inspection team"
+msgid "Contract Name"
+msgstr "合約名稱"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Default Inspection Team"
 msgstr "預設保養團隊"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Contractual name"
-msgstr "合約地點名稱"
+msgctxt "saferp location field"
+msgid "Region"
+msgstr "地區"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Default emergency call team"
-msgstr "預設緊急呼叫團隊"
+msgid "Location Count"
+msgstr "地點數量"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Mail cc"
+msgid "Contract Code"
+msgstr "合約代碼"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Division"
+msgstr "部門"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Add Location"
+msgstr "新增地點"
+
+#: src/app/contractLocation/columns.tsx
+msgid "CC"
 msgstr "郵件抄送"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Mail to"
+msgid "Recipients"
 msgstr "收件人"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Region"
-msgstr "區域"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Locations"
-msgstr "地點"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Contractual code"
-msgstr "合約地點代碼"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Add location"
-msgstr "新增地點"

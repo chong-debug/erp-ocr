@@ -162,6 +162,7 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
               </>
             }
             renderSubRow={(group) => <GroupLocations group={group} />}
+            canExpand={(group) => group.locations.length > 0}
           />
         )}
       </Card>

@@ -8,45 +8,46 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Department"
-msgstr "Department"
+msgid "Default Emergency Call Team"
+msgstr "Default Emergency Call Team"
 
 #: src/app/contractLocation/columns.tsx
 msgid "Actions"
 msgstr "Actions"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Default inspection team"
-msgstr "Default inspection team"
+msgid "Contract Name"
+msgstr "Contract Name"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Contractual name"
-msgstr "Contractual name"
+msgid "Default Inspection Team"
+msgstr "Default Inspection Team"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Default emergency call team"
-msgstr "Default emergency call team"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Mail cc"
-msgstr "Mail cc"
-
-#: src/app/contractLocation/columns.tsx
-msgid "Mail to"
-msgstr "Mail to"
-
-#: src/app/contractLocation/columns.tsx
+msgctxt "saferp location field"
 msgid "Region"
 msgstr "Region"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Locations"
-msgstr "Locations"
+msgid "Location Count"
+msgstr "Location Count"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Contractual code"
-msgstr "Contractual code"
+msgid "Contract Code"
+msgstr "Contract Code"
 
 #: src/app/contractLocation/columns.tsx
-msgid "Add location"
-msgstr "Add location"
+msgid "Division"
+msgstr "Division"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Add Location"
+msgstr "Add Location"
+
+#: src/app/contractLocation/columns.tsx
+msgid "CC"
+msgstr "CC"
+
+#: src/app/contractLocation/columns.tsx
+msgid "Recipients"
+msgstr "Recipients"

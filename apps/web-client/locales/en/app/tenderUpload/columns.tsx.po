@@ -8,10 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/columns.tsx
-msgid "Extraction result"
-msgstr "Extraction result"
-
-#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "Actions"
 
@@ -20,12 +16,29 @@ msgid "Delete"
 msgstr "Delete"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Re-run of"
+msgstr "Re-run of"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Created"
 msgstr "Created"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Resume (may make paid calls)"
+msgstr "Resume (may make paid calls)"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Edit"
 msgstr "Edit"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Method"
+msgstr "Method"
+
+#. placeholder {0}: job.result.requests
+#: src/app/tenderUpload/columns.tsx
+msgid "{0} paid request(s)"
+msgstr "{0} paid request(s)"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Current phase"
@@ -36,9 +49,26 @@ msgid "Page progress"
 msgstr "Page progress"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Full AI extraction (paid)"
+msgstr "Full AI extraction (paid)"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Table parser"
+msgstr "Table parser"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Status"
 msgstr "Status"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Needs action"
+msgstr "Needs action"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Document name"
 msgstr "Document name"
+
+#. placeholder {0}: pendingFallback(job)?.to ?? ''
+#: src/app/tenderUpload/columns.tsx
+msgid "Retry with {0} (paid)"
+msgstr "Retry with {0} (paid)"
