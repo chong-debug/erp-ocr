@@ -1,0 +1,129 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The item number printed beside each location."
+msgstr "每個地點旁印出的項目編號。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Default Emergency Call Team"
+msgstr "預設緊急呼叫團隊"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The address printed beside each location: English words fill English address 1, Chinese words Chinese address 1."
+msgstr "每個地點旁印出的地址：英文填入英文地址 1，中文填入中文地址 1。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Add a keyword"
+msgstr "新增關鍵字"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Email addresses to send the location's reports to."
+msgstr "接收此地點報告的電郵地址。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Column headers as printed in tenders, and the location column each one fills. A page that shows a Contract Name header and a price column, such as Unit Rate or Quantity, is read as the location schedule. Learn new structure and Auto extract add the headers of new tables here, marked AI. Every contract uses this list."
+msgstr "標書中印出的欄位標題，以及每個標題對應的地點欄位。頁面同時出現合約名稱標題和價格欄位（例如單價或數量）時，會被視為地點表。學習新結構和自動擷取會把新表格的標題加到這裡，並標示為 AI。所有合約共用此清單。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Column header as printed"
+msgstr "標書中印出的欄位標題"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Address"
+msgstr "地址"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Contract Name"
+msgstr "合約名稱"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The location name."
+msgstr "地點名稱。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgctxt "tender"
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The department or division printed beside each location. Without this column, a department heading above the rows is used."
+msgstr "每個地點旁印出的部門或分部。沒有此欄位時，會使用表格上方的部門標題。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Default Inspection Team"
+msgstr "預設保養團隊"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgctxt "saferp location field"
+msgid "Region"
+msgstr "地區"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Location column"
+msgstr "地點欄位"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "AI"
+msgstr "AI"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The team that inspects the location."
+msgstr "負責巡查此地點的團隊。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "No keywords yet: add one, or Learn new structure adds the headers it finds."
+msgstr "尚未有關鍵字：請新增，或由學習新結構加入找到的標題。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Column keywords"
+msgstr "欄位關鍵字"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Contract Code"
+msgstr "合約代碼"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Add keyword"
+msgstr "新增關鍵字"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Division"
+msgstr "部門"
+
+#. placeholder {0}: keyword.text
+#. placeholder {1}: labels[keyword.column].title
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Remove \"{0}\" from {1}?"
+msgstr "從{1}移除「{0}」？"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Email addresses to copy the location's reports to."
+msgstr "抄送此地點報告的電郵地址。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The team called out to the location in an emergency."
+msgstr "緊急情況下被召往此地點的團隊。"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "The region printed beside each location."
+msgstr "每個地點旁印出的區域。"
+
+#. placeholder {0}: k.text
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Remove {0}"
+msgstr "移除 {0}"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "CC"
+msgstr "郵件抄送"
+
+#: src/app/tenderUpload/components/TenderKeywordsPanel.tsx
+msgid "Recipients"
+msgstr "收件人"

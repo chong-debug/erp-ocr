@@ -22,8 +22,9 @@ import {
 import { useActionLabel, useJobColumns } from './columns';
 import { aiAvailable, TenderAiOption } from './components/TenderAiOption';
 import { TenderJobEditDialog } from './components/TenderJobEditDialog';
+import { TenderKeywordsPanel } from './components/TenderKeywordsPanel';
 
-export type TenderTab = 'upload' | 'done';
+export type TenderTab = 'upload' | 'done' | 'templates';
 
 const percent = (job: TenderJobProgressResult) =>
   job.totalPages > 0 ? Math.round((job.pagesProcessed / job.totalPages) * 100) : 0;
@@ -46,6 +47,7 @@ export function TenderManagementPage({
   const tabs: { id: TenderTab; label: string }[] = [
     { id: 'upload', label: t({ message: 'Upload', context: 'upload tab' }) },
     { id: 'done', label: t({ message: 'Finished', context: 'upload tab' }) },
+    { id: 'templates', label: t({ message: 'Templates', context: 'upload tab' }) },
   ];
 
   return (
@@ -53,8 +55,10 @@ export function TenderManagementPage({
       <TabCard tabs={tabs} tab={tab} onTabChange={onTabChange}>
         {tab === 'upload' ? (
           <UploadTab contractId={contractId} onReview={setEditJob} />
-        ) : (
+        ) : tab === 'done' ? (
           <DoneTab contractId={contractId} onEdit={setEditJob} />
+        ) : (
+          <TenderKeywordsPanel />
         )}
       </TabCard>
       {editJob && <TenderJobEditDialog key={editJob.jobId} job={editJob} onClose={() => setEditJob(undefined)} />}
@@ -67,10 +71,13 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
   const [files, setFiles] = useState<File[]>([]);
   const [jobId, setJobId] = useState<string>();
   const [useAi, setUseAi] = useState(false);
+  // Paid, on by default: a free upload may learn tables no template fits.
+  const [autoExtractChosen, setAutoExtract] = useState(true);
   const actions = useTenderActions();
   const confirmFallback = useConfirmFallback();
   const ai = useTenderAiSettings();
   const paid = useAi && aiAvailable(ai.settings);
+  const autoExtract = !paid && autoExtractChosen && aiAvailable(ai.settings);
   const inProgress = useTenderJobs('in-progress', contractId);
   const { job, error: jobError } = useTenderJob(jobId);
   const phase = !jobId
@@ -93,8 +100,15 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
       )
     )
       return;
+    if (
+      autoExtract &&
+      !window.confirm(
+        t`Auto extract is on: this upload may make paid model requests to learn tables no template fits. Continue?`,
+      )
+    )
+      return;
     run(
-      actions.submitJob(contractId, files, paid ? 'ai' : 'parse').then(({ jobId: submitted }) => {
+      actions.submitJob(contractId, files, paid ? 'ai' : 'parse', autoExtract).then(({ jobId: submitted }) => {
         setJobId(submitted);
       }),
     );
@@ -122,6 +136,23 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
           disabled={working || actions.isSettingModels}
           error={actions.modelsError ?? ai.error}
         />
+        {!paid && (
+          <label className="mb-4 flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={autoExtract}
+              disabled={!aiAvailable(ai.settings) || working}
+              onChange={(event) => setAutoExtract(event.target.checked)}
+            />
+            <span>
+              {t`Auto extract (paid)`}
+              <span className="block text-xs text-warning">
+                {t`Costs money: when no template fits a table, a model learns its columns and reads schedules that are not tables, without asking. The learned column headers are added to the Templates tab, so later tenders with them are read for free. All results still need review.`}
+              </span>
+            </span>
+          </label>
+        )}
         <FilePicker
           id="tender-pdf-upload"
           label={t`Choose PDF files (several allowed)`}
@@ -299,7 +330,14 @@ function ExtractionPreview({
   const { t } = useLingui();
   const { locations, loading, error } = useTenderJobDraftLocations(job.jobId);
   const contractNumber = locations?.[0]?.contractNumber;
-  const heads = [t`Item no.`, t`Venue name`, t`District`, t`Region`, t`Department`, t`Address`];
+  const heads = [
+    t`Contract Code`,
+    t`Contract Name`,
+    t`District`,
+    t({ message: 'Region', context: 'saferp location field' }),
+    t`Division`,
+    t`Address`,
+  ];
   return (
     <Section title={t`Extraction preview (${locations?.length ?? 0} locations)`}>
       {contractNumber && <p className="mb-3 mt-0 text-sm text-fg-muted">{t`Contract number: ${contractNumber}`}</p>}
@@ -369,9 +407,11 @@ function DoneTab({ contractId, onEdit }: { contractId: string; onEdit: (job: Ten
   const columns = useJobColumns({
     pendingJobId: actions.pendingJobId,
     onEdit,
-    onRerun: (job, action, label) => {
-      if (window.confirm(t`${label}: queue a new paid job on the same files? This job and its drafts are kept.`))
-        void actions.rerunJob(job.jobId, action).catch(() => undefined);
+    onRerun: (job, rerun) => {
+      const question = rerun.paid
+        ? t`${rerun.label}: queue a new paid job on the same files? This job and its drafts are kept.`
+        : t`${rerun.label}: queue a new job on the same files with the current settings and approved templates? It is free unless auto-extract is on. This job and its drafts are kept.`;
+      if (window.confirm(question)) void actions.rerunJob(job.jobId, rerun.body).catch(() => undefined);
     },
     onResume: (job) => {
       if (window.confirm(t`Resume this job? It may make paid model calls.`))

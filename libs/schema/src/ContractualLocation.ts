@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { Geometry, Location, StoredAddress } from './Location';
 
 /**
- * saferp `ContractualLocation` without groups, address history and teams. Mail recipients are email addresses here;
- * saferp links contact records.
+ * saferp `ContractualLocation` without groups and address history. Mail recipients are email addresses and default
+ * teams are names here; saferp links contact and team records.
  */
 export const ContractualLocation = z.object({
   _id: objectId(),
@@ -15,11 +15,11 @@ export const ContractualLocation = z.object({
   department: z.string().nullish(),
   address: StoredAddress,
   region: z.string(),
-  district: z.string().nullish(),
   geometry: Geometry.nullish(),
   mailTo: z.array(z.email()).default([]),
   mailCc: z.array(z.email()).default([]),
-  structureNumber: z.string().nullish(),
+  defaultInspectionTeam: z.string().nullish(),
+  defaultEmergencyCallTeam: z.string().nullish(),
   ocrJobId: z
     .string()
     .nullable()

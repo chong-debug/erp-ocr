@@ -23,6 +23,8 @@ import {
   Fs251JobProgressService,
   Fs251VisionService,
   TenderAiService,
+  TenderKeywordService,
+  TenderTemplateService,
   TokenService,
   WebService,
 } from './providers';
@@ -57,6 +59,8 @@ export async function createApp({ config, providers = [] }: SetupOptions): Promi
     LocationProvider,
     TenderJobProgressService,
     TenderAiService,
+    TenderKeywordService,
+    TenderTemplateService,
     OpenRouterService,
     Fs251RecordProvider,
     Fs251JobProgressService,

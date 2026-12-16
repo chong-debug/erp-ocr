@@ -54,7 +54,7 @@ export function TenderAiOption({
             {!settings?.configured
               ? t`Unavailable: no OpenRouter API key is configured on the server. Only the free table parser runs.`
               : available
-                ? t`The discovery model finds the schedule pages and the extraction model reads every one of them; no built-in template is used.`
+                ? t`Full AI extraction: the discovery model finds the schedule pages and the extraction model reads every one of them; no table template is used. Unticked, the table templates read the tender as in the PoC.`
                 : t`Choose a discovery and an extraction model to enable it. Only the free table parser runs.`}
           </span>
         </span>

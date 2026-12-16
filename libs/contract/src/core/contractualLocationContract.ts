@@ -35,7 +35,6 @@ export const ContractualLocationPatch = ContractualLocation.pick({
   contractualName: true,
   department: true,
   region: true,
-  district: true,
   address: true,
   geometry: true,
   mailTo: true,

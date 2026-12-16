@@ -13,7 +13,7 @@ export interface MatchInput {
 /** What matching reads from a contractual location. */
 export type MatchLocation = Pick<
   ContractualLocation,
-  '_id' | 'contractualCode' | 'contractualName' | 'structureNumber' | 'warnings' | 'geometry'
+  '_id' | 'contractualCode' | 'contractualName' | 'warnings' | 'geometry'
 >;
 
 /** Warnings that keep a record from being accepted automatically. */
@@ -62,7 +62,7 @@ export function matchRecord(record: MatchInput, locations: readonly MatchLocatio
       let score = wording.score;
       const reasons = [wording.reason];
       const conflicts: string[] = [];
-      const targetIds = structureIds(`${location.structureNumber ?? ''} ${location.contractualName}`);
+      const targetIds = structureIds(location.contractualName);
       if (ids.length && targetIds.length) {
         if (ids.some((id) => targetIds.includes(id))) {
           score = Math.max(score, 0.995);

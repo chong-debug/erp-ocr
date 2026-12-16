@@ -8,8 +8,16 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Table parser with auto extract (paid)"
+msgstr "表格解析器及自動擷取（付費）"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "操作"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Parse again"
+msgstr "重新解析"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Delete"
@@ -35,6 +43,10 @@ msgstr "編輯"
 msgid "Method"
 msgstr "方法"
 
+#: src/app/tenderUpload/columns.tsx
+msgid "Learn new structure (paid)"
+msgstr "學習新結構（付費）"
+
 #. placeholder {0}: job.result.requests
 #: src/app/tenderUpload/columns.tsx
 msgid "{0} paid request(s)"
@@ -55,6 +67,14 @@ msgstr "完整 AI 擷取（收費）"
 #: src/app/tenderUpload/columns.tsx
 msgid "Table parser"
 msgstr "表格解析器"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Allow direct extraction for non-table pages (paid)"
+msgstr "允許直接擷取非表格頁面（付費）"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Direct extraction (paid)"
+msgstr "直接擷取（付費）"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Status"

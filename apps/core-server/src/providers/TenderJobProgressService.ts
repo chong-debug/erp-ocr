@@ -1,4 +1,4 @@
-import type { TenderJobListQuery } from '@erp-ocr/contract/core';
+import type { TenderJobListQuery, TenderJobPagesResult, TenderRerunBody } from '@erp-ocr/contract/core';
 import { DraftContractualLocationRepository, TenderJobProgressRepository } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
 import type {
@@ -14,11 +14,15 @@ import type { FileInfo } from '@jig-software/trest-core';
 import { ObjectId } from 'bson';
 import type { ClientSession, MongoClient } from 'mongodb';
 
-import { tenderExtractionTask } from '../jobs/tenderExtraction';
+import { openTender, tenderExtractionTask } from '../jobs/tenderExtraction';
+import { LOW_TEXT_LENGTH } from '../tender/tenderAi';
+import { applyKeywords, discoverPages } from '../tender/tenderTable';
 import { ContractualLocationProvider } from './ContractualLocationProvider';
 import { JobService } from './JobService';
 import { ServiceContractProvider } from './ServiceContractProvider';
 import { TenderAiService } from './TenderAiService';
+import { TenderKeywordService } from './TenderKeywordService';
+import { TenderTemplateService } from './TenderTemplateService';
 import { UserFileProvider } from './UserFileProvider';
 
 const MAX_TENDER_FILES = 10;
@@ -40,6 +44,8 @@ function toProgressResult(job: JobProgress): TenderJobProgressResult {
     models: job.models,
     modelFallback: job.modelFallback,
     rerunOf: job.rerunOf,
+    config: job.config,
+    selectedPages: job.selectedPages,
     adoptedAt: job.adoptedAt,
     createdAt: job.createdAt,
   };
@@ -64,6 +70,8 @@ export class TenderJobProgressService {
   @Inject() declare private contractualLocationProvider: ContractualLocationProvider;
   @Inject() declare private userFileProvider: UserFileProvider;
   @Inject() declare private tenderAiService: TenderAiService;
+  @Inject() declare private tenderKeywordService: TenderKeywordService;
+  @Inject() declare private tenderTemplateService: TenderTemplateService;
   @Inject() declare private tenderJobProgressRepo: TenderJobProgressRepository;
   @Inject() declare private draftContractualLocationRepo: DraftContractualLocationRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
@@ -71,20 +79,26 @@ export class TenderJobProgressService {
   /**
    * Store the PDFs, then record the job and its enqueue intent in one transaction so neither exists alone. Uploads
    * take `parse` or `ai`; the command line passes `queue: false` and runs the job itself, with
-   * `models` replacing the shared choices.
+   * `models` replacing the shared choices. The job keeps the keyword list as it is now. `autoExtract`, chosen at
+   * upload, makes a `parse` job paid: it needs its models like any paid job.
    */
   async submit(
     contractId: ObjectId,
     uploads: readonly FileInfo[],
     action: TenderJobAction,
     submittedBy: ObjectId,
-    { queue = true, models: overrides }: { queue?: boolean; models?: Partial<TenderJobModels> } = {},
+    {
+      queue = true,
+      models: overrides,
+      autoExtract = false,
+    }: { queue?: boolean; models?: Partial<TenderJobModels>; autoExtract?: boolean } = {},
   ) {
     await this.serviceContractProvider.findOneOrFail(contractId);
     if (!uploads.length) throw badRequest('Choose at least one tender PDF.');
     if (uploads.length > MAX_TENDER_FILES) throw badRequest(`Upload at most ${MAX_TENDER_FILES} tender PDFs at once.`);
+    const config = await this.tenderKeywordService.config(autoExtract && action === 'parse');
     // Check the models before storing anything, so a refused paid upload leaves no files behind.
-    const models = await this.tenderAiService.modelsFor(action, overrides);
+    const models = await this.tenderAiService.modelsFor(action, overrides, { autoExtract: config.autoExtract });
     const files = await this.userFileProvider.storePdfs(uploads, 'TenderDocument', submittedBy);
     const jobId = new ObjectId().toHexString();
     await this.transact(async (session) => {
@@ -96,6 +110,8 @@ export class TenderJobProgressService {
           action,
           models,
           rerunOf: null,
+          config,
+          selectedPages: null,
         },
         { session },
       );
@@ -105,15 +121,23 @@ export class TenderJobProgressService {
   }
 
   /**
-   * Queue a paid re-run of a finished job as a new job on the same files, so the earlier job's drafts and any
-   * corrections to them stay.
+   * Queue a re-run of a finished job as a new job on the same files, so the earlier job's drafts and any corrections
+   * to them stay. The re-run takes the current keywords and templates, so a changed keyword or a learned template
+   * applies. It reads the pages the earlier job was given, or `pages`. A `parse` re-run is free: auto-extract applies
+   * to uploads only.
    *
-   * The re-run uses the earlier job's models where it had them, then the shared settings, then the first listed
-   * model.
+   * A paid re-run uses the earlier job's models where it had them, then the shared settings, then the first listed
+   * model. Learning again reuses the drafts and model answers of the earlier run, so only new steps are paid for.
+   * As in the PoC, `direct` is allowed only after a job classified a page as not a table.
    */
-  async rerunJob(jobId: string, action: Exclude<TenderJobAction, 'parse'>, submittedBy: ObjectId) {
+  async rerunJob(jobId: string, { action, pages }: TenderRerunBody, submittedBy: ObjectId) {
     const earlier = await this.findOneOrFail(jobId);
     if (earlier.status !== 'done') throw conflict('Only finished tender jobs can be re-run.');
+    if (action === 'direct' && !earlier.result?.nonTablePages.length) {
+      throw badRequest('Learn the structure first: direct extraction reads only pages classified as not a table.');
+    }
+    if (pages && action === 'ai') throw badRequest('Full AI extraction finds its own pages; choose pages with parse.');
+    const config = await this.tenderKeywordService.config(false);
     const models = await this.tenderAiService.modelsFor(
       action,
       {
@@ -132,6 +156,8 @@ export class TenderJobProgressService {
           action,
           models,
           rerunOf: earlier.jobId,
+          config,
+          selectedPages: action === 'ai' ? null : (pages ?? earlier.selectedPages),
         },
         { session },
       );
@@ -141,11 +167,31 @@ export class TenderJobProgressService {
   }
 
   /**
+   * Keyword discovery over a job's files with the current keywords and the contract's templates: which pages would be
+   * read and why, for choosing pages before a re-run.
+   */
+  async getJobPages(jobId: string): Promise<TenderJobPagesResult> {
+    const job = await this.findOneOrFail(jobId);
+    const config = await this.tenderKeywordService.config(false);
+    const templates = applyKeywords(await this.tenderTemplateService.usable(job.contractId), config.keywords);
+    const tender = await openTender(this.userFileProvider, job.files, AbortSignal.timeout(60_000));
+    try {
+      return {
+        indexedPages: tender.pages.length,
+        lowTextPages: tender.pages.filter((p) => p.text.trim().length < LOW_TEXT_LENGTH).map((p) => p.page),
+        pages: discoverPages(tender.pages, templates, config),
+      };
+    } finally {
+      await tender.close();
+    }
+  }
+
+  /**
    * Like saferp, every job that is not `done` is listed as in progress, except failed paid jobs: they are listed
    * with the finished jobs, where their outcome and cost are reviewed and they can be resumed.
    */
   async listJobs({ type, contractId }: TenderJobListQuery) {
-    const failedPaid = { status: 'failed' as const, action: { $ne: 'parse' as const } };
+    const failedPaid = { status: 'failed' as const, 'models.extraction': { $ne: null } };
     const jobs = await this.tenderJobProgressRepo.find(
       {
         ...(contractId && { contractId }),

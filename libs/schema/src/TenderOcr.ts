@@ -24,6 +24,8 @@ export const TenderJobProgressResult = JobProgress.pick({
   models: true,
   modelFallback: true,
   rerunOf: true,
+  config: true,
+  selectedPages: true,
   adoptedAt: true,
   createdAt: true,
 });

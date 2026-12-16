@@ -8,8 +8,16 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/columns.tsx
+msgid "Table parser with auto extract (paid)"
+msgstr "Table parser with auto extract (paid)"
+
+#: src/app/tenderUpload/columns.tsx
 msgid "Actions"
 msgstr "Actions"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Parse again"
+msgstr "Parse again"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Delete"
@@ -35,6 +43,10 @@ msgstr "Edit"
 msgid "Method"
 msgstr "Method"
 
+#: src/app/tenderUpload/columns.tsx
+msgid "Learn new structure (paid)"
+msgstr "Learn new structure (paid)"
+
 #. placeholder {0}: job.result.requests
 #: src/app/tenderUpload/columns.tsx
 msgid "{0} paid request(s)"
@@ -55,6 +67,14 @@ msgstr "Full AI extraction (paid)"
 #: src/app/tenderUpload/columns.tsx
 msgid "Table parser"
 msgstr "Table parser"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Allow direct extraction for non-table pages (paid)"
+msgstr "Allow direct extraction for non-table pages (paid)"
+
+#: src/app/tenderUpload/columns.tsx
+msgid "Direct extraction (paid)"
+msgstr "Direct extraction (paid)"
 
 #: src/app/tenderUpload/columns.tsx
 msgid "Status"

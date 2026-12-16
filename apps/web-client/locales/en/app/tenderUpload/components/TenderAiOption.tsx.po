@@ -41,10 +41,6 @@ msgid "Tender AI models"
 msgstr "Tender AI models"
 
 #: src/app/tenderUpload/components/TenderAiOption.tsx
-msgid "The discovery model finds the schedule pages and the extraction model reads every one of them; no built-in template is used."
-msgstr "The discovery model finds the schedule pages and the extraction model reads every one of them; no built-in template is used."
-
-#: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Discovery model"
 msgstr "Discovery model"
 
@@ -74,6 +70,10 @@ msgstr "Funds: {0} remaining of {1}. Spent {2}; {3} reserved by running calls."
 #: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Funds: the key has no limit. Spent {0}; {1} reserved by running calls."
 msgstr "Funds: the key has no limit. Spent {0}; {1} reserved by running calls."
+
+#: src/app/tenderUpload/components/TenderAiOption.tsx
+msgid "Full AI extraction: the discovery model finds the schedule pages and the extraction model reads every one of them; no table template is used. Unticked, the table templates read the tender as in the PoC."
+msgstr "Full AI extraction: the discovery model finds the schedule pages and the extraction model reads every one of them; no table template is used. Unticked, the table templates read the tender as in the PoC."
 
 #: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Use AI (paid)"

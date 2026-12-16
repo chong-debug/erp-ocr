@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { TenderManagementPage } from '../app/tenderUpload/TenderManagementPage';
 
-const TenderSearch = z.object({ tab: z.enum(['done']).optional().catch(undefined) });
+const TenderSearch = z.object({ tab: z.enum(['done', 'templates']).optional().catch(undefined) });
 
 export const Route = createFileRoute('/contracts/$contractId/tender')({
   validateSearch: TenderSearch,

@@ -78,3 +78,98 @@ export const PREMISES_TENDER = buildPdf([
     [330, 160, '1'],
   ],
 ]);
+
+/** `PREMISES_TENDER` with Division and Recipients columns, which fill each location's department and mail list. */
+export const DIVISION_TENDER = buildPdf([
+  [
+    [40, 60, 'List of premises for the maintenance service'],
+    [40, 100, 'No.'],
+    [120, 100, 'Premises'],
+    [260, 100, 'Division'],
+    [360, 100, 'Recipients'],
+    [500, 100, 'Quantity'],
+    [40, 130, 'P1'],
+    [120, 130, 'Kwai Chung Depot'],
+    [260, 130, 'Water Supplies'],
+    [360, 130, 'kc@example.com'],
+    [500, 130, '1'],
+    [40, 160, 'P2'],
+    [120, 160, 'Tsuen Wan Depot'],
+    [260, 160, 'Drainage Services'],
+    [360, 160, 'Depot office'],
+    [500, 160, '1'],
+  ],
+]);
+
+/**
+ * An infrastructure schedule laid out like 1144EM23T, with Structure but no Region column. Page 1 prints the
+ * department above the table, a category in the item column and a region heading inside the Region column's bounds,
+ * then a region heading below its last row; page 2 continues under that region with a new category between rows;
+ * page 3 is the price list summary.
+ */
+export const INFRASTRUCTURE_TENDER = buildPdf([
+  [
+    [71, 40, 'Contract No. 1144EM23T'],
+    [71, 52, 'Price List'],
+    [71, 140, 'A1.'],
+    [95, 140, 'Highways Department'],
+    [81, 200, 'Item'],
+    [118, 195, 'Structure'],
+    [133, 206, 'No.'],
+    [265, 200, 'Name of Venue'],
+    [398, 195, 'Unit Rate'],
+    [407, 206, '(HK$)'],
+    [73, 240, 'Footbridges'],
+    [177, 256, 'Hong Kong Region'],
+    [86, 283, '1'],
+    [126, 283, 'HF037'],
+    [177, 283, 'HF037 Footbridge at Connaught Road'],
+    [86, 313, '2'],
+    [126, 313, 'HF069'],
+    [177, 307, 'HF069 Footbridge across Causeway'],
+    [177, 319, 'Road near Shelter Street'],
+    [177, 360, 'Kowloon Region'],
+  ],
+  [
+    [71, 40, 'Contract No. 1144EM23T'],
+    [81, 100, 'Item'],
+    [118, 95, 'Structure'],
+    [133, 106, 'No.'],
+    [265, 100, 'Name of Venue'],
+    [398, 95, 'Unit Rate'],
+    [407, 106, '(HK$)'],
+    [86, 140, '3'],
+    [126, 140, 'KF118'],
+    [177, 134, 'KF118 Footbridge at Sham Mong Road'],
+    [177, 146, 'and Hoi Fai Road'],
+    [73, 170, 'Subways'],
+    [86, 200, '4'],
+    [126, 200, 'KS012'],
+    [177, 200, 'KS012 Subway under Nathan Road'],
+  ],
+  [
+    [85, 50, 'Contract No. 1144EM23T'],
+    [85, 63, 'Price List'],
+    [85, 110, 'SUMMARY OF PRICE LIST'],
+    [85, 150, 'Part A carried forward from the location schedule'],
+  ],
+]);
+
+/** An infrastructure schedule page the template reads badly: item 2 has no venue name and item 3's name repeats its code. */
+export const UNREADABLE_PAGE_TENDER = buildPdf([
+  [
+    [71, 52, 'Price List'],
+    [81, 100, 'Item'],
+    [118, 95, 'Structure'],
+    [265, 100, 'Name of Venue'],
+    [398, 95, 'Unit Rate'],
+    [86, 140, '1'],
+    [126, 140, 'NF182'],
+    [177, 140, 'NF182 Footbridge Tower linking to Kwai Fong'],
+    [86, 170, '2'],
+    [126, 170, 'NF190'],
+    [86, 200, '3'],
+    [126, 200, 'NF257'],
+    [177, 200, 'NF257 Footbridge near NF257 Tseung Kwan O'],
+  ],
+]);

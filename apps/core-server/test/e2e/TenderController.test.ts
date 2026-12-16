@@ -193,7 +193,9 @@ describe('tender extraction', () => {
     expect(adopted.status).toBe(200);
     const adoptedRows = ((await adopted.json()) as { locations: Record<string, unknown>[] }).locations;
     expect(adoptedRows).toHaveLength(4);
-    expect(adoptedRows[0]).toMatchObject({ district: 'Kwai Tsing', contractualName: 'Renamed', address, geometry });
+    expect(adoptedRows[0]).toMatchObject({ contractualName: 'Renamed', address, geometry });
+    // As in saferp, district stays on the draft: a contractual location has none.
+    expect(adoptedRows[0]).not.toHaveProperty('district');
     expect(await progress(jobId)).toMatchObject({ adoptedAt: expect.any(String) });
 
     const confirmed = await post('/api/v1/contractual-locations/-/confirm', { contract });

@@ -1,9 +1,12 @@
 import {
   ContractualLocation,
   DraftContractualLocation,
+  TenderColumnKeyword,
   TenderJobAction,
   TenderJobProgressResult,
   TenderJobSubmitResult,
+  TenderKeyword,
+  TenderTemplateRanking,
 } from '@erp-ocr/schema';
 import { A, blob, buildContract } from '@jig-software/trest-core';
 import { objectId } from '@jig-software/zod-bson';
@@ -33,18 +36,32 @@ export const TenderAdoptJobResult = z.object({
 });
 export type TenderAdoptJobResult = z.infer<typeof TenderAdoptJobResult>;
 
-/** An upload parses for free with the built-in templates, or has a model find and read every schedule page (`ai`). */
-export const TenderSubmitAction = TenderJobAction;
+/**
+ * An upload parses with the table templates (`parse`), or has a model find and read every schedule page (`ai`).
+ * `learn` and `direct` are re-runs of a parsed job.
+ */
+export const TenderSubmitAction = TenderJobAction.extract(['parse', 'ai']);
 export type TenderSubmitAction = z.infer<typeof TenderSubmitAction>;
 
 export const TenderSubmitFields = z.object({
   contractId: objectId(),
   action: TenderSubmitAction.default('parse'),
+  /**
+   * Paid, with `parse`: a model also finds pages no keyword finds, learns tables no template fits and reads schedules
+   * that are not tables. Off unless sent as `true`.
+   */
+  autoExtract: z.enum(['true', 'false']).default('false'),
 });
 export type TenderSubmitFields = z.infer<typeof TenderSubmitFields>;
 
-/** A paid re-run of a finished job; it becomes a new job, so the earlier job's drafts are kept. */
-export const TenderRerunBody = z.object({ action: TenderJobAction.exclude(['parse']) });
+/**
+ * A re-run of a finished job; it becomes a new job, so the earlier job's drafts are kept. `pages` replaces keyword
+ * discovery with chosen physical pages.
+ */
+export const TenderRerunBody = z.object({
+  action: TenderJobAction,
+  pages: z.array(z.number().int().positive()).min(1).max(80).optional(),
+});
 export type TenderRerunBody = z.infer<typeof TenderRerunBody>;
 
 export const TenderAiSettingsQuery = z.object({
@@ -75,6 +92,31 @@ export const TenderAiSettingsResult = z.object({
   error: z.string().nullable(),
 });
 export type TenderAiSettingsResult = z.infer<typeof TenderAiSettingsResult>;
+
+/** The tender keyword list: each keyword is a printed column header and the location column it names. */
+export const TenderKeywordsResult = z.array(TenderKeyword);
+export type TenderKeywordsResult = z.infer<typeof TenderKeywordsResult>;
+
+export const TenderKeywordBody = TenderColumnKeyword;
+export type TenderKeywordBody = z.infer<typeof TenderKeywordBody>;
+
+/** Keyword discovery over a job's files, with the current keywords and templates, for choosing pages. */
+export const TenderJobPagesResult = z.object({
+  indexedPages: z.number().int().nonnegative(),
+  lowTextPages: z.array(z.number().int().positive()),
+  pages: z.array(
+    z.object({
+      page: z.number().int().positive(),
+      selected: z.boolean(),
+      reason: z.string(),
+      matchedKeywords: z.array(z.string()),
+      supportingKeywords: z.array(z.string()),
+      excludedKeywords: z.array(z.string()),
+      rankings: z.array(TenderTemplateRanking),
+    }),
+  ),
+});
+export type TenderJobPagesResult = z.infer<typeof TenderJobPagesResult>;
 
 export const TenderJobListQuery = z.object({
   type: z.enum(['in-progress', 'done']),
@@ -182,8 +224,10 @@ export const tenderContract = buildContract((c) =>
       rerunJob: (e) =>
         e
           .method('POST')
-          .summary('Queue a paid re-run of a finished tender job as a new job')
-          .description("The new job shares the earlier job's files and keeps that job's drafts.")
+          .summary('Queue a re-run of a finished tender job as a new job')
+          .description(
+            "The new job shares the earlier job's files and keeps that job's drafts. `parse` is free; `learn`, `direct` and `ai` are paid. `direct` needs an earlier job that found a page that is not a table.",
+          )
           .path('/jobs/:jobId/rerun')
           .prepare((p) => p.param('jobId', z.string()).body.json(TenderRerunBody).annotate<[jobId: A, body: A]>())
           .parse((p) => p.success.object(202, TenderJobSubmitResult)),
@@ -203,6 +247,39 @@ export const tenderContract = buildContract((c) =>
           .path('/ai/models')
           .prepare((p) => p.body.json(TenderAiModelsBody).annotate<[body: A]>())
           .parse((p) => p.success.object(200, TenderAiSettingsResult)),
+
+      getJobPages: (e) =>
+        e
+          .method('GET')
+          .summary("Discover schedule pages in a job's files with the current keywords")
+          .path('/jobs/:jobId/pages')
+          .prepare((p) => p.param('jobId', z.string()).annotate<[jobId: A]>())
+          .parse((p) => p.success.object(200, TenderJobPagesResult)),
+
+      listKeywords: (e) =>
+        e
+          .method('GET')
+          .summary('List the tender keywords and the location columns they point to')
+          .path('/keywords')
+          .parse((p) => p.success.object(200, TenderKeywordsResult)),
+
+      addKeyword: (e) =>
+        e
+          .method('POST')
+          .summary('Add a keyword for a location column')
+          .description('Every contract uses the list. A keyword already listed for the column is kept as it is.')
+          .path('/keywords')
+          .prepare((p) => p.body.json(TenderKeywordBody).annotate<[body: A]>())
+          .parse((p) => p.success.object(200, TenderKeywordsResult)),
+
+      removeKeyword: (e) =>
+        e
+          .method('POST')
+          .summary('Remove a keyword from a location column')
+          .description('A removed built-in or learned keyword stays removed; a model does not add it again.')
+          .path('/keywords/remove')
+          .prepare((p) => p.body.json(TenderKeywordBody).annotate<[body: A]>())
+          .parse((p) => p.success.object(200, TenderKeywordsResult)),
 
       adoptJobDraftLocations: (e) =>
         e

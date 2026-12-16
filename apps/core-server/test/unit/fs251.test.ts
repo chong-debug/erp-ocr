@@ -22,7 +22,6 @@ const location = (overrides: Partial<MatchLocation> = {}): MatchLocation => ({
   _id: new ObjectId(),
   contractualCode: 'A1.2',
   contractualName: 'Prince of Wales Hospital – Special Blk',
-  structureNumber: null,
   warnings: [],
   geometry: null,
   ...overrides,
@@ -87,7 +86,6 @@ describe('FS251 matching', () => {
   it('does not accept a location with a conflicting tender identifier', () => {
     const footbridge = location({
       contractualName: 'KF169 Footbridge',
-      structureNumber: 'KF135',
       warnings: ['Conflicting structure identifier in tender columns'],
     });
     expect(matchRecord(input('KF169 Footbridge'), [footbridge], true).status).toBe('awaiting_review');
@@ -95,7 +93,7 @@ describe('FS251 matching', () => {
 
   it('normalizes structure identifiers but keeps their suffixes', () => {
     expect(structureIds('HF037 and HF37A')).toEqual(['HF37', 'HF37A']);
-    const bridge = location({ contractualName: 'HF037 Footbridge at Central', structureNumber: 'HF037' });
+    const bridge = location({ contractualName: 'HF037 Footbridge at Central' });
     expect(matchRecord(input('HF037A Footbridge at Central'), [bridge], true).status).not.toBe('accepted_auto');
   });
 

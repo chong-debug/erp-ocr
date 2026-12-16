@@ -15,7 +15,12 @@ export const DraftContractualLocation = z.object({
   region: z.string(),
   district: z.string().nullish(),
   category: z.string().nullish(),
-  /** Entered during review; tender extraction reads no address. */
+  /** Email addresses from the tender's Recipients and CC columns. */
+  mailTo: z.array(z.email()).default([]),
+  mailCc: z.array(z.email()).default([]),
+  defaultInspectionTeam: z.string().nullish(),
+  defaultEmergencyCallTeam: z.string().nullish(),
+  /** From the tender's address column, or entered during review. */
   address: StoredAddress,
   geoAddress: z.string().nullish(),
   /** Set by geocoding, which is not ported; read-only. */

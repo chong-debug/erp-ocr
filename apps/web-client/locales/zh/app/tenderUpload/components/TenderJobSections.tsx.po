@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#. placeholder {0}: section.rows
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "{0} rows"
+msgstr "{0} 行"
+
+#. placeholder {0}: all.join(', ')
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Queued a new job on pages {0}."
+msgstr "已為第 {0} 頁排入新工作。"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid " (draft)"
+msgstr "（草稿）"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "uncertain"
+msgstr "不確定"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "table"
+msgstr "表格"
+
+#. placeholder {0}: section.page
+#. placeholder {1}: section.section
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Page {0}, section {1}"
+msgstr "第 {0} 頁，第 {1} 部分"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgctxt "tender"
+msgid "Loading…"
+msgstr "載入中…"
+
+#. placeholder {0}: pages.indexedPages
+#. placeholder {1}: pages.lowTextPages.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "{0} physical pages indexed · {1} pages with insufficient native text."
+msgstr "已索引 {0} 個實體頁面 · {1} 頁原生文字不足。"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Scanned pages may be missed by keyword discovery. Enter relevant physical pages below."
+msgstr "關鍵字探索可能遺漏掃描頁面。請在下方輸入相關實體頁碼。"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "not a table"
+msgstr "非表格"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "More physical pages (e.g. 4-7, 10)"
+msgstr "其他實體頁面（例如 4-7, 10）"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Column schema scores"
+msgstr "欄位結構評分"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "No selected template"
+msgstr "未選取範本"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Review schedule pages"
+msgstr "檢視附表頁面"
+
+#. placeholder {0}: page.page
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Page {0}"
+msgstr "第 {0} 頁"
+
+#. placeholder {0}: job.result.draftTemplates.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "A model learned {0} new table layout(s). Those that read rows are used for this contract from now on, and their column headers were added to the Templates tab."
+msgstr "模型學習了 {0} 個新表格版面。能讀出資料列的版面之後會用於此合約，其欄位標題已加入「範本」分頁。"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Candidate pages found with the contract's current keywords. Adjust the selection, then parse those pages again."
+msgstr "以合約目前關鍵字找到的候選頁面。調整選取後，重新解析這些頁面。"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "No keyword matches. Enter physical pages below."
+msgstr "沒有關鍵字相符。請在下方輸入實體頁碼。"
+
+#. placeholder {0}: all.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Parse selected pages ({0})"
+msgstr "解析所選頁面（{0}）"
+
+#. placeholder {0}: sections.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Schema selection and pages ({0} section(s))"
+msgstr "結構選擇及頁面（{0} 個部分）"

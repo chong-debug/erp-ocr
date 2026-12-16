@@ -19,15 +19,28 @@ export function useTenderActions() {
       ),
     );
   const submit = useMutation({
-    mutationFn: ({ contractId, files, action }: { contractId: string; files: File[]; action: TenderSubmitAction }) =>
+    mutationFn: ({
+      contractId,
+      files,
+      action,
+      autoExtract,
+    }: {
+      contractId: string;
+      files: File[];
+      action: TenderSubmitAction;
+      autoExtract: boolean;
+    }) =>
       unwrap(
-        coreServerClient.tender.actions.submitJob({ contractId: new ObjectId(contractId), action }, { file: files }),
+        coreServerClient.tender.actions.submitJob(
+          { contractId: new ObjectId(contractId), action, autoExtract: autoExtract ? 'true' : 'false' },
+          { file: files },
+        ),
       ),
     onSettled,
   });
   const rerun = useMutation({
-    mutationFn: ({ jobId, action }: { jobId: string; action: TenderRerunBody['action'] }) =>
-      unwrap(coreServerClient.tender.actions.rerunJob(jobId, { action })),
+    mutationFn: ({ jobId, body }: { jobId: string; body: TenderRerunBody }) =>
+      unwrap(coreServerClient.tender.actions.rerunJob(jobId, body)),
     onSettled,
   });
   const models = useMutation({
@@ -58,10 +71,14 @@ export function useTenderActions() {
   const mutations = [submit, rerun, resume, fallback, remove, adopt, patch];
 
   return {
-    submitJob: (contractId: string, files: File[], action: TenderSubmitAction = 'parse') =>
-      submit.mutateAsync({ contractId, files, action }),
-    /** Queues a paid re-run of a finished job as a new job; the earlier job and its drafts are kept. */
-    rerunJob: (jobId: string, action: TenderRerunBody['action']) => rerun.mutateAsync({ jobId, action }),
+    /** `autoExtract` (paid) lets a `parse` upload learn tables no template fits without asking. */
+    submitJob: (contractId: string, files: File[], action: TenderSubmitAction = 'parse', autoExtract = false) =>
+      submit.mutateAsync({ contractId, files, action, autoExtract }),
+    /**
+     * Queues a re-run of a finished job as a new job; the earlier job and its drafts are kept. `parse` is free;
+     * `pages` chooses the pages to read.
+     */
+    rerunJob: (jobId: string, body: TenderRerunBody) => rerun.mutateAsync({ jobId, body }),
     resumeJob: resume.mutateAsync,
     /** Runs a failed job again with its discovery model in place of an extraction model that gave no answer. */
     approveModelFallback: fallback.mutateAsync,

@@ -10,6 +10,7 @@ export * from './role';
 export * from './user';
 export * from './ServiceContract';
 export * from './UserFile';
+export * from './TenderTableTemplate';
 export * from './JobProgress';
 export * from './TenderOcr';
 export * from './tenderResultDataItem';

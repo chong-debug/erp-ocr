@@ -3,19 +3,22 @@ import { Controller } from '@jig-software/koa-di';
 import { Inject } from '@jig-software/mini-di';
 
 import { assertPermission, requirePrincipal, userPass } from '../auth/accessControl';
-import { TenderAiService, TenderJobProgressService } from '../providers';
+import { TenderAiService, TenderJobProgressService, TenderKeywordService } from '../providers';
 
 export class TenderController extends Controller {
   @Inject() declare private tenderJobProgressService: TenderJobProgressService;
   @Inject() declare private tenderAiService: TenderAiService;
+  @Inject() declare private tenderKeywordService: TenderKeywordService;
 
   constructor() {
     super();
     this.implement(tenderContract, (r) =>
       r.middlewares(userPass).handlers({
         submitJob: {
-          handler: ({ contractId, action }, { file }, ctx) =>
-            this.tenderJobProgressService.submit(contractId, file, action, requirePrincipal(ctx)._id),
+          handler: ({ contractId, action, autoExtract }, { file }, ctx) =>
+            this.tenderJobProgressService.submit(contractId, file, action, requirePrincipal(ctx)._id, {
+              autoExtract: autoExtract === 'true',
+            }),
         },
         getJobProgress: {
           handler: (jobId) => this.tenderJobProgressService.getJobProgress(jobId),
@@ -39,8 +42,19 @@ export class TenderController extends Controller {
           handler: (jobId) => this.tenderJobProgressService.approveModelFallback(jobId),
         },
         rerunJob: {
-          handler: (jobId, { action }, ctx) =>
-            this.tenderJobProgressService.rerunJob(jobId, action, requirePrincipal(ctx)._id),
+          handler: (jobId, body, ctx) => this.tenderJobProgressService.rerunJob(jobId, body, requirePrincipal(ctx)._id),
+        },
+        getJobPages: {
+          handler: (jobId) => this.tenderJobProgressService.getJobPages(jobId),
+        },
+        listKeywords: {
+          handler: () => this.tenderKeywordService.list(),
+        },
+        addKeyword: {
+          handler: (body) => this.tenderKeywordService.add(body),
+        },
+        removeKeyword: {
+          handler: (body) => this.tenderKeywordService.remove(body),
         },
         getAiSettings: {
           handler: ({ refresh }) => this.tenderAiService.getSettings(refresh === 'true'),

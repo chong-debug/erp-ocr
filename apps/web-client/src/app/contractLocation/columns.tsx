@@ -53,7 +53,7 @@ export function useLocationGroupColumns(
 ): DataTableColumn<ContractualLocationWithLocations>[] {
   const { t } = useLingui();
   const getContactEmails = (emails: readonly string[]) => emails.join(', ') || '-';
-  const getTeamName = () => '-';
+  const getTeamName = (team: string | null | undefined) => team || '-';
 
   return [
     {
@@ -105,13 +105,13 @@ export function useLocationGroupColumns(
     {
       id: 'defaultInspectionTeam',
       header: t`Default Inspection Team`,
-      cell: () => <TextCell value={getTeamName()} tooltip={false} />,
+      cell: (group) => <TextCell value={getTeamName(group.contractualLocation.defaultInspectionTeam)} />,
       size: 120,
     },
     {
       id: 'defaultEmergencyCallTeam',
       header: t`Default Emergency Call Team`,
-      cell: () => <TextCell value={getTeamName()} tooltip={false} />,
+      cell: (group) => <TextCell value={getTeamName(group.contractualLocation.defaultEmergencyCallTeam)} />,
       size: 120,
     },
     {

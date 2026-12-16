@@ -8,8 +8,8 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgid "Department"
-msgstr "Department"
+msgid "Default Emergency Call Team"
+msgstr "Default Emergency Call Team"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "English address 2/3"
@@ -20,20 +20,25 @@ msgid "Actions"
 msgstr "Actions"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgid "Contractual name"
-msgstr "Contractual name"
-
-#: src/app/tenderUpload/locationColumns.tsx
 msgid "Edit"
 msgstr "Edit"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Contract Name"
+msgstr "Contract Name"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Default Inspection Team"
+msgstr "Default Inspection Team"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Chinese address 2/3"
 msgstr "Chinese address 2/3"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgid "Item no."
-msgstr "Item no."
+msgctxt "saferp location field"
+msgid "Region"
+msgstr "Region"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Category"
@@ -48,8 +53,16 @@ msgid "District"
 msgstr "District"
 
 #: src/app/tenderUpload/locationColumns.tsx
+msgid "Contract Code"
+msgstr "Contract Code"
+
+#: src/app/tenderUpload/locationColumns.tsx
 msgid "Geo address"
 msgstr "Geo address"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Division"
+msgstr "Division"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Longitude, latitude"
@@ -60,12 +73,16 @@ msgid "Text the model quoted from the page"
 msgstr "Text the model quoted from the page"
 
 #: src/app/tenderUpload/locationColumns.tsx
-msgid "Region"
-msgstr "Region"
+msgid "CC"
+msgstr "CC"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Source page"
 msgstr "Source page"
+
+#: src/app/tenderUpload/locationColumns.tsx
+msgid "Recipients"
+msgstr "Recipients"
 
 #: src/app/tenderUpload/locationColumns.tsx
 msgid "Geo score"

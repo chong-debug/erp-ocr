@@ -22,20 +22,20 @@ const formatLngLat = (draft: DraftContractualLocation) => {
 /** A row a model read directly, rather than the table parser. */
 export const isAiRow = (draft: DraftContractualLocation) => draft.rawData.method.startsWith('llm-');
 
-/** Draft location columns, after the dashboard's tender `createLocationColumns` without teams. */
+/** Draft location columns, after the dashboard's tender `createLocationColumns`; teams are names as printed. */
 export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation) => void) {
   const { t } = useLingui();
   const labels = useAddressLabels();
   const columns: DataTableColumn<DraftContractualLocation>[] = [
     {
       id: 'contractualCode',
-      header: t`Item no.`,
+      header: t`Contract Code`,
       cell: (d) => d.contractualCode || '—',
       className: 'whitespace-nowrap text-xs tabular-nums',
     },
     {
       id: 'contractualName',
-      header: t`Contractual name`,
+      header: t`Contract Name`,
       cell: (d) => (
         <span className="inline-block min-w-32 whitespace-normal break-words text-xs font-500 leading-snug">
           {isAiRow(d) && (
@@ -70,9 +70,17 @@ export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation
       cell: (d) => text(joinLines(d.address.chiAddress2, d.address.chiAddress3)),
     },
     { id: 'district', header: t`District`, cell: (d) => text(d.district) },
-    { id: 'region', header: t`Region`, cell: (d) => text(d.region) },
-    { id: 'department', header: t`Department`, cell: (d) => text(d.department) },
+    { id: 'region', header: t({ message: 'Region', context: 'saferp location field' }), cell: (d) => text(d.region) },
+    { id: 'department', header: t`Division`, cell: (d) => text(d.department) },
     { id: 'category', header: t`Category`, cell: (d) => text(d.category) },
+    { id: 'mailTo', header: t`Recipients`, cell: (d) => text(d.mailTo.join(', ')) },
+    { id: 'mailCc', header: t`CC`, cell: (d) => text(d.mailCc.join(', ')) },
+    { id: 'defaultInspectionTeam', header: t`Default Inspection Team`, cell: (d) => text(d.defaultInspectionTeam) },
+    {
+      id: 'defaultEmergencyCallTeam',
+      header: t`Default Emergency Call Team`,
+      cell: (d) => text(d.defaultEmergencyCallTeam),
+    },
     {
       id: 'sourcePage',
       header: t`Source page`,

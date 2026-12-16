@@ -17,10 +17,6 @@ msgstr "Upload again"
 msgid "{0} / {1} pages"
 msgstr "{0} / {1} pages"
 
-#: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Department"
-msgstr "Department"
-
 #. placeholder {0}: files.length
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Submit tender with AI (paid, {0})"
@@ -33,6 +29,11 @@ msgstr "Upload tender PDFs and review jobs in progress and finished."
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "The job's progress could not be read."
 msgstr "The job's progress could not be read."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgctxt "upload tab"
+msgid "Templates"
+msgstr "Templates"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Delete"
@@ -49,8 +50,16 @@ msgid "The extraction model {0} gave no answer. Retry this job with the discover
 msgstr "The extraction model {0} gave no answer. Retry this job with the discovery model {1}? Answers already received are reused; the remaining steps make paid calls."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Costs money: when no template fits a table, a model learns its columns and reads schedules that are not tables, without asking. The learned column headers are added to the Templates tab, so later tenders with them are read for free. All results still need review."
+msgstr "Costs money: when no template fits a table, a model learns its columns and reads schedules that are not tables, without asking. The learned column headers are added to the Templates tab, so later tenders with them are read for free. All results still need review."
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Address"
 msgstr "Address"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Contract Name"
+msgstr "Contract Name"
 
 #. placeholder {0}: files.length
 #. placeholder {1}: models.discoveryModel ?? '—'
@@ -67,6 +76,10 @@ msgstr "Loading…"
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Review and upload to contract"
 msgstr "Review and upload to contract"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Auto extract (paid)"
+msgstr "Auto extract (paid)"
 
 #. placeholder {0}: job.documentName
 #: src/app/tenderUpload/TenderManagementPage.tsx
@@ -88,8 +101,14 @@ msgid "Upload"
 msgstr "Upload"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Item no."
-msgstr "Item no."
+msgctxt "saferp location field"
+msgid "Region"
+msgstr "Region"
+
+#. placeholder {0}: rerun.label
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "{0}: queue a new job on the same files with the current settings and approved templates? It is free unless auto-extract is on. This job and its drafts are kept."
+msgstr "{0}: queue a new job on the same files with the current settings and approved templates? It is free unless auto-extract is on. This job and its drafts are kept."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Remove this finished job record, its draft locations and uploaded files?"
@@ -123,14 +142,19 @@ msgstr "Submitting…"
 msgid "Sync progress"
 msgstr "Sync progress"
 
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Contract Code"
+msgstr "Contract Code"
+
 #. placeholder {0}: done.jobs?.length ?? 0
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "{0} tender(s)"
 msgstr "{0} tender(s)"
 
+#. placeholder {0}: rerun.label
 #: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Venue name"
-msgstr "Venue name"
+msgid "{0}: queue a new paid job on the same files? This job and its drafts are kept."
+msgstr "{0}: queue a new paid job on the same files? This job and its drafts are kept."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Resume this job? It may make paid model calls."
@@ -146,6 +170,14 @@ msgctxt "upload tab"
 msgid "Finished"
 msgstr "Finished"
 
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Division"
+msgstr "Division"
+
+#: src/app/tenderUpload/TenderManagementPage.tsx
+msgid "Auto extract is on: this upload may make paid model requests to learn tables no template fits. Continue?"
+msgstr "Auto extract is on: this upload may make paid model requests to learn tables no template fits. Continue?"
+
 #. placeholder {0}: actionLabel(job)
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Method: {0}"
@@ -158,10 +190,6 @@ msgstr "Choose PDF files (several allowed)"
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "No finished tenders."
 msgstr "No finished tenders."
-
-#: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "Region"
-msgstr "Region"
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Resume"
@@ -196,10 +224,6 @@ msgstr "Choose tender PDF files"
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Syncing…"
 msgstr "Syncing…"
-
-#: src/app/tenderUpload/TenderManagementPage.tsx
-msgid "{label}: queue a new paid job on the same files? This job and its drafts are kept."
-msgstr "{label}: queue a new paid job on the same files? This job and its drafts are kept."
 
 #: src/app/tenderUpload/TenderManagementPage.tsx
 msgid "Contract number: {contractNumber}"

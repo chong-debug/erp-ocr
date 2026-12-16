@@ -15,8 +15,8 @@ export const tenderJobKeys = {
   ai: () => [...tenderJobKeys.all, 'ai'] as const,
 };
 
-/** Paid actions start new jobs with their own models; only `parse` is free. */
-export const isPaidJob = (job: TenderJobProgressResult) => job.action !== 'parse';
+/** A job is paid when it was given models: every action but `parse`, and `parse` with auto-extract on. */
+export const isPaidJob = (job: TenderJobProgressResult) => job.models.extraction !== null;
 
 /** The model fallback a failed job offers, when its extraction model gave no answer and it waits for approval. */
 export const pendingFallback = (job: TenderJobProgressResult) =>

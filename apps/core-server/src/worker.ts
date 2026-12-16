@@ -18,6 +18,8 @@ import { registerTenderExtraction, TenderExtractionHandler } from './jobs/tender
 import { DbServices } from './providers/DbService';
 import { JobService } from './providers/JobService';
 import { MigrationService, MIGRATION_SET } from './providers/MigrationService';
+import { TenderKeywordService } from './providers/TenderKeywordService';
+import { TenderTemplateService } from './providers/TenderTemplateService';
 import { UserFileProvider } from './providers/UserFileProvider';
 
 workerMain(async () => {
@@ -29,6 +31,8 @@ workerMain(async () => {
     MigrationService,
     JobService,
     UserFileProvider,
+    TenderKeywordService,
+    TenderTemplateService,
     Fs251PageReader,
     OpenRouterService,
     AlsGeocoder,

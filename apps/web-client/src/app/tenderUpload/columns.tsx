@@ -8,20 +8,44 @@ import { StatusPill } from '../../components/StatusPill';
 import { isPaidJob, pendingFallback } from '../../hooks/fetch/use-tender-jobs';
 import { useFormatDate } from '../../hooks/use-format-date';
 
-type RerunAction = TenderRerunBody['action'];
+/** A re-run offered on a finished job; `paid` says whether it always makes model requests. */
+interface Rerun {
+  body: TenderRerunBody;
+  label: string;
+  paid: boolean;
+  show: (job: TenderJobProgressResult) => boolean;
+}
+
+/** Whether the PoC offers to learn a structure: no schedule page, or a section no template fits. */
+const needsLearning = (job: TenderJobProgressResult) =>
+  !!job.result &&
+  job.action !== 'ai' &&
+  job.result.status !== 'review_required' &&
+  (!job.result.selectedPages.length ||
+    job.result.sections.some(
+      (s) => s.kind === 'uncertain' && !s.templateId && !s.warnings.some((w) => w.includes('too close')),
+    ));
+
+/** Whether the PoC offers direct extraction: a schedule section a model classified as not a table. */
+const needsDirect = (job: TenderJobProgressResult) =>
+  !!job.result && job.result.nonTablePages.length > 0 && job.result.status !== 'review_required';
 
 /** How a job read its PDFs, with the models a paid job ran with. */
 export function useActionLabel() {
   const { t } = useLingui();
   const labels: Record<TenderJobAction, string> = {
     parse: t`Table parser`,
+    learn: t`Learn new structure (paid)`,
+    direct: t`Direct extraction (paid)`,
     ai: t`Full AI extraction (paid)`,
   };
   return (job: TenderJobProgressResult) => {
+    const label =
+      job.action === 'parse' && job.config?.autoExtract ? t`Table parser with auto extract (paid)` : labels[job.action];
     const models = [job.models.discovery, job.models.extraction].filter((model, index, all) => {
       return model !== null && all.indexOf(model) === index;
     });
-    return models.length ? `${labels[job.action]}: ${models.join(', ')}` : labels[job.action];
+    return models.length ? `${label}: ${models.join(', ')}` : label;
   };
 }
 
@@ -40,15 +64,23 @@ export function useJobColumns({
   pendingJobId?: string;
   onEdit: (job: TenderJobProgressResult) => void;
   onDelete: (job: TenderJobProgressResult) => void;
-  onRerun: (job: TenderJobProgressResult, action: RerunAction, label: string) => void;
+  onRerun: (job: TenderJobProgressResult, rerun: Rerun) => void;
   onResume: (job: TenderJobProgressResult) => void;
   onApproveFallback: (job: TenderJobProgressResult) => void;
 }): DataTableColumn<TenderJobProgressResult>[] {
   const { t } = useLingui();
   const formatDate = useFormatDate();
   const actionLabel = useActionLabel();
-  const reruns: { action: RerunAction; label: string; show: (job: TenderJobProgressResult) => boolean }[] = [
-    { action: 'ai', label: t`Full AI extraction (paid)`, show: () => true },
+  const reruns: Rerun[] = [
+    { body: { action: 'learn' }, label: t`Learn new structure (paid)`, paid: true, show: needsLearning },
+    {
+      body: { action: 'direct' },
+      label: t`Allow direct extraction for non-table pages (paid)`,
+      paid: true,
+      show: needsDirect,
+    },
+    { body: { action: 'parse' }, label: t`Parse again`, paid: false, show: () => true },
+    { body: { action: 'ai' }, label: t`Full AI extraction (paid)`, paid: true, show: () => true },
   ];
   return [
     { id: 'documentName', header: t`Document name`, cell: (job) => job.documentName, className: 'font-500' },
@@ -119,11 +151,11 @@ export function useJobColumns({
                 .filter((rerun) => rerun.show(job))
                 .map((rerun) => (
                   <button
-                    key={rerun.action}
+                    key={rerun.body.action}
                     type="button"
                     className={buttonClass}
                     disabled={busy}
-                    onClick={() => onRerun(job, rerun.action, rerun.label)}
+                    onClick={() => onRerun(job, rerun)}
                   >
                     {rerun.label}
                   </button>

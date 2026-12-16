@@ -43,13 +43,13 @@ function fakeModel(answers: Answers) {
 const image = async () => Buffer.from('png');
 
 describe('the free table parser', () => {
-  it('asks for Full AI extraction when no template fits, without any model request', async () => {
+  it('offers to learn the structure or run Full AI extraction when no template fits, without any model request', async () => {
     const result = await extractTender(await pdfText(PREMISES_TENDER));
 
     expect(result.status).toBe('action_required');
     expect(result.locations).toEqual([]);
     expect(result.warnings).toContain(
-      'Page 1, section 1: No table template fits this section; run Full AI extraction (paid).',
+      'Page 1, section 1: Choose Learn new structure (paid) to classify this section and infer a draft template, or run Full AI extraction (paid).',
     );
   });
 });
@@ -215,6 +215,8 @@ describe('checks of rows read from images', () => {
       name,
       region,
       structureId: null,
+      department: null,
+      category: null,
       pages: [page],
       method: 'llm-image-v1',
       warnings: [],
@@ -264,7 +266,15 @@ describe('model output checks', () => {
   });
 
   it('keeps both rows of a repeated item with different names, with a warning', () => {
-    const row = { region: '', structureId: null, method: 'm', warnings: [], pages: [1] };
+    const row = {
+      region: '',
+      structureId: null,
+      department: null,
+      category: null,
+      method: 'm',
+      warnings: [],
+      pages: [1],
+    };
     const rows = dedupeRows([
       { ...row, item: '1', name: 'A' },
       { ...row, item: '1', name: 'A', pages: [2] },

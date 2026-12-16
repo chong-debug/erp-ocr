@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: section.rows
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "{0} rows"
+msgstr "{0} rows"
+
+#. placeholder {0}: all.join(', ')
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Queued a new job on pages {0}."
+msgstr "Queued a new job on pages {0}."
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid " (draft)"
+msgstr " (draft)"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "uncertain"
+msgstr "uncertain"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "table"
+msgstr "table"
+
+#. placeholder {0}: section.page
+#. placeholder {1}: section.section
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Page {0}, section {1}"
+msgstr "Page {0}, section {1}"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgctxt "tender"
+msgid "Loading…"
+msgstr "Loading…"
+
+#. placeholder {0}: pages.indexedPages
+#. placeholder {1}: pages.lowTextPages.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "{0} physical pages indexed · {1} pages with insufficient native text."
+msgstr "{0} physical pages indexed · {1} pages with insufficient native text."
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Scanned pages may be missed by keyword discovery. Enter relevant physical pages below."
+msgstr "Scanned pages may be missed by keyword discovery. Enter relevant physical pages below."
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "not a table"
+msgstr "not a table"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "More physical pages (e.g. 4-7, 10)"
+msgstr "More physical pages (e.g. 4-7, 10)"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Column schema scores"
+msgstr "Column schema scores"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "No selected template"
+msgstr "No selected template"
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Review schedule pages"
+msgstr "Review schedule pages"
+
+#. placeholder {0}: page.page
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Page {0}"
+msgstr "Page {0}"
+
+#. placeholder {0}: job.result.draftTemplates.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "A model learned {0} new table layout(s). Those that read rows are used for this contract from now on, and their column headers were added to the Templates tab."
+msgstr "A model learned {0} new table layout(s). Those that read rows are used for this contract from now on, and their column headers were added to the Templates tab."
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Candidate pages found with the contract's current keywords. Adjust the selection, then parse those pages again."
+msgstr "Candidate pages found with the contract's current keywords. Adjust the selection, then parse those pages again."
+
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "No keyword matches. Enter physical pages below."
+msgstr "No keyword matches. Enter physical pages below."
+
+#. placeholder {0}: all.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Parse selected pages ({0})"
+msgstr "Parse selected pages ({0})"
+
+#. placeholder {0}: sections.length
+#: src/app/tenderUpload/components/TenderJobSections.tsx
+msgid "Schema selection and pages ({0} section(s))"
+msgstr "Schema selection and pages ({0} section(s))"

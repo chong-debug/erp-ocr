@@ -57,16 +57,17 @@ export class TenderAiService {
   }
 
   /**
-   * The models a paid job runs with, checked now so the job does not start without them. `overrides` replace
-   * the shared choices, for the command line and for re-runs of a job that had models. With `firstListed`, a model
-   * still unchosen is the first one listed, so a re-run does not need the shared settings.
+   * The models a paid job runs with, checked now so the job does not start without them. A `parse` job is paid only
+   * with `autoExtract`. `overrides` replace the shared choices, for the command line and for re-runs of a job that
+   * had models. With `firstListed`, a model still unchosen is the first one listed, so a re-run does not need the
+   * shared settings.
    */
   async modelsFor(
     action: TenderJobAction,
     overrides: Partial<TenderJobModels> = {},
-    { firstListed = false }: { firstListed?: boolean } = {},
+    { firstListed = false, autoExtract = false }: { firstListed?: boolean; autoExtract?: boolean } = {},
   ): Promise<TenderJobModels> {
-    if (action === 'parse') return { discovery: null, extraction: null };
+    if (action === 'parse' && !autoExtract) return { discovery: null, extraction: null };
     if (!this.openRouterService.configured) {
       throw badRequest('OpenRouter is not configured: set OPENROUTER_API_KEY for core-server.');
     }

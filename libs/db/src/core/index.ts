@@ -10,3 +10,5 @@ export * from './LocationRepository';
 export * from './Fs251JobProgressRepository';
 export * from './Fs251RecordRepository';
 export * from './OpenRouterChargeRepository';
+export * from './TenderTableTemplateRepository';
+export * from './TenderKeywordRepository';

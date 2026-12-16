@@ -14,6 +14,7 @@ import { useTenderActions } from '../../../hooks/actions/use-tender-actions';
 import { useTenderJobDraftLocations } from '../../../hooks/fetch/use-tender-jobs';
 import { useActionLabel } from '../columns';
 import { isAiRow, useDraftLocationColumns } from '../locationColumns';
+import { TenderJobSections } from './TenderJobSections';
 import { parseLngLat, TenderLocationEditDialog } from './TenderLocationEditDialog';
 
 const FIELD_KEYS = ['department', 'region', 'district', 'category', 'geoAddress'] as const;
@@ -167,6 +168,7 @@ export function TenderJobEditDialog({ job, onClose }: { job: TenderJobProgressRe
               ⚑ {warning}
             </p>
           ))}
+          <TenderJobSections job={job} />
           <div className="flex flex-wrap items-end gap-4">
             <div className="max-w-md flex-1">
               <TextField

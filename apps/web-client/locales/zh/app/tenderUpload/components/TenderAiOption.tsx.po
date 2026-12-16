@@ -41,10 +41,6 @@ msgid "Tender AI models"
 msgstr "標書 AI 模型"
 
 #: src/app/tenderUpload/components/TenderAiOption.tsx
-msgid "The discovery model finds the schedule pages and the extraction model reads every one of them; no built-in template is used."
-msgstr "由搜尋模型找出附表頁面，再由擷取模型逐頁讀取；不使用內建範本。"
-
-#: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Discovery model"
 msgstr "搜尋模型"
 
@@ -74,6 +70,10 @@ msgstr "餘額：{1} 中尚餘 {0}。已用 {2}；執行中的請求預留了 {3
 #: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Funds: the key has no limit. Spent {0}; {1} reserved by running calls."
 msgstr "餘額：此金鑰沒有上限。已用 {0}；執行中的請求預留了 {1}。"
+
+#: src/app/tenderUpload/components/TenderAiOption.tsx
+msgid "Full AI extraction: the discovery model finds the schedule pages and the extraction model reads every one of them; no table template is used. Unticked, the table templates read the tender as in the PoC."
+msgstr "完整 AI 擷取：探索模型找出附表頁面，擷取模型逐頁讀取，不使用表格範本。未勾選時，按 PoC 方式以表格範本讀取標書。"
 
 #: src/app/tenderUpload/components/TenderAiOption.tsx
 msgid "Use AI (paid)"

@@ -10,7 +10,9 @@ import {
   OpenRouterChargeRepository,
   OpenRouterResponseRepository,
   ServiceContractRepository,
+  TenderKeywordRepository,
   TenderJobProgressRepository,
+  TenderTableTemplateRepository,
   UserFileRepository,
   UserRepository,
 } from '@erp-ocr/db/core';
@@ -54,4 +56,6 @@ export const DbServices = [
   MongoDI.repository('openRouterCharges', OpenRouterChargeRepository),
   MongoDI.repository('openRouterBudgetLocks', OpenRouterBudgetLockRepository),
   MongoDI.repository('openRouterResponses', OpenRouterResponseRepository),
+  MongoDI.repository('tenderTableTemplates', TenderTableTemplateRepository),
+  MongoDI.repository('tenderKeywords', TenderKeywordRepository),
 ];
