@@ -138,11 +138,11 @@ The SAIF OCR PoC asks a model to describe a table no template fits as a template
   re-run parses the same pages again, which is free for templates and cached learning, and reads the non-table
   sections, so its drafts are complete on their own. As in the PoC, it is refused until a job has classified a page
   as not a table.
-- **Auto-extract is chosen at upload and costs money.** The upload tab ticks "Auto extract (paid)" by default when the
-  tender models are set; an upload with it learns and reads directly without asking, as the PoC's `autoExtract` does.
-  The checkbox says it costs money and the upload asks to confirm. The API leaves it off unless asked. Its models are
-  checked before files are stored, so a job never starts without them. A re-run never auto-extracts: Learn and Direct
-  are asked for by name.
+- **Auto-extract is chosen at upload and costs money.** "Auto extract (paid)" is off by default, in the upload tab
+  as in the API, and can be ticked when the tender models are set; an upload with it learns and reads directly without
+  asking, as the PoC's `autoExtract` does. The checkbox says it costs money and the upload asks to confirm. Its models
+  are checked before files are stored, so a job never starts without them. A re-run never auto-extracts: Learn and
+  Direct are asked for by name.
 - **Learned templates are still column positions.** On 100 generated tender formats (16 December 2026), templates
   read none of the 10 tenders with the PoC's labels at other column widths, and marked them clean. A learned template
   fails the same way on a tender with the same headers and other columns; Full AI extraction does not.

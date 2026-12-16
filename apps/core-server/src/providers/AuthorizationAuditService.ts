@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { AuditListQuery, AuditCountQuery, AuthorizationAuditPageRes } from '@erp-ocr/contract/core';
+import type { AuditQuery, AuditCountQuery, AuthorizationAuditPageResponse } from '@erp-ocr/contract/core';
 import { AuthorizationAuditEventRepository } from '@erp-ocr/db/core';
 import { AuditOutcome, type AuthorizationDeniedAuditEvent } from '@erp-ocr/schema';
 import { Logger } from '@jig-software/logger';
@@ -12,14 +12,14 @@ import { auditFilter } from '../audit/query';
 import type { Principal } from '../auth/rbac';
 
 export class AuthorizationAuditService {
-  @Inject() declare private authorizationAuditEventRepo: AuthorizationAuditEventRepository;
+  @Inject() declare private authorizationAuditEventRepository: AuthorizationAuditEventRepository;
   @Inject() declare private logger: Logger;
 
   async record(ctx: Context) {
     const denial = ctx.state.authorizationDenial;
     if (!denial) return;
     try {
-      await this.authorizationAuditEventRepo.create({
+      await this.authorizationAuditEventRepository.create({
         ...denial,
         schemaVersion: 1,
         service: 'core-server',
@@ -35,13 +35,13 @@ export class AuthorizationAuditService {
     }
   }
 
-  async list(query: AuditListQuery, principal: Principal): Promise<AuthorizationAuditPageRes> {
+  async list(query: AuditQuery, principal: Principal): Promise<AuthorizationAuditPageResponse> {
     let filter = auditFilter(query, principal) as Filter<AuthorizationDeniedAuditEvent>;
     if (query.cursor) {
       const { recordedAt, _id } = query.cursor;
       filter = { $and: [filter, { $or: [{ recordedAt: { $lt: recordedAt } }, { recordedAt, _id: { $lt: _id } }] }] };
     }
-    const rows = await this.authorizationAuditEventRepo.find(filter, {
+    const rows = await this.authorizationAuditEventRepository.find(filter, {
       sort: { recordedAt: -1, _id: -1 },
       limit: query.limit + 1,
     });
@@ -54,7 +54,7 @@ export class AuthorizationAuditService {
   }
 
   count(query: AuditCountQuery, principal: Principal) {
-    return this.authorizationAuditEventRepo.count(
+    return this.authorizationAuditEventRepository.count(
       auditFilter(query, principal) as Filter<AuthorizationDeniedAuditEvent>,
     );
   }

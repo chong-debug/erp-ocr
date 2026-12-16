@@ -20,9 +20,12 @@ const formatLngLat = (draft: DraftContractualLocation) => {
 };
 
 /** A row a model read directly, rather than the table parser. */
-export const isAiRow = (draft: DraftContractualLocation) => draft.rawData.method.startsWith('llm-');
+export const isAiRow = (draft: DraftContractualLocation) => (draft.rawData.method ?? '').startsWith('llm-');
 
-/** Draft location columns, after the dashboard's tender `createLocationColumns`; teams are names as printed. */
+/**
+ * Draft location columns, after the dashboard's tender `createLocationColumns`. Recipients and teams show the cells
+ * as printed (`rawData`); the draft's own fields are saferp contact and team IDs.
+ */
 export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation) => void) {
   const { t } = useLingui();
   const labels = useAddressLabels();
@@ -49,7 +52,7 @@ export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation
               “{d.rawData.evidenceQuote}”
             </span>
           )}
-          {d.warnings.map((warning) => (
+          {d.warnings?.map((warning) => (
             <span key={warning} className="block font-400 text-warning">
               ⚑ {warning}
             </span>
@@ -73,27 +76,34 @@ export function useDraftLocationColumns(onEdit: (draft: DraftContractualLocation
     { id: 'region', header: t({ message: 'Region', context: 'saferp location field' }), cell: (d) => text(d.region) },
     { id: 'department', header: t`Division`, cell: (d) => text(d.department) },
     { id: 'category', header: t`Category`, cell: (d) => text(d.category) },
-    { id: 'mailTo', header: t`Recipients`, cell: (d) => text(d.mailTo.join(', ')) },
-    { id: 'mailCc', header: t`CC`, cell: (d) => text(d.mailCc.join(', ')) },
-    { id: 'defaultInspectionTeam', header: t`Default Inspection Team`, cell: (d) => text(d.defaultInspectionTeam) },
+    { id: 'mailTo', header: t`Recipients`, cell: (d) => text(d.rawData.mailTo) },
+    { id: 'mailCc', header: t`CC`, cell: (d) => text(d.rawData.mailCc) },
+    {
+      id: 'defaultInspectionTeam',
+      header: t`Default Inspection Team`,
+      cell: (d) => text(d.rawData.defaultInspectionTeam),
+    },
     {
       id: 'defaultEmergencyCallTeam',
       header: t`Default Emergency Call Team`,
-      cell: (d) => text(d.defaultEmergencyCallTeam),
+      cell: (d) => text(d.rawData.defaultEmergencyCallTeam),
     },
     {
       id: 'sourcePage',
       header: t`Source page`,
-      cell: (d) => (
-        <a
-          href={`${userFileUrl(d.sourceFile.toHexString())}#page=${d.sourcePage.split(',')[0]}`}
-          target="_blank"
-          rel="noopener"
-          className="text-xs text-accent"
-        >
-          {d.sourcePage}
-        </a>
-      ),
+      cell: (d) =>
+        d.sourceFile ? (
+          <a
+            href={`${userFileUrl(d.sourceFile.toHexString())}#page=${d.sourcePage.split(',')[0]}`}
+            target="_blank"
+            rel="noopener"
+            className="text-xs text-accent"
+          >
+            {d.sourcePage}
+          </a>
+        ) : (
+          text(d.sourcePage)
+        ),
     },
     { id: 'geoAddress', header: t`Geo address`, cell: (d) => text(d.geoAddress) },
     {

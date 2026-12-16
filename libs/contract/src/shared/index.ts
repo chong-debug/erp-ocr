@@ -1,6 +1,6 @@
 export * from './errors';
 export * from './sharedAuth';
-export * from './system';
+export * from './systemContract';
 export * from './listPage';
 export * from './listCursor';
 export * from './listQuery';

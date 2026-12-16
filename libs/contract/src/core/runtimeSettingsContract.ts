@@ -7,7 +7,7 @@ export const RuntimeSettingsPatch = RuntimeSettings;
 export type RuntimeSettingsPatch = RuntimeSettings;
 
 /** Read or update the persisted runtime settings object. */
-export const runtimeSettingsContr = buildContract((c) =>
+export const runtimeSettingsContract = buildContract((c) =>
   c
     .parse((p) => p.error.object(401, CoreApiError).error.object(403, CoreApiError))
     .endpoints({

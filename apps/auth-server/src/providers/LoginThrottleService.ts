@@ -29,12 +29,12 @@ const lockMs = (failures: number, threshold: number) =>
  */
 export class LoginThrottleService {
   @Inject()
-  declare private loginThrottleRepo: LoginThrottleRepository;
+  declare private loginThrottleRepository: LoginThrottleRepository;
 
   /** Seconds until a login may be attempted, or 0 when not locked. */
   async retryAfterSec(keys: ThrottleKeys): Promise<number> {
     const now = Date.now();
-    const rows = await this.loginThrottleRepo.find({
+    const rows = await this.loginThrottleRepository.find({
       _id: { $in: keysOf(keys).map((k) => k.id) },
       lockedUntil: { $gt: new Date(now) },
     });
@@ -45,7 +45,7 @@ export class LoginThrottleService {
   async recordFailure(keys: ThrottleKeys): Promise<void> {
     const now = Date.now();
     for (const { id, threshold } of keysOf(keys)) {
-      const row = await this.loginThrottleRepo.collection.findOneAndUpdate(
+      const row = await this.loginThrottleRepository.collection.findOneAndUpdate(
         { _id: id },
         { $inc: { failures: 1 }, $set: { expiresAt: new Date(now + WINDOW_MS) }, $setOnInsert: { lockedUntil: null } },
         { upsert: true, returnDocument: 'after' },
@@ -53,13 +53,13 @@ export class LoginThrottleService {
       if (row && row.failures >= threshold) {
         const lockedUntil = new Date(now + lockMs(row.failures, threshold));
         const expiresAt = new Date(Math.max(lockedUntil.getTime(), now) + WINDOW_MS);
-        await this.loginThrottleRepo.updateOne({ _id: id }, { $set: { lockedUntil, expiresAt } });
+        await this.loginThrottleRepository.updateOne({ _id: id }, { $set: { lockedUntil, expiresAt } });
       }
     }
   }
 
   /** A successful login clears the username's counter. The IP counter decays on its own. */
   async recordSuccess(keys: ThrottleKeys): Promise<void> {
-    if (keys.username) await this.loginThrottleRepo.deleteOne({ _id: `user:${keys.username}` });
+    if (keys.username) await this.loginThrottleRepository.deleteOne({ _id: `user:${keys.username}` });
   }
 }

@@ -1,4 +1,4 @@
-import type { LocationFilter, LocationInit, LocationListQuery } from '@erp-ocr/contract/core';
+import type { LocationFilter, LocationInit, LocationQuery } from '@erp-ocr/contract/core';
 import { ContractualLocationRepository, LocationRepository } from '@erp-ocr/db/core';
 import { notFound } from '@erp-ocr/http';
 import type { Location } from '@erp-ocr/schema';
@@ -16,12 +16,12 @@ const CHINESE_LINES = ['address.chiAddress1', 'address.chiAddress2', 'address.ch
 /** A contract's sites, each filed under a contractual location by its code; saferp `LocationProvider`. */
 export class LocationProvider {
   @Inject() declare private serviceContractProvider: ServiceContractProvider;
-  @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
-  @Inject() declare private locationRepo: LocationRepository;
+  @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
+  @Inject() declare private locationRepository: LocationRepository;
 
-  async find({ skip, limit, sort, ...filter }: LocationListQuery) {
+  async find({ skip, limit, sort, ...filter }: LocationQuery) {
     await this.serviceContractProvider.findOneOrFail(filter.contract);
-    return this.locationRepo.find(this.toMongoFilter(filter), {
+    return this.locationRepository.find(this.toMongoFilter(filter), {
       sort: { ...Object.fromEntries(sort ?? DEFAULT_LOCATION_SORT), _id: 1 },
       skip,
       limit,
@@ -30,15 +30,15 @@ export class LocationProvider {
 
   async count(filter: LocationFilter) {
     await this.serviceContractProvider.findOneOrFail(filter.contract);
-    return this.locationRepo.count(this.toMongoFilter(filter));
+    return this.locationRepository.count(this.toMongoFilter(filter));
   }
 
   /** File a new site under a contractual location, copying its name and region. */
   async create({ contract, contractualCode, ...init }: LocationInit) {
     await this.serviceContractProvider.findOneOrFail(contract);
-    const parent = await this.contractualLocationRepo.findOne({ contract, contractualCode });
+    const parent = await this.contractualLocationRepository.findOne({ contract, contractualCode });
     if (!parent) throw notFound('contractual location', contractualCode);
-    return this.locationRepo.create({
+    return this.locationRepository.create({
       _id: new ObjectId(),
       contract,
       ...init,

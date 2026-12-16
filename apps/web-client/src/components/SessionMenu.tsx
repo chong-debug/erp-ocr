@@ -1,4 +1,4 @@
-import { meContr } from '@erp-ocr/contract/core';
+import { meContract } from '@erp-ocr/contract/core';
 import { useLingui } from '@lingui/react/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
@@ -9,7 +9,7 @@ import { apiClient } from '../api/client';
 import { logout, tokenAtom } from '../lib/auth/client';
 import { unwrap } from '../lib/core-server/client';
 
-const meApi = apiClient(meContr);
+const meApi = apiClient(meContract);
 const linkClass =
   'whitespace-nowrap rounded-md border-0 bg-transparent px-3 py-1.5 text-md text-fg-muted no-underline cursor-pointer hover:bg-bg-hover hover:text-fg';
 

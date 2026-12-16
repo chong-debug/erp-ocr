@@ -1,4 +1,4 @@
-import { authContr, AuthApiError } from '@erp-ocr/contract/auth';
+import { authContract, AuthApiError } from '@erp-ocr/contract/auth';
 import { CoreApiError } from '@erp-ocr/contract/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -27,7 +27,7 @@ async function localLoginError(status: number, body: unknown) {
     'fetch',
     vi.fn(async () => apiResponse(status, body)),
   );
-  const [error] = await apiClient(authContr).actions.localLogin({ username: 'alice', password: 'secret' });
+  const [error] = await apiClient(authContract).actions.localLogin({ username: 'alice', password: 'secret' });
   expect(error).toBeTruthy();
   return error;
 }
@@ -104,14 +104,14 @@ describe('API error presentation classification', () => {
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('connection refused'))),
     );
-    const [networkError] = await apiClient(authContr).actions.localLogin({ username: 'alice', password: 'secret' });
+    const [networkError] = await apiClient(authContract).actions.localLogin({ username: 'alice', password: 'secret' });
     expect(apiErrorView(networkError)).toEqual({ kind: 'network' });
 
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => apiResponse(200, { kind: 'authenticated' })),
     );
-    const [parseError] = await apiClient(authContr).actions.localLogin({ username: 'alice', password: 'secret' });
+    const [parseError] = await apiClient(authContract).actions.localLogin({ username: 'alice', password: 'secret' });
     expect(apiErrorView(parseError)).toEqual({ kind: 'unexpected-response' });
   });
 });

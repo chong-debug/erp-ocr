@@ -1,4 +1,4 @@
 import { z } from 'zod';
 
-export const CountRes = z.number().int().nonnegative();
-export type CountRes = z.infer<typeof CountRes>;
+export const CountResponse = z.number().int().nonnegative();
+export type CountResponse = z.infer<typeof CountResponse>;

@@ -12,10 +12,10 @@ export const RuntimeSettings = z.strictObject({
 export type RuntimeSettings = z.infer<typeof RuntimeSettings>;
 
 /** One document per database. The record is empty until settings are first written. */
-export const RuntimeSettingsDoc = z.object({
+export const StoredRuntimeSettings = z.object({
   _id: z.literal('runtime'),
   settings: RuntimeSettings,
   createdAt: z.date(),
   updatedAt: z.date(),
 });
-export type RuntimeSettingsDoc = z.infer<typeof RuntimeSettingsDoc>;
+export type StoredRuntimeSettings = z.infer<typeof StoredRuntimeSettings>;

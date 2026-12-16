@@ -1,11 +1,11 @@
-import type { TenderJobListQuery } from '@erp-ocr/contract/core';
+import type { TenderJobQuery } from '@erp-ocr/contract/core';
 import type { TenderJobProgressResult } from '@erp-ocr/schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
 
-export type TenderJobListType = TenderJobListQuery['type'];
+export type TenderJobListType = TenderJobQuery['type'];
 
 export const tenderJobKeys = {
   all: ['tenderJobs'] as const,

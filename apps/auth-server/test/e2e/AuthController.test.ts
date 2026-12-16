@@ -1,5 +1,5 @@
 import { ACCESS_TOKEN_COOKIE_KEY } from '@erp-ocr/contract/auth';
-import type { BrokerAuthenticatedRes, TokenRes } from '@erp-ocr/contract/auth';
+import type { BrokerAuthenticatedResponse, TokenResponse } from '@erp-ocr/contract/auth';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { prepareTestApi, type TestApi } from './testApi';
@@ -37,7 +37,7 @@ describe('auth broker endpoints', () => {
   it('authenticates local credentials and sets an HttpOnly refresh cookie', async () => {
     const response = await post('local/login', { username: 'admin', password: 'test-password-123' });
     expect(response.status).toBe(200);
-    const body = (await response.json()) as BrokerAuthenticatedRes;
+    const body = (await response.json()) as BrokerAuthenticatedResponse;
     expect(body).toMatchObject({ kind: 'authenticated', tokenType: 'Bearer', expiresIn: 900 });
     expect(JSON.stringify(body)).not.toContain('passwordHash');
     expect(response.headers.get('set-cookie')).toContain('httponly');
@@ -66,7 +66,7 @@ describe('auth broker endpoints', () => {
     const cookie = login.headers.get('set-cookie')!.split(';')[0]!;
     const refresh = await post('refresh', {}, cookie);
     expect(refresh.status).toBe(200);
-    const body = (await refresh.json()) as TokenRes;
+    const body = (await refresh.json()) as TokenResponse;
     expect(body.accessToken).toBeTruthy();
     expect(
       refresh.headers

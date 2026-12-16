@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { internalAccountContr } from '@erp-ocr/contract/auth';
+import { internalAccountContract } from '@erp-ocr/contract/auth';
 import type { LocalUserInit } from '@erp-ocr/contract/core';
 import { ApiError } from '@erp-ocr/contract/shared';
 import { AuditEventRepository, UserRepository } from '@erp-ocr/db/core';
@@ -17,8 +17,8 @@ import { provisioningRequestConflict, usernameAlreadyExists } from '../errors';
 
 export class ProvisioningService {
   @Inject() declare private config: AppConfig;
-  @Inject() declare private userRepo: UserRepository;
-  @Inject() declare private auditEventRepo: AuditEventRepository;
+  @Inject() declare private userRepository: UserRepository;
+  @Inject() declare private auditEventRepository: AuditEventRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
 
   async create(input: LocalUserInit, actor: AuditActor, correlationId?: string, administrator = false) {
@@ -26,8 +26,8 @@ export class ProvisioningService {
     const account = await this.createAccount(input, { operationId: randomUUID(), actor, correlationId });
     const id = await provisionUser(
       this.client,
-      this.userRepo,
-      this.auditEventRepo,
+      this.userRepository,
+      this.auditEventRepository,
       {
         authIssuer: this.config.authIssuer,
         authSubject: account.accountId.toHexString(),
@@ -40,13 +40,13 @@ export class ProvisioningService {
         context: { operationId: account.operationId, actor, correlationId },
       },
     );
-    return { user: (await this.userRepo.findOne({ _id: id }))!, operationId: account.operationId };
+    return { user: (await this.userRepository.findOne({ _id: id }))!, operationId: account.operationId };
   }
 
   private async createAccount(input: LocalUserInit, auditContext: AuditOperationContext) {
     const serviceKey = this.config.serviceKey;
     if (!serviceKey) throw badGateway('User account operations are not configured.');
-    const client = new TRestClient(internalAccountContr, this.config.authServiceURL).use(async (ctx, next) => {
+    const client = new TRestClient(internalAccountContract, this.config.authServiceURL).use(async (ctx, next) => {
       ctx.request.headers = { ...ctx.request.headers, 'x-service-key': serviceKey };
       await next();
     });

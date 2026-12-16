@@ -1,10 +1,10 @@
-import { systemContr, ReadyRes } from '@erp-ocr/contract/shared';
+import { systemContract, ReadyResponse } from '@erp-ocr/contract/shared';
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from './client';
 import { attachApiErrorContext } from './errors';
 
-const systemApi = apiClient(systemContr);
+const systemApi = apiClient(systemContract);
 
 export async function fetchHealth() {
   const res = await systemApi.actions.checkHealth();
@@ -17,9 +17,9 @@ export async function fetchReadiness() {
   const res = await systemApi.actions.checkReady();
   const [error, readiness] = res;
   if (!error) return readiness;
-  // Readiness is a probe-specific exception to the normalized API error envelope: 503 marks not-ready, while ReadyRes carries dependency state.
+  // Readiness is a probe-specific exception to the normalized API error envelope: 503 marks not-ready, while ReadyResponse carries dependency state.
   if (error.kind === 'response' && error.status === 503) {
-    const parsed = ReadyRes.safeParse(error.error);
+    const parsed = ReadyResponse.safeParse(error.error);
     if (parsed.success) return parsed.data;
   }
   throw attachApiErrorContext(error, res.ctx);

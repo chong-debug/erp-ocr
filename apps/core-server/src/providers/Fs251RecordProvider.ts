@@ -54,13 +54,13 @@ export function recordStanding(
 export class Fs251RecordProvider {
   @Inject() declare private serviceContractProvider: ServiceContractProvider;
   @Inject() declare private userFileProvider: UserFileProvider;
-  @Inject() declare private fs251RecordRepo: Fs251RecordRepository;
-  @Inject() declare private fs251JobProgressRepo: Fs251JobProgressRepository;
-  @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
+  @Inject() declare private fs251RecordRepository: Fs251RecordRepository;
+  @Inject() declare private fs251JobProgressRepository: Fs251JobProgressRepository;
+  @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
 
   /** Every FS251 file uploaded to the contract, oldest first. */
   async contractFiles(contract: ObjectId): Promise<UserFile[]> {
-    const jobs = await this.fs251JobProgressRepo.find({ contractId: contract }, { projection: { files: 1 } });
+    const jobs = await this.fs251JobProgressRepository.find({ contractId: contract }, { projection: { files: 1 } });
     const files = await this.userFileProvider.find(jobs.flatMap((job) => job.files));
     return files.sort(
       (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a._id.toHexString().localeCompare(b._id.toHexString()),
@@ -79,7 +79,7 @@ export class Fs251RecordProvider {
   async listRecords(contract: ObjectId): Promise<Fs251RecordResult[]> {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     const superseded = await this.supersededFiles(contract);
-    const records = await this.fs251RecordRepo.find({ contract }, { sort: { fileName: 1, page: 1, _id: 1 } });
+    const records = await this.fs251RecordRepository.find({ contract }, { sort: { fileName: 1, page: 1, _id: 1 } });
     return records.map((record) => this.toResult(record, superseded, serviceContract));
   }
 
@@ -87,11 +87,11 @@ export class Fs251RecordProvider {
   async rematch(contract: ObjectId): Promise<void> {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     const superseded = await this.supersededFiles(contract);
-    const locations = await this.contractualLocationRepo.find({ contract });
+    const locations = await this.contractualLocationRepository.find({ contract });
     const confirmed = !!serviceContract.locationsConfirmedAt;
-    for (const record of await this.fs251RecordRepo.find({ contract })) {
+    for (const record of await this.fs251RecordRepository.find({ contract })) {
       if (superseded.has(record.file.toHexString())) continue;
-      await this.fs251RecordRepo.persist({ ...record, match: matchRecord(record, locations, confirmed) });
+      await this.fs251RecordRepository.persist({ ...record, match: matchRecord(record, locations, confirmed) });
     }
   }
 
@@ -113,13 +113,13 @@ export class Fs251RecordProvider {
     }
     if (action === 'approve') {
       if (!contractualLocation) throw badRequest('Choose the contractual location to approve.');
-      const location = await this.contractualLocationRepo.findOne(
+      const location = await this.contractualLocationRepository.findOne(
         { _id: contractualLocation, contract: record.contract },
         { projection: { _id: 1 } },
       );
       if (!location) throw badRequest('Choose a contractual location of this contract.');
     }
-    const updated = await this.fs251RecordRepo.persist({
+    const updated = await this.fs251RecordRepository.persist({
       ...record,
       decisions: [
         ...record.decisions,
@@ -152,11 +152,11 @@ export class Fs251RecordProvider {
         ? { ...e, selectedId: candidateId, selection: 'manual' as const, status: 'resolved' as const, selectedAt }
         : e,
     );
-    const locations = await this.contractualLocationRepo.find({ contract: record.contract });
+    const locations = await this.contractualLocationRepository.find({ contract: record.contract });
     const match = superseded.has(record.file.toHexString())
       ? record.match
       : matchRecord({ ...record, geography }, locations, !!serviceContract.locationsConfirmedAt);
-    const updated = await this.fs251RecordRepo.persist({ ...record, geography, match });
+    const updated = await this.fs251RecordRepository.persist({ ...record, geography, match });
     return this.toResult(updated, superseded, serviceContract);
   }
 
@@ -165,7 +165,7 @@ export class Fs251RecordProvider {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     const [files, locations, records] = await Promise.all([
       this.contractFiles(contract),
-      this.contractualLocationRepo.find({ contract }, { sort: { contractualCode: 1, _id: 1 } }),
+      this.contractualLocationRepository.find({ contract }, { sort: { contractualCode: 1, _id: 1 } }),
       this.listRecords(contract),
     ]);
     const superseded = await this.supersededFiles(contract);
@@ -192,7 +192,7 @@ export class Fs251RecordProvider {
   }
 
   private async findOneOrFail(_id: ObjectId): Promise<Fs251Record> {
-    const record = await this.fs251RecordRepo.findOne({ _id });
+    const record = await this.fs251RecordRepository.findOne({ _id });
     if (!record) throw notFound('FS251 record', _id.toHexString());
     return record;
   }

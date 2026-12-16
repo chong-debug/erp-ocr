@@ -1,4 +1,4 @@
-import { userContr } from '@erp-ocr/contract/core';
+import { userContract } from '@erp-ocr/contract/core';
 import { Controller } from '@jig-software/koa-di';
 import { Inject } from '@jig-software/mini-di';
 
@@ -6,22 +6,22 @@ import { assertPermission, requirePrincipal, userPass } from '../auth/accessCont
 import { UserService } from '../providers/UserService';
 
 export class UserController extends Controller {
-  @Inject() declare private userServ: UserService;
+  @Inject() declare private userService: UserService;
 
   constructor() {
     super();
-    this.implement(userContr, (r) =>
+    this.implement(userContract, (r) =>
       r.middlewares(userPass).handlers({
         listUsers: {
           handler: (query, ctx) => {
             assertPermission(ctx, 'users:read');
-            return this.userServ.listUsers(query);
+            return this.userService.listUsers(query);
           },
         },
         createLocalUser: {
           handler: async (input, ctx) => {
             assertPermission(ctx, 'users:create');
-            const result = await this.userServ.create(input, requirePrincipal(ctx), ctx.state.correlationId);
+            const result = await this.userService.create(input, requirePrincipal(ctx), ctx.state.correlationId);
             ctx.set('x-operation-id', result.operationId);
             return result.user;
           },
@@ -29,13 +29,13 @@ export class UserController extends Controller {
         getUser: {
           handler: (_id, ctx) => {
             assertPermission(ctx, 'users:read');
-            return this.userServ.get(_id);
+            return this.userService.get(_id);
           },
         },
         updateUserProfile: {
           handler: async (_id, patch, ctx) => {
             assertPermission(ctx, 'users:update-profile');
-            const result = await this.userServ.updateProfile(
+            const result = await this.userService.updateProfile(
               _id,
               patch,
               requirePrincipal(ctx),
@@ -48,7 +48,7 @@ export class UserController extends Controller {
         replaceUserRoleAssignments: {
           handler: async (_id, patch, ctx) => {
             assertPermission(ctx, 'users:update-role-assignment');
-            const result = await this.userServ.replaceRoleAssignments(
+            const result = await this.userService.replaceRoleAssignments(
               _id,
               patch,
               requirePrincipal(ctx),
@@ -63,7 +63,7 @@ export class UserController extends Controller {
             assertPermission(ctx, 'users:update-status');
             ctx.set(
               'x-operation-id',
-              await this.userServ.deactivate(_id, requirePrincipal(ctx), ctx.state.correlationId),
+              await this.userService.deactivate(_id, requirePrincipal(ctx), ctx.state.correlationId),
             );
           },
         },
@@ -72,14 +72,17 @@ export class UserController extends Controller {
             assertPermission(ctx, 'users:update-status');
             ctx.set(
               'x-operation-id',
-              await this.userServ.activate(_id, requirePrincipal(ctx), ctx.state.correlationId),
+              await this.userService.activate(_id, requirePrincipal(ctx), ctx.state.correlationId),
             );
           },
         },
         deleteUser: {
           handler: async (_id, ctx) => {
             assertPermission(ctx, 'users:delete');
-            ctx.set('x-operation-id', await this.userServ.delete(_id, requirePrincipal(ctx), ctx.state.correlationId));
+            ctx.set(
+              'x-operation-id',
+              await this.userService.delete(_id, requirePrincipal(ctx), ctx.state.correlationId),
+            );
           },
         },
       }),

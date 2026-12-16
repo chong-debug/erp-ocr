@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import type { AuthAuditPageRes } from '@erp-ocr/contract/auth';
-import type { AuditCountQuery, AuditListQuery } from '@erp-ocr/contract/shared';
+import type { AuthAuditPageResponse } from '@erp-ocr/contract/auth';
+import type { AuditCountQuery, AuditQuery } from '@erp-ocr/contract/shared';
 import { AuthAuditEventRepository } from '@erp-ocr/db/auth';
 import type { AuthAuditEvent } from '@erp-ocr/schema';
 import { Logger } from '@jig-software/logger';
@@ -18,7 +18,7 @@ type EventInput = AuthAuditEvent extends infer E
   : never;
 
 export class AuthAuditService {
-  @Inject() declare private authAuditEventRepo: AuthAuditEventRepository;
+  @Inject() declare private authAuditEventRepository: AuthAuditEventRepository;
   @Inject() declare private logger: Logger;
   @Inject() declare private config: AppConfig;
 
@@ -28,7 +28,7 @@ export class AuthAuditService {
 
   async record(event: EventInput, correlationId?: string, operationId: string = randomUUID()) {
     try {
-      await this.authAuditEventRepo.create({
+      await this.authAuditEventRepository.create({
         ...event,
         schemaVersion: 1,
         service: 'auth-server',
@@ -43,13 +43,13 @@ export class AuthAuditService {
     }
   }
 
-  async list(query: AuditListQuery): Promise<AuthAuditPageRes> {
+  async list(query: AuditQuery): Promise<AuthAuditPageResponse> {
     let filter = this.filter(query);
     if (query.cursor) {
       const { recordedAt, _id } = query.cursor;
       filter = { $and: [filter, { $or: [{ recordedAt: { $lt: recordedAt } }, { recordedAt, _id: { $lt: _id } }] }] };
     }
-    const rows = await this.authAuditEventRepo.find(filter, {
+    const rows = await this.authAuditEventRepository.find(filter, {
       sort: { recordedAt: -1, _id: -1 },
       limit: query.limit + 1,
     });
@@ -62,7 +62,7 @@ export class AuthAuditService {
   }
 
   count(query: AuditCountQuery) {
-    return this.authAuditEventRepo.count(this.filter(query));
+    return this.authAuditEventRepository.count(this.filter(query));
   }
 
   private filter(query: AuditCountQuery): Filter<AuthAuditEvent> {

@@ -72,7 +72,7 @@ export function TenderJobEditDialog({ job, onClose }: { job: TenderJobProgressRe
   const filtered = filtering
     ? locations?.filter(
         (draft) =>
-          (!warningsOnly || draft.warnings.length > 0) &&
+          (!warningsOnly || (draft.warnings?.length ?? 0) > 0) &&
           ((draft.contractualCode ?? '').toLowerCase().includes(query) ||
             draft.contractualName.toLowerCase().includes(query)),
       )

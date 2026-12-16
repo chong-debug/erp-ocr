@@ -21,14 +21,14 @@ const server = createServer((request, response) => {
   }
   response.writeHead(200, { 'content-type': 'application/jwk-set+json' }).end(JSON.stringify({ keys: [publicJwk] }));
 });
-let tokenServ: TokenService;
+let tokenService: TokenService;
 let jwksURL: string;
 
 beforeAll(async () => {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   jwksURL = `http://127.0.0.1:${(server.address() as { port: number }).port}/.well-known/jwks.json`;
-  tokenServ = Object.assign(new TokenService(), {
+  tokenService = Object.assign(new TokenService(), {
     config: { authIssuer: issuer, authAudience: audience, authJwksURL: jwksURL } as AppConfig,
   });
 });
@@ -47,7 +47,7 @@ async function token(options: { audience?: string; typ?: string; expiresIn?: num
 
 describe('auth-server JWKS token verification', () => {
   it('accepts valid access tokens and returns their stable identity claims', async () => {
-    const verified = await tokenServ.verify(await token());
+    const verified = await tokenService.verify(await token());
     expect(verified).toMatchObject({ issuer, subject, sessionId });
     expect(verified?.issuedAt).toBeInstanceOf(Date);
   });
@@ -57,6 +57,6 @@ describe('auth-server JWKS token verification', () => {
     ['wrong token type', { typ: 'JWT' }],
     ['expired token', { expiresIn: -1 }],
   ] as const)('rejects %s', async (_description, options) => {
-    expect(await tokenServ.verify(await token(options))).toBeNull();
+    expect(await tokenService.verify(await token(options))).toBeNull();
   });
 });

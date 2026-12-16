@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { auditContr, type AuditListQuery } from '@erp-ocr/contract/core';
+import { auditContract, type AuditQuery } from '@erp-ocr/contract/core';
 import { AuthorizationAuditEventRepository } from '@erp-ocr/db/core';
 import { forbidden, notFound } from '@erp-ocr/http';
 import { Permission, type AuthorizationDeniedAuditEvent, type ResourceScope, type User } from '@erp-ocr/schema';
@@ -94,13 +94,13 @@ const change = (id: ObjectId) =>
   });
 const client = () =>
   new TRestClient(
-    auditContr,
+    auditContract,
     `http://127.0.0.1:${(api.app.koaApp.server.address() as { port: number }).port}/api/v1`,
   ).use(async (ctx, next) => {
     ctx.request.headers = { ...ctx.request.headers, authorization: `Bearer ${api.token}` };
     await next();
   });
-const list = async (query: AuditListQuery) => {
+const list = async (query: AuditQuery) => {
   const [error, page] = await client().actions.listAuthorizationAudit.createDispatcher().dispatch(query);
   expect(error).toBeFalsy();
   return page!;

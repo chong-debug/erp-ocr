@@ -1,17 +1,21 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type { AuthAccountListRes } from '@erp-ocr/contract/auth';
-import { internalAccountContr, ACCOUNT_AUDIT_CONTEXT_HEADER, AccountAuditContextHeader } from '@erp-ocr/contract/auth';
-import type { AuthAccountRes } from '@erp-ocr/contract/auth';
+import type { AuthAccountListResponse } from '@erp-ocr/contract/auth';
+import {
+  internalAccountContract,
+  ACCOUNT_AUDIT_CONTEXT_HEADER,
+  AccountAuditContextHeader,
+} from '@erp-ocr/contract/auth';
+import type { AuthAccountResponse } from '@erp-ocr/contract/auth';
 import { DEFAULT_USER_SORT } from '@erp-ocr/contract/core';
 import type {
   LocalUserInit,
-  UserListQuery,
-  UserPageRes,
+  UserQuery,
+  UserPageResponse,
   UserProfilePatch,
   UserRoleAssignmentsPatch,
-  UserRes,
-  UserListRes,
+  UserResponse,
+  UserListResponse,
 } from '@erp-ocr/contract/core';
 import { AuditEventRepository, UserRepository } from '@erp-ocr/db/core';
 import { badGateway, notFound } from '@erp-ocr/http';
@@ -42,15 +46,15 @@ const assignmentKeys = (assignments: RoleAssignment[]) =>
   ].sort();
 
 export class UserService {
-  @Inject() declare private provisioningServ: ProvisioningService;
+  @Inject() declare private provisioningService: ProvisioningService;
   @Inject() declare private config: AppConfig;
-  @Inject() declare private userRepo: UserRepository;
-  @Inject() declare private auditEventRepo: AuditEventRepository;
+  @Inject() declare private userRepository: UserRepository;
+  @Inject() declare private auditEventRepository: AuditEventRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
-  private accountClient?: TRestClient<typeof internalAccountContr>;
+  private accountClient?: TRestClient<typeof internalAccountContract>;
 
   async create(input: LocalUserInit, principal: Principal, correlationId?: string) {
-    const result = await this.provisioningServ.create(
+    const result = await this.provisioningService.create(
       input,
       {
         kind: 'principal',
@@ -66,17 +70,17 @@ export class UserService {
     };
   }
 
-  async listUsers({ offset, limit, status, sort }: UserListQuery): Promise<UserPageRes> {
+  async listUsers({ offset, limit, status, sort }: UserQuery): Promise<UserPageResponse> {
     const filter: Filter<User> = status ? { status } : {};
     const [page, total] = await Promise.all([
       limit === 0
         ? Promise.resolve([] as User[])
-        : this.userRepo.find(filter, {
+        : this.userRepository.find(filter, {
             sort: { ...Object.fromEntries(sort ?? DEFAULT_USER_SORT), _id: -1 },
             skip: offset,
             limit,
           }),
-      this.userRepo.count(filter),
+      this.userRepository.count(filter),
     ]);
     const accountIds = [
       ...new Set(page.flatMap((user) => (this.authAccountId(user) ? [this.authAccountId(user)!] : []))),
@@ -129,9 +133,9 @@ export class UserService {
       const nameChanged = current.name !== updated.name;
       if (!rolesChanged && !nameChanged) return current;
       await this.preserveGlobalAdmin(current, updated, session);
-      await this.userRepo.persist(updated, { session });
+      await this.userRepository.persist(updated, { session });
       if (rolesChanged)
-        await this.auditEventRepo.create(
+        await this.auditEventRepository.create(
           {
             ...userAuditEnvelope(userId, context),
             action: 'user.roles_changed',
@@ -143,7 +147,7 @@ export class UserService {
           { session },
         );
       if (nameChanged)
-        await this.auditEventRepo.create(
+        await this.auditEventRepository.create(
           {
             ...userAuditEnvelope(userId, context),
             action: 'user.name_changed',
@@ -189,7 +193,7 @@ export class UserService {
     this.rejectSelfTarget(userId, principal);
     const context = principalAuditContext(principal, correlationId);
     const user = await this.mutateUser(async (session) => {
-      const current = await this.userRepo.findOne({ _id: userId }, { session });
+      const current = await this.userRepository.findOne({ _id: userId }, { session });
       if (!current) return null;
       await this.preserveGlobalAdmin(current, { ...current, status: 'deactivated' }, session);
       return this.persistStatus(current, 'deactivated', 'deletion', context, session);
@@ -198,12 +202,12 @@ export class UserService {
     const accountId = this.authAccountId(user);
     if (accountId) await this.deleteAccount(accountId, context);
     await this.mutateUser(async (session) => {
-      const current = await this.userRepo.findOne({ _id: user._id }, { session });
+      const current = await this.userRepository.findOne({ _id: user._id }, { session });
       if (!current) return;
       // A concurrent activation/role change must not bypass the last-admin guard at final removal.
       await this.preserveGlobalAdmin(current, { ...current, status: 'deactivated' }, session);
-      await this.userRepo.deleteOne({ _id: current._id }, { session });
-      await this.auditEventRepo.create(
+      await this.userRepository.deleteOne({ _id: current._id }, { session });
+      await this.auditEventRepository.create(
         {
           ...userAuditEnvelope(current._id, context),
           action: 'user.deleted',
@@ -228,9 +232,9 @@ export class UserService {
       status,
       ...(status === 'deactivated' ? { authTokensValidAfter: new Date() } : {}),
     };
-    await this.userRepo.persist(updated, { session });
+    await this.userRepository.persist(updated, { session });
     if (current.status !== status)
-      await this.auditEventRepo.create(
+      await this.auditEventRepository.create(
         {
           ...userAuditEnvelope(current._id, context),
           action: 'user.status_changed',
@@ -245,7 +249,7 @@ export class UserService {
     const serviceKey = this.config.serviceKey;
     if (!serviceKey) throw badGateway('User account operations are not configured.');
     if (!context && this.accountClient) return this.accountClient;
-    const client = new TRestClient(internalAccountContr, this.config.authServiceURL).use(async (ctx, next) => {
+    const client = new TRestClient(internalAccountContract, this.config.authServiceURL).use(async (ctx, next) => {
       ctx.request.headers = {
         ...ctx.request.headers,
         'x-service-key': serviceKey,
@@ -271,7 +275,7 @@ export class UserService {
 
   private async preserveGlobalAdmin(current: User, next: User, session: ClientSession) {
     if (!this.isActiveGlobalAdmin(current) || this.isActiveGlobalAdmin(next)) return;
-    const count = await this.userRepo.collection.countDocuments(
+    const count = await this.userRepository.collection.countDocuments(
       { status: 'active', roleAssignments: { $elemMatch: { role: 'admin', 'scope.kind': 'global' } } },
       { session },
     );
@@ -298,12 +302,12 @@ export class UserService {
   }
 
   private async findUser(userId: ObjectId, session?: ClientSession) {
-    const user = await this.userRepo.findOne({ _id: userId }, session ? { session } : {});
+    const user = await this.userRepository.findOne({ _id: userId }, session ? { session } : {});
     if (!user) throw notFound('user', userId.toHexString());
     return user;
   }
 
-  private response(user: User, account: AuthAccountRes | null): UserRes {
+  private response(user: User, account: AuthAccountResponse | null): UserResponse {
     return {
       _id: user._id,
       createdAt: user.createdAt,
@@ -315,7 +319,11 @@ export class UserService {
     };
   }
 
-  private listResponse(user: User, accountId: string | null, accounts: Map<string, AuthAccountListRes>): UserListRes {
+  private listResponse(
+    user: User,
+    accountId: string | null,
+    accounts: Map<string, AuthAccountListResponse>,
+  ): UserListResponse {
     return {
       _id: user._id,
       createdAt: user.createdAt,
@@ -327,7 +335,7 @@ export class UserService {
   }
 
   private async lookupAccounts(accountIds: ObjectId[]) {
-    if (!accountIds.length) return new Map<string, AuthAccountListRes>();
+    if (!accountIds.length) return new Map<string, AuthAccountListResponse>();
     const dispatcher = this.getAccountClient().actions.lookupAccounts.createDispatcher();
     const timeout = setTimeout(() => dispatcher.abort(), 10000);
     const [error, result] = await dispatcher.dispatch({ accountIds }).finally(() => clearTimeout(timeout));
@@ -338,7 +346,7 @@ export class UserService {
     return accounts;
   }
 
-  private async getAccount(accountId: string): Promise<AuthAccountRes | null> {
+  private async getAccount(accountId: string): Promise<AuthAccountResponse | null> {
     const dispatcher = this.getAccountClient().actions.getAccount.createDispatcher();
     const timeout = setTimeout(() => dispatcher.abort(), 10000);
     const [error, result] = await dispatcher.dispatch(new ObjectId(accountId)).finally(() => clearTimeout(timeout));
@@ -350,7 +358,7 @@ export class UserService {
     accountId: string,
     status: 'active' | 'deactivated',
     auditContext: AuditOperationContext,
-  ): Promise<AuthAccountRes> {
+  ): Promise<AuthAccountResponse> {
     const dispatcher = this.getAccountClient().actions.updateAccountStatus.createDispatcher();
     const timeout = setTimeout(() => dispatcher.abort(), 10000);
     const [error, result] = await dispatcher

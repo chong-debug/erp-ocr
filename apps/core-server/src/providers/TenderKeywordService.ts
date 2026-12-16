@@ -23,10 +23,10 @@ const same = (a: TenderColumnKeyword, b: { key: string; column: string }) =>
  * overwrite each other. A removed keyword stays removed: a model does not add it back.
  */
 export class TenderKeywordService {
-  @Inject() declare private tenderKeywordRepo: TenderKeywordRepository;
+  @Inject() declare private tenderKeywordRepository: TenderKeywordRepository;
 
   async list(): Promise<TenderKeyword[]> {
-    const changes = await this.tenderKeywordRepo.find({}, { sort: { createdAt: 1 } });
+    const changes = await this.tenderKeywordRepository.find({}, { sort: { createdAt: 1 } });
     const removed = changes.filter((c) => c.removed);
     const defaults = DEFAULT_TENDER_KEYWORDS.filter((k) => !removed.some((r) => same(k, r))).map(
       (k): TenderKeyword => ({ ...k, source: 'default' }),
@@ -46,7 +46,7 @@ export class TenderKeywordService {
   /** Add a person's keyword, or list a removed one again. */
   async add(keyword: TenderColumnKeyword): Promise<TenderKeyword[]> {
     const key = keyOf(keyword.text);
-    await this.tenderKeywordRepo.updateOne(
+    await this.tenderKeywordRepository.updateOne(
       { key, column: keyword.column },
       {
         $set: { removed: false, updatedAt: new Date() },
@@ -59,7 +59,7 @@ export class TenderKeywordService {
 
   async remove(keyword: TenderColumnKeyword): Promise<TenderKeyword[]> {
     const key = keyOf(keyword.text);
-    await this.tenderKeywordRepo.updateOne(
+    await this.tenderKeywordRepository.updateOne(
       { key, column: keyword.column },
       {
         $set: { removed: true, updatedAt: new Date() },
@@ -82,7 +82,7 @@ export class TenderKeywordService {
       for (const header of headers) {
         const key = keyOf(header);
         if (!key || DEFAULT_TENDER_KEYWORDS.some((k) => same(k, { key, column: field }))) continue;
-        await this.tenderKeywordRepo.updateOne(
+        await this.tenderKeywordRepository.updateOne(
           { key, column: field },
           {
             $setOnInsert: {

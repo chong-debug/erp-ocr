@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { AuditEnvelope, AuditOutcome } from './audit';
-import { RoleAssignment } from './auth/authorization';
-import { User } from './user';
+import { AuditEnvelope, AuditOutcome } from './Audit';
+import { RoleAssignment } from './auth/AuthScope';
+import { User } from './User';
 
 export const UserRolesChangedAuditEvent = AuditEnvelope.extend({
   service: z.literal('core-server'),

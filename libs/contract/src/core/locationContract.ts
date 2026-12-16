@@ -36,12 +36,12 @@ export const LocationFilter = z.object({
 });
 export type LocationFilter = z.infer<typeof LocationFilter>;
 
-export const LocationListQuery = LocationFilter.extend({
+export const LocationQuery = LocationFilter.extend({
   skip: z.number().int().min(0).default(0),
   limit: z.number().int().min(1).max(100).default(20),
   sort: LocationSortSpec.optional(),
 });
-export type LocationListQuery = z.infer<typeof LocationListQuery>;
+export type LocationQuery = z.infer<typeof LocationQuery>;
 
 /** A site filed under an existing contractual location; its contractual name and region come from that location. */
 export const LocationInit = Location.pick({
@@ -93,7 +93,7 @@ export const locationContract = buildContract((c) =>
         e
           .method('GET')
           .summary("List a contract's sites")
-          .prepare((p) => p.query(LocationListQuery).annotate<[query: A]>())
+          .prepare((p) => p.query(LocationQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, z.array(Location))),
     }),
 );

@@ -71,8 +71,8 @@ function UploadTab({ contractId, onReview }: { contractId: string; onReview: (jo
   const [files, setFiles] = useState<File[]>([]);
   const [jobId, setJobId] = useState<string>();
   const [useAi, setUseAi] = useState(false);
-  // Paid, on by default: a free upload may learn tables no template fits.
-  const [autoExtractChosen, setAutoExtract] = useState(true);
+  // Paid, off by default: when chosen, a free upload may learn tables no template fits.
+  const [autoExtractChosen, setAutoExtract] = useState(false);
   const actions = useTenderActions();
   const confirmFallback = useConfirmFallback();
   const ai = useTenderAiSettings();

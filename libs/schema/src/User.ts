@@ -1,7 +1,7 @@
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
-import { RoleAssignment } from './auth/authorization';
+import { RoleAssignment } from './auth/AuthScope';
 
 /** Core-server's application profile, linked to the broker by issuer and account ID subject. */
 export const User = z.object({

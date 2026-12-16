@@ -10,8 +10,8 @@ import { profileAlreadyLinked } from '../errors';
 
 export async function provisionUser(
   client: MongoClient,
-  userRepo: UserRepository,
-  auditEventRepo: AuditEventRepository,
+  userRepository: UserRepository,
+  auditEventRepository: AuditEventRepository,
   input: { authIssuer: string; authSubject: string; authAccountId?: ObjectId | null; name: string },
   {
     recoverExistingAdmin = false,
@@ -38,10 +38,10 @@ export async function provisionUser(
     throw profileAlreadyLinked();
   };
   const create = async (transaction: ClientSession) => {
-    const existing = await userRepo.findOne(identity, { session: transaction });
+    const existing = await userRepository.findOne(identity, { session: transaction });
     if (existing) return recover(existing);
     const id = new ObjectId();
-    const user = await userRepo.create(
+    const user = await userRepository.create(
       {
         _id: id,
         ...identity,
@@ -53,7 +53,7 @@ export async function provisionUser(
       { session: transaction },
     );
     const occurredAt = new Date();
-    await auditEventRepo.create(
+    await auditEventRepository.create(
       {
         schemaVersion: 1,
         service: 'core-server',
@@ -79,7 +79,7 @@ export async function provisionUser(
       recoverExistingAdmin &&
       (error instanceof MongoOrmDuplicationError || (error instanceof MongoServerError && error.code === 11000))
     ) {
-      const existing = await userRepo.findOne(identity);
+      const existing = await userRepository.findOne(identity);
       if (existing) return recover(existing);
     }
     throw error;

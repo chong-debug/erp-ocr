@@ -1,5 +1,5 @@
-import { ACCESS_TOKEN_COOKIE_KEY, authContr } from '@erp-ocr/contract/auth';
-import type { TokenRes } from '@erp-ocr/contract/auth';
+import { ACCESS_TOKEN_COOKIE_KEY, authContract } from '@erp-ocr/contract/auth';
+import type { TokenResponse } from '@erp-ocr/contract/auth';
 import { Controller } from '@jig-software/koa-di';
 import { Inject } from '@jig-software/mini-di';
 import type { Context } from 'koa';
@@ -10,21 +10,21 @@ import { AuthService } from '../providers/AuthService';
 const REFESH_TOKEN_COOKIE_KEY = 'refresh';
 
 export class AuthController extends Controller {
-  @Inject() declare private authServ: AuthService;
+  @Inject() declare private authService: AuthService;
   @Inject() declare private config: AppConfig;
 
   constructor() {
     super();
-    this.implement(authContr, (r) =>
+    this.implement(authContract, (r) =>
       r.handlers({
         localLogin: async (payload, ctx) => {
-          const result = await this.authServ.authenticate(payload, ctx.ip, ctx.state.correlationId);
+          const result = await this.authService.authenticate(payload, ctx.ip, ctx.state.correlationId);
           this.sessionCookies(ctx, result.body, result.refreshToken);
           return result.body;
         },
         refresh: async (ctx) => {
           try {
-            const result = await this.authServ.refresh(
+            const result = await this.authService.refresh(
               ctx.cookies.get(REFESH_TOKEN_COOKIE_KEY),
               ctx.state.correlationId,
             );
@@ -36,14 +36,14 @@ export class AuthController extends Controller {
           }
         },
         logout: async (ctx) => {
-          await this.authServ.logout(ctx.cookies.get(REFESH_TOKEN_COOKIE_KEY), ctx.state.correlationId);
+          await this.authService.logout(ctx.cookies.get(REFESH_TOKEN_COOKIE_KEY), ctx.state.correlationId);
           this.clearCookies(ctx);
         },
       }),
     );
   }
 
-  private sessionCookies(ctx: Context, body: TokenRes, refreshToken: string) {
+  private sessionCookies(ctx: Context, body: TokenResponse, refreshToken: string) {
     this.cookie(
       ctx,
       REFESH_TOKEN_COOKIE_KEY,

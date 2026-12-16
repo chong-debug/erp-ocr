@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import { CountRes } from './count';
+import { CountResponse } from './count';
 
-export const ListPageRes = <T extends z.ZodType>(item: T) =>
+export const ListPageResponse = <T extends z.ZodType>(item: T) =>
   z.object({
     items: z.array(item),
-    total: CountRes,
+    total: CountResponse,
   });

@@ -23,14 +23,14 @@ function latest(templates: readonly TableTemplate[]): TableTemplate[] {
  * template its column headers (`applyKeywords`).
  */
 export class TenderTemplateService {
-  @Inject() declare private tenderTableTemplateRepo: TenderTableTemplateRepository;
+  @Inject() declare private tenderTableTemplateRepository: TenderTableTemplateRepository;
 
   /**
    * The templates a contract's tenders are parsed with: the built-in ones and those approved for the contract or for
    * every contract, each at its highest approved version.
    */
   async usable(contractId: ObjectId): Promise<TableTemplate[]> {
-    const approved = await this.tenderTableTemplateRepo.find({
+    const approved = await this.tenderTableTemplateRepository.find({
       status: 'approved',
       $or: [{ contractId }, { contractId: null }],
     });
@@ -42,7 +42,7 @@ export class TenderTemplateService {
    * already stored for that page section instead of adding another. A template that cannot be parsed with is refused.
    */
   async saveDraft(contractId: ObjectId, body: TableTemplateBody, source: TenderTemplateSource): Promise<TableTemplate> {
-    const existing = await this.tenderTableTemplateRepo.findOne({
+    const existing = await this.tenderTableTemplateRepository.findOne({
       contractId,
       'source.sourceKey': source.sourceKey,
       'source.page': source.page,
@@ -50,7 +50,7 @@ export class TenderTemplateService {
     });
     if (existing) return existing.template;
     const template = this.checked({ ...body, id: `learned-${new ObjectId().toHexString()}`, version: 1 });
-    await this.tenderTableTemplateRepo.create({
+    await this.tenderTableTemplateRepository.create({
       templateId: template.id,
       version: template.version,
       contractId,
@@ -69,10 +69,10 @@ export class TenderTemplateService {
    * uses it for the contract's later tenders. An approved template stays as it is.
    */
   async approveLearned(contractId: ObjectId, templateId: string, version: number): Promise<TableTemplate | null> {
-    const record = await this.tenderTableTemplateRepo.findOne({ templateId, version, contractId });
+    const record = await this.tenderTableTemplateRepository.findOne({ templateId, version, contractId });
     if (!record) return null;
     if (record.status === 'draft') {
-      await this.tenderTableTemplateRepo.persist({ ...record, status: 'approved', approvedAt: new Date() });
+      await this.tenderTableTemplateRepository.persist({ ...record, status: 'approved', approvedAt: new Date() });
     }
     return record.template;
   }

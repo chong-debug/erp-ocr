@@ -1,4 +1,4 @@
-import { systemContr } from '@erp-ocr/contract/shared';
+import { systemContract } from '@erp-ocr/contract/shared';
 import { correlationId, errorHandler, rootAliases } from '@erp-ocr/http';
 import { KOA_APP, KoaApp } from '@jig-software/koa-di';
 import { LC, Lifecycle } from '@jig-software/lifecycle';
@@ -15,7 +15,7 @@ export class App extends Lifecycle {
   declare koaApp: KoaApp;
 
   @Inject()
-  declare private migrationServ: MigrationService;
+  declare private migrationService: MigrationService;
 
   @Inject()
   declare private appConfig: AppConfig;
@@ -23,23 +23,23 @@ export class App extends Lifecycle {
   @Inject()
   declare protected logger: Logger;
 
-  @Inject() declare private tokenServ: TokenService;
+  @Inject() declare private tokenService: TokenService;
 
   override async onStart() {
     // The lifecycle retries failures before starting its HTTP child. No application data is served prematurely.
-    await this.migrationServ.ensureMigrated();
-    await this.tokenServ.ready();
+    await this.migrationService.ensureMigrated();
+    await this.tokenService.ready();
     this.koaApp
       .use(errorHandler(this.logger))
       .use(correlationId())
       .use(async (ctx, next) => {
         if (ctx.path === '/.well-known/jwks.json' && ctx.method === 'GET') {
           ctx.type = 'application/jwk-set+json';
-          ctx.body = await this.tokenServ.jwks();
+          ctx.body = await this.tokenService.jwks();
           return;
         }
         await next();
       })
-      .use(rootAliases(this.appConfig.apiPrefix, systemContr));
+      .use(rootAliases(this.appConfig.apiPrefix, systemContract));
   }
 }

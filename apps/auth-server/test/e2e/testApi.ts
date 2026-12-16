@@ -5,7 +5,7 @@ import { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { BrokerAuthenticatedRes } from '@erp-ocr/contract/auth';
+import type { BrokerAuthenticatedResponse } from '@erp-ocr/contract/auth';
 import { AuthAccountRepository, AuthIdentityRepository, LocalCredentialRepository } from '@erp-ocr/db/auth';
 import { container, Provider, ProviderLike } from '@jig-software/mini-di';
 import { MONGO_CLIENT } from '@jig-software/mongo-di';
@@ -89,7 +89,7 @@ export async function prepareTestApi(
         body: JSON.stringify({ username, password }),
       });
       if (response.status !== 200) throw new Error(`Login failed: ${response.status}`);
-      this.token = ((await response.json()) as BrokerAuthenticatedRes).accessToken;
+      this.token = ((await response.json()) as BrokerAuthenticatedResponse).accessToken;
       return response.headers.get('set-cookie')!.split(';')[0]!;
     },
     fetch(path, init) {

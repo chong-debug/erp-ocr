@@ -12,14 +12,14 @@ import { z } from 'zod';
 import { CoreApiError } from './errors';
 import { OpenRouterBudget } from './openRouter';
 
-export const Fs251JobListQuery = z.object({
+export const Fs251JobQuery = z.object({
   type: z.enum(['in-progress', 'done']),
   contractId: objectId().optional(),
 });
-export type Fs251JobListQuery = z.infer<typeof Fs251JobListQuery>;
+export type Fs251JobQuery = z.infer<typeof Fs251JobQuery>;
 
-export const Fs251RecordListQuery = z.object({ contractId: objectId() });
-export type Fs251RecordListQuery = z.infer<typeof Fs251RecordListQuery>;
+export const Fs251RecordQuery = z.object({ contractId: objectId() });
+export type Fs251RecordQuery = z.infer<typeof Fs251RecordQuery>;
 
 /** `contractualLocation` is required to approve and ignored otherwise. */
 export const Fs251DecisionBody = z.object({
@@ -89,7 +89,7 @@ export const fs251Contract = buildContract((c) =>
           .method('GET')
           .summary('List FS251 jobs, newest first')
           .path('/jobs')
-          .prepare((p) => p.query(Fs251JobListQuery).annotate<[query: A]>())
+          .prepare((p) => p.query(Fs251JobQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, z.array(Fs251JobProgressResult))),
 
       getJobProgress: (e) =>
@@ -113,7 +113,7 @@ export const fs251Contract = buildContract((c) =>
           .method('GET')
           .summary("List a contract's FS251 records, by file name and page")
           .path('/records')
-          .prepare((p) => p.query(Fs251RecordListQuery).annotate<[query: A]>())
+          .prepare((p) => p.query(Fs251RecordQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, z.array(Fs251RecordResult))),
 
       decideRecord: (e) =>
@@ -138,7 +138,7 @@ export const fs251Contract = buildContract((c) =>
           .method('GET')
           .summary("Download a contract's FS251 audit export as JSON")
           .path('/export')
-          .prepare((p) => p.query(Fs251RecordListQuery).annotate<[query: A]>())
+          .prepare((p) => p.query(Fs251RecordQuery).annotate<[query: A]>())
           .parse((p) => p.success.file(200)),
 
       getVisionSettings: (e) =>

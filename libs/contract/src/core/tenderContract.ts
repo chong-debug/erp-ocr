@@ -118,11 +118,11 @@ export const TenderJobPagesResult = z.object({
 });
 export type TenderJobPagesResult = z.infer<typeof TenderJobPagesResult>;
 
-export const TenderJobListQuery = z.object({
+export const TenderJobQuery = z.object({
   type: z.enum(['in-progress', 'done']),
   contractId: objectId().optional(),
 });
-export type TenderJobListQuery = z.infer<typeof TenderJobListQuery>;
+export type TenderJobQuery = z.infer<typeof TenderJobQuery>;
 
 /**
  * Tender PDF extraction into draft contractual locations; follows saferp `tenderContract`.
@@ -199,7 +199,7 @@ export const tenderContract = buildContract((c) =>
           .method('GET')
           .summary('List tender jobs, newest first')
           .path('/jobs')
-          .prepare((p) => p.query(TenderJobListQuery).annotate<[query: A]>())
+          .prepare((p) => p.query(TenderJobQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, z.array(TenderJobProgressResult))),
 
       resumeJob: (e) =>

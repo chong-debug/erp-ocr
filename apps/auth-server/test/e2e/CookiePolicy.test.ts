@@ -1,5 +1,5 @@
 import { ACCESS_TOKEN_COOKIE_KEY } from '@erp-ocr/contract/auth';
-import type { TokenRes } from '@erp-ocr/contract/auth';
+import type { TokenResponse } from '@erp-ocr/contract/auth';
 import { decodeJwt } from 'jose';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
@@ -25,7 +25,7 @@ it('sets host-only Secure cookies with separate API paths and access-token lifet
     body: JSON.stringify({ username: 'admin', password: 'test-password-123' }),
   });
   expect(response.status).toBe(200);
-  const body = (await response.json()) as TokenRes;
+  const body = (await response.json()) as TokenResponse;
   const cookies = response.headers.getSetCookie();
   expect(cookies).toHaveLength(2);
   for (const value of cookies) {

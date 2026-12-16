@@ -1,4 +1,4 @@
-import { systemContr } from '@erp-ocr/contract/shared';
+import { systemContract } from '@erp-ocr/contract/shared';
 import { correlationId, errorHandler, rootAliases } from '@erp-ocr/http';
 import { KOA_APP, KoaApp } from '@jig-software/koa-di';
 import { LC, Lifecycle } from '@jig-software/lifecycle';
@@ -17,10 +17,10 @@ export class App extends Lifecycle {
   declare koaApp: KoaApp;
 
   @Inject()
-  declare private migrationServ: MigrationService;
+  declare private migrationService: MigrationService;
 
   @Inject()
-  declare private runtimeSettingsServ: RuntimeSettingsService;
+  declare private runtimeSettingsService: RuntimeSettingsService;
 
   @Inject()
   declare private appConfig: AppConfig;
@@ -29,12 +29,12 @@ export class App extends Lifecycle {
   declare protected logger: Logger;
 
   @Inject() declare private principalResolver: PrincipalResolver;
-  @Inject() declare private authorizationAuditServ: AuthorizationAuditService;
+  @Inject() declare private authorizationAuditService: AuthorizationAuditService;
 
   override async onStart() {
     // The lifecycle retries failures before starting its HTTP child. No application data is served prematurely.
-    await this.migrationServ.ensureMigrated();
-    await this.runtimeSettingsServ.ensureInitialized(this.appConfig.runtimeSettings);
+    await this.migrationService.ensureMigrated();
+    await this.runtimeSettingsService.ensureInitialized(this.appConfig.runtimeSettings);
     const prefix = this.appConfig.apiPrefix;
     const publicPaths = new Set(['/healthz', '/readyz', `${prefix}/healthz`, `${prefix}/readyz`]);
     this.koaApp
@@ -44,7 +44,7 @@ export class App extends Lifecycle {
         try {
           await next();
         } finally {
-          await this.authorizationAuditServ.record(ctx);
+          await this.authorizationAuditService.record(ctx);
         }
       })
       .use(async (ctx, next) => {
@@ -54,6 +54,6 @@ export class App extends Lifecycle {
         }
         await next();
       })
-      .use(rootAliases(this.appConfig.apiPrefix, systemContr));
+      .use(rootAliases(this.appConfig.apiPrefix, systemContract));
   }
 }

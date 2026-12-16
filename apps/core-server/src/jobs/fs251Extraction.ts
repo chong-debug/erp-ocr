@@ -54,10 +54,10 @@ interface RunState {
  */
 export class Fs251ExtractionHandler {
   @Inject() declare private appConfig: AppConfig;
-  @Inject() declare private fs251JobProgressRepo: Fs251JobProgressRepository;
-  @Inject() declare private fs251RecordRepo: Fs251RecordRepository;
-  @Inject() declare private serviceContractRepo: ServiceContractRepository;
-  @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
+  @Inject() declare private fs251JobProgressRepository: Fs251JobProgressRepository;
+  @Inject() declare private fs251RecordRepository: Fs251RecordRepository;
+  @Inject() declare private serviceContractRepository: ServiceContractRepository;
+  @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
   @Inject() declare private userFileProvider: UserFileProvider;
   @Inject() declare private fs251PageReader: Fs251PageReader;
   @Inject() declare private openRouterService: OpenRouterService;
@@ -65,12 +65,12 @@ export class Fs251ExtractionHandler {
   @Inject() declare protected logger: Logger;
 
   async run(jobId: string, context: Pick<TaskContext, 'signal'>): Promise<void> {
-    const job = await this.fs251JobProgressRepo.findOne({ jobId });
+    const job = await this.fs251JobProgressRepository.findOne({ jobId });
     if (!job || job.status === 'done') return;
     const session = this.fs251PageReader.session();
     try {
       await this.update(jobId, { status: 'processing', currentPhase: 'Starting', errorMessage: null });
-      const contract = await this.serviceContractRepo.findOne({ _id: job.contractId });
+      const contract = await this.serviceContractRepository.findOne({ _id: job.contractId });
       if (!contract) throw new Error('The service contract no longer exists.');
       // Fail before reading anything when the chosen model cannot be used; no paid request is made.
       if (job.mode === 'vision') await this.openRouterService.visionModel(job.visionModel ?? '');
@@ -78,7 +78,7 @@ export class Fs251ExtractionHandler {
         job,
         contractNumber: contract.jobNumber,
         confirmed: !!contract.locationsConfirmedAt,
-        locations: await this.contractualLocationRepo.find({ contract: job.contractId }),
+        locations: await this.contractualLocationRepository.find({ contract: job.contractId }),
         signal: context.signal,
         geocodingFailures: 0,
         pagesProcessed: 0,
@@ -100,7 +100,10 @@ export class Fs251ExtractionHandler {
           await open.close();
         }
       }
-      const recordCount = await this.fs251RecordRepo.count({ contract: job.contractId, file: { $in: job.files } });
+      const recordCount = await this.fs251RecordRepository.count({
+        contract: job.contractId,
+        file: { $in: job.files },
+      });
       await this.update(jobId, {
         status: 'done',
         currentPhase: `Finished ${ordered.length} files. ${
@@ -143,7 +146,7 @@ export class Fs251ExtractionHandler {
   /** Save one page's record, unless that would discard a review or repeat a paid reading. */
   private async readPage(state: RunState, reference: Fs251Record, open: Fs251OpenFile, label: string) {
     const { job } = state;
-    const existing = await this.fs251RecordRepo.findOne({ contract: job.contractId, key: reference.key });
+    const existing = await this.fs251RecordRepository.findOne({ contract: job.contractId, key: reference.key });
     if (existing) {
       if (job.mode === 'local' || existing.decisions.length) return;
       if (existing.vision?.model === job.visionModel && existing.extractionVersion === VISION_EXTRACTION_VERSION)
@@ -178,19 +181,19 @@ export class Fs251ExtractionHandler {
       } else state.geocodingFailures = 0;
     }
     if (record.serial) {
-      const sameSerial = await this.fs251RecordRepo.findOne(
+      const sameSerial = await this.fs251RecordRepository.findOne(
         { contract: job.contractId, serial: record.serial, key: { $ne: record.key } },
         { projection: { _id: 1 } },
       );
       if (sameSerial) record.warnings.push(`Repeated serial number; compare record ${sameSerial._id.toHexString()}`);
     }
     record.match = matchRecord(record, state.locations, state.confirmed);
-    if (existing) await this.fs251RecordRepo.persist(record);
-    else await this.fs251RecordRepo.create(record);
+    if (existing) await this.fs251RecordRepository.persist(record);
+    else await this.fs251RecordRepository.create(record);
   }
 
   private async update(jobId: string, set: Partial<Fs251JobProgress>) {
-    await this.fs251JobProgressRepo.updateOne({ jobId }, { $set: { ...set, updatedAt: new Date() } });
+    await this.fs251JobProgressRepository.updateOne({ jobId }, { $set: { ...set, updatedAt: new Date() } });
   }
 }
 

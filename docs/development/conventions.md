@@ -2,39 +2,30 @@
 
 ## Naming
 
-| Scope                                                    | Convention                                                                                                           | Example                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Schema module filename                                   | Use camelCase.                                                                                                       | `runtimeSettings.ts`                    |
-| Runtime and persisted schema variants                    | When both exist, use `X` for the runtime schema and `XDoc` for the persisted schema, including their inferred types. | `RuntimeSettings`, `RuntimeSettingsDoc` |
-| Persisted schema without a runtime variant               | Use `X` without a `Doc` suffix, including its inferred type.                                                         | `User`                                  |
-| Full API response schema                                 | Use `XRes` for entity `X`.                                                                                           | `UserRes`                               |
-| List query schema                                        | Use `XListQuery` for entity `X`.                                                                                     | `UserListQuery`                         |
-| Module-level constant                                    | Use uppercase letters with underscores between words.                                                                | `DEFAULT_USER_SORT`                     |
-| Reduced list response schema                             | Use `XListRes` for entity `X`.                                                                                       | `UserListRes`                           |
-| Creation schema and inferred type                        | Use `XInit` for entity `X`.                                                                                          | `UserInit`                              |
-| Update schema and inferred type                          | Use `XPatch` for entity `X`.                                                                                         | `UserPatch`                             |
-| Repository instance, property or argument                | Camel-case the type name; replace `Repository` with `Repo`.                                                          | `userRepo: UserRepository`              |
-| Service instance, property or argument                   | Camel-case the type name; replace `Service` with `Serv`.                                                             | `tokenServ: TokenService`               |
-| Project-defined identifier, including configuration keys | Use `URL`, not `Url`.                                                                                                | `baseURL`                               |
-| Timestamp                                                | Use an `At` suffix when natural; omit it if the name already expresses a time boundary.                              | `createdAt`, `validAfter`               |
+Backend code (`libs/schema`, `libs/contract`, `libs/db` and the servers) uses saferp server names, so code ported
+between the two systems reads alike.
 
-### OCR modules follow saferp
+| Item                    | Convention                                                                         | Example                                           |
+| ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Schema and its file     | Name both after the main schema, in PascalCase.                                    | `ContractualLocation` in `ContractualLocation.ts` |
+| Stored-only variant     | Prefix `Stored` when a stored shape wraps a runtime schema.                        | `StoredRuntimeSettings`                           |
+| Create and update input | `XInit` and `XPatch`.                                                              | `UserInit`, `UserPatch`                           |
+| Other request body      | `XBody`.                                                                           | `SharedLoginBody`                                 |
+| List or search query    | `XQuery`.                                                                          | `UserQuery`                                       |
+| Responses               | `XResponse`; `XListResponse` for list rows; `XPageResponse` for a page.            | `UserResponse`, `UserPageResponse`                |
+| Action outcome          | `Result` suffix.                                                                   | `TenderJobProgressResult`                         |
+| Contract                | `xContract` in `xContract.ts`, with saferp's paths and payloads.                   | `tenderContract`                                  |
+| Service or repository   | `XService`, `XProvider` or `XRepository`, injected under its full camel-case name. | `userRepository: UserRepository`                  |
+| Module-level constant   | Upper case with underscores.                                                       | `DEFAULT_USER_SORT`                               |
+| Acronym                 | Keep it upper case, including configuration keys.                                  | `baseURL`                                         |
+| Timestamp               | `At` suffix, unless the name already marks a time boundary.                        | `createdAt`, `validAfter`                         |
 
-Service contracts, contractual locations, tender jobs and user files are ported from the saferp server and dashboard.
-Their code uses saferp names instead of the table above, so both systems read alike:
+### Web client layout
 
-- Schema files are named after the schema, such as `JobProgress.ts`. API result schemas use a `Result` suffix, such
-  as `TenderJobProgressResult`.
-- Contracts are `<name>Contract` in `<name>Contract.ts`, with saferp's endpoint names, paths and payloads.
-- Services are `XProvider` or `XService`, injected under their full camel-case name, such as
-  `tenderJobProgressService`.
-- In the web client, each page lives in `src/app/<feature>/` (`contract`, `contractLocation`, `location`, `tenderUpload`,
-  `fs251Upload`, `fs251Document`) with its table
-  columns in `columns.tsx`. Server clients live in `src/lib/<server>/client.ts`, data hooks in
-  `src/hooks/fetch/use-*.ts` and commands in `src/hooks/actions/use-*-actions.ts`; the hooks use TanStack Query.
-  Shared page parts are in `src/components/`.
-
-Other code keeps the conventions above.
+Each page lives in `src/app/<feature>/` (`contract`, `contractLocation`, `location`, `tenderUpload`, `fs251Upload`,
+`fs251Document`) with its table columns in `columns.tsx`. Server clients live in `src/lib/<server>/client.ts`, data
+hooks in `src/hooks/fetch/use-*.ts` and commands in `src/hooks/actions/use-*-actions.ts`; the hooks use TanStack
+Query. Shared page parts are in `src/components/`.
 
 ## TypeScript and formatting
 
@@ -59,12 +50,12 @@ Other code keeps the conventions above.
 
 ### List pagination
 
-| Style       | Use when                                                                                                                         | Shared response helper                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Cursor list | Large or growing collections traversed sequentially, such as audit streams. Use a deterministic order with a unique tie-breaker. | [ListCursorRes](../../libs/contract/src/shared/listCursor.ts) |
-| Page list   | Bounded collections where consumers need numbered pages, arbitrary page jumps and a total, such as user administration.          | [ListPageRes](../../libs/contract/src/shared/listPage.ts)     |
+| Style       | Use when                                                                                                                         | Shared response helper                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Cursor list | Large or growing collections traversed sequentially, such as audit streams. Use a deterministic order with a unique tie-breaker. | [ListCursorResponse](../../libs/contract/src/shared/listCursor.ts) |
+| Page list   | Bounded collections where consumers need numbered pages, arbitrary page jumps and a total, such as user administration.          | [ListPageResponse](../../libs/contract/src/shared/listPage.ts)     |
 
-- Cursor lists expose a separate count endpoint using the shared [CountRes](../../libs/contract/src/shared/count.ts).
+- Cursor lists expose a separate count endpoint using the shared [CountResponse](../../libs/contract/src/shared/count.ts).
   Use `<collection>/-/count`, reserving `<collection>/:id` for individual records.
   Count all matches for the same search filters and authorization scopes, excluding cursor and limit; share filter
   construction between list and count.

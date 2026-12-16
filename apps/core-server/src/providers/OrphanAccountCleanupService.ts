@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  internalAccountContr,
+  internalAccountContract,
   ORPHAN_ACCOUNT_CLEANUP_HEADER,
   OrphanAccountCleanupContext,
   OrphanAccountCleanupHeader,
-  type AuthAccountRes,
+  type AuthAccountResponse,
 } from '@erp-ocr/contract/auth';
 import { UserRepository } from '@erp-ocr/db/core';
 import { Logger } from '@jig-software/logger';
@@ -33,7 +33,7 @@ export function cleanupCutoff(minAgeHours: number, now = new Date()): Date {
 /** Maintenance-only reconciliation: provisioning must be stopped and drained before deleting selected accounts. */
 export class OrphanAccountCleanupService {
   @Inject() declare private config: AppConfig;
-  @Inject() declare private userRepo: UserRepository;
+  @Inject() declare private userRepository: UserRepository;
   @Inject() declare private logger: Logger;
 
   async preview(minAgeHours = 24): Promise<AccountCleanupRow[]> {
@@ -113,7 +113,7 @@ export class OrphanAccountCleanupService {
     return rows;
   }
 
-  private async inspect(account: AuthAccountRes, cutoff: Date): Promise<AccountCleanupRow> {
+  private async inspect(account: AuthAccountResponse, cutoff: Date): Promise<AccountCleanupRow> {
     const status = (await this.linked(account.accountId))
       ? 'linked'
       : account.createdAt > cutoff
@@ -128,7 +128,7 @@ export class OrphanAccountCleanupService {
   }
 
   private async linked(id: ObjectId): Promise<boolean> {
-    return !!(await this.userRepo.findOne(
+    return !!(await this.userRepository.findOne(
       {
         $or: [
           { authAccountId: id },
@@ -140,9 +140,9 @@ export class OrphanAccountCleanupService {
   }
 
   private async account(
-    client: TRestClient<typeof internalAccountContr>,
+    client: TRestClient<typeof internalAccountContract>,
     id: ObjectId,
-  ): Promise<AuthAccountRes | null> {
+  ): Promise<AuthAccountResponse | null> {
     const dispatcher = client.actions.getAccount.createDispatcher();
     const timeout = setTimeout(() => dispatcher.abort(), 10000);
     const [error, account] = await dispatcher.dispatch(id).finally(() => clearTimeout(timeout));
@@ -157,7 +157,7 @@ export class OrphanAccountCleanupService {
     const serviceKey = this.config.serviceKey;
     if (!serviceKey) throw new Error('Account cleanup requires matching serviceKey configuration.');
     const contextHeader = cleanup ? OrphanAccountCleanupHeader.forward.parse(cleanup) : undefined;
-    return new TRestClient(internalAccountContr, this.config.authServiceURL).use(async (ctx, next) => {
+    return new TRestClient(internalAccountContract, this.config.authServiceURL).use(async (ctx, next) => {
       ctx.request.headers = {
         ...ctx.request.headers,
         'x-service-key': serviceKey,

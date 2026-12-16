@@ -8,13 +8,13 @@ import { AppConfig } from '../../src/config';
 import { prepareTestApi, type TestApi } from './testApi';
 
 let api: TestApi;
-let userRepo: UserRepository;
+let userRepository: UserRepository;
 let authIssuer: string;
 
 beforeAll(async () => {
   api = await prepareTestApi();
   await api.start();
-  userRepo = await container.resolve(UserRepository);
+  userRepository = await container.resolve(UserRepository);
   authIssuer = (await container.resolve(AppConfig)).authIssuer;
 });
 afterAll(() => api?.close());
@@ -23,7 +23,7 @@ it('converges concurrent local retries on one administrator', async () => {
   const input = { authIssuer, authSubject: 'concurrent', name: 'Administrator' };
   const ids = await Promise.all(
     Array.from({ length: 4 }, async () =>
-      provisionUser(api.mongoClient, userRepo, await container.resolve(AuditEventRepository), input, {
+      provisionUser(api.mongoClient, userRepository, await container.resolve(AuditEventRepository), input, {
         recoverExistingAdmin: true,
       }),
     ),
@@ -36,7 +36,7 @@ it.each(['ordinary', 'deactivated', 'scoped', 'renamed'] as const)(
   'refuses to change an existing %s profile on a local retry',
   async (kind) => {
     const input = { authIssuer, authSubject: kind, name: 'Administrator' };
-    const user = await userRepo.create({
+    const user = await userRepository.create({
       ...input,
       name: kind === 'renamed' ? 'Different Name' : input.name,
       status: kind === 'deactivated' ? 'deactivated' : 'active',
@@ -57,13 +57,13 @@ it.each(['ordinary', 'deactivated', 'scoped', 'renamed'] as const)(
         },
       );
     }
-    const before = await userRepo.findOne({ _id: user._id });
+    const before = await userRepository.findOne({ _id: user._id });
     await expect(
-      provisionUser(api.mongoClient, userRepo, await container.resolve(AuditEventRepository), input, {
+      provisionUser(api.mongoClient, userRepository, await container.resolve(AuditEventRepository), input, {
         recoverExistingAdmin: true,
       }),
     ).rejects.toMatchObject({ status: 409, content: { message: expect.stringContaining('will not be changed') } });
-    expect(await userRepo.findOne({ _id: user._id })).toEqual(before);
+    expect(await userRepository.findOne({ _id: user._id })).toEqual(before);
   },
 );
 
@@ -88,7 +88,7 @@ it('rolls profile creation back when the administrative audit insert fails', asy
   await api.db.command({ collMod: 'auditEvents', validator: { $jsonSchema: { required: ['testBlockedField'] } } });
   try {
     await expect(
-      provisionUser(api.mongoClient, userRepo, await container.resolve(AuditEventRepository), {
+      provisionUser(api.mongoClient, userRepository, await container.resolve(AuditEventRepository), {
         authIssuer,
         authSubject: 'must-roll-back',
         name: 'Must roll back',

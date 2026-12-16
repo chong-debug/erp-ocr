@@ -1,4 +1,4 @@
-import type { Fs251JobListQuery } from '@erp-ocr/contract/core';
+import type { Fs251JobQuery } from '@erp-ocr/contract/core';
 import { Fs251JobProgressRepository } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
 import type {
@@ -51,7 +51,7 @@ export class Fs251JobProgressService {
   @Inject() declare private fs251RecordProvider: Fs251RecordProvider;
   @Inject() declare private runtimeSettingsService: RuntimeSettingsService;
   @Inject() declare private openRouterService: OpenRouterService;
-  @Inject() declare private fs251JobProgressRepo: Fs251JobProgressRepository;
+  @Inject() declare private fs251JobProgressRepository: Fs251JobProgressRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
 
   /**
@@ -107,7 +107,7 @@ export class Fs251JobProgressService {
     const jobId = new ObjectId().toHexString();
     const fileNames = new Map(receipts.map((receipt) => [receipt.file.toHexString(), receipt.filename]));
     await this.transact(async (session) => {
-      await this.fs251JobProgressRepo.create(
+      await this.fs251JobProgressRepository.create(
         {
           contractId,
           jobId,
@@ -131,8 +131,8 @@ export class Fs251JobProgressService {
   }
 
   /** Like the tender jobs, every job that is not `done`, failed ones included, is listed as in progress. */
-  async listJobs({ type, contractId }: Fs251JobListQuery): Promise<Fs251JobProgressResult[]> {
-    const jobs = await this.fs251JobProgressRepo.find(
+  async listJobs({ type, contractId }: Fs251JobQuery): Promise<Fs251JobProgressResult[]> {
+    const jobs = await this.fs251JobProgressRepository.find(
       { ...(contractId && { contractId }), status: type === 'done' ? 'done' : { $ne: 'done' } },
       { sort: { createdAt: -1, _id: -1 }, limit: MAX_LISTED_JOBS },
     );
@@ -147,7 +147,7 @@ export class Fs251JobProgressService {
     const job = await this.findOneOrFail(jobId);
     if (job.status !== 'failed') throw conflict('Only failed FS251 jobs can be resumed.');
     return this.transact(async (session) => {
-      const queued = await this.fs251JobProgressRepo.persist(
+      const queued = await this.fs251JobProgressRepository.persist(
         { ...job, status: 'queued', currentPhase: 'Queued', errorMessage: null },
         { session },
       );
@@ -167,7 +167,7 @@ export class Fs251JobProgressService {
   }
 
   private async findOneOrFail(jobId: string): Promise<Fs251JobProgress> {
-    const job = await this.fs251JobProgressRepo.findOne({ jobId });
+    const job = await this.fs251JobProgressRepository.findOne({ jobId });
     if (!job) throw notFound('FS251 job', jobId);
     return job;
   }

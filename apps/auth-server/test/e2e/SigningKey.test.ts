@@ -35,14 +35,14 @@ afterAll(async () => {
 
 describe('persisted broker signing key', () => {
   it('loads the persisted key in a new service instance and verifies old tokens', async () => {
-    const tokenServ = Object.assign(new TokenService(), {
+    const tokenService = Object.assign(new TokenService(), {
       config: {
         keyDirname,
         authIssuer: firstApi.config.authIssuer,
         authAudience: firstApi.config.authAudience,
       } as AppConfig,
     }) as unknown as TokenService;
-    const secondJwks = await tokenServ.jwks();
+    const secondJwks = await tokenService.jwks();
     expect(secondJwks).toEqual(firstJwks);
     const { payload, protectedHeader } = await jwtVerify(accessToken, createLocalJWKSet(secondJwks), {
       issuer: firstApi.config.authIssuer,

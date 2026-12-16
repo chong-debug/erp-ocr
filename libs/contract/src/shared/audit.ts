@@ -19,8 +19,8 @@ export const AuditCountQuery = z.strictObject({
 });
 export type AuditCountQuery = z.infer<typeof AuditCountQuery>;
 
-export const AuditListQuery = AuditCountQuery.extend({
+export const AuditQuery = AuditCountQuery.extend({
   limit: z.number().int().min(1).max(100).default(50),
   cursor: AuditCursor.optional(),
 });
-export type AuditListQuery = z.infer<typeof AuditListQuery>;
+export type AuditQuery = z.infer<typeof AuditQuery>;

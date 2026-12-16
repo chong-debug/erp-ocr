@@ -7,18 +7,18 @@ import { verifyPassword } from './password';
 
 export class LocalAuthProvider {
   readonly id = 'local';
-  @Inject() declare private authIdentityRepo: AuthIdentityRepository;
-  @Inject() declare private authAccountRepo: AuthAccountRepository;
-  @Inject() declare private localCredentialRepo: LocalCredentialRepository;
+  @Inject() declare private authIdentityRepository: AuthIdentityRepository;
+  @Inject() declare private authAccountRepository: AuthAccountRepository;
+  @Inject() declare private localCredentialRepository: LocalCredentialRepository;
 
   async verify(credentials: LocalCredentials): Promise<Pick<AuthIdentity, 'provider' | 'subject'> | null> {
-    const credential = await this.localCredentialRepo.findOne({ username: credentials.username });
+    const credential = await this.localCredentialRepository.findOne({ username: credentials.username });
     const account = credential
-      ? await this.authAccountRepo.findOne({ _id: credential.accountId, status: 'active' })
+      ? await this.authAccountRepository.findOne({ _id: credential.accountId, status: 'active' })
       : null;
     const valid = await verifyPassword(credentials.password, account && credential ? credential.passwordHash : null);
     const identity = account
-      ? await this.authIdentityRepo.findOne({
+      ? await this.authIdentityRepository.findOne({
           provider: this.id,
           subject: credentials.username,
           accountId: account._id,

@@ -1,4 +1,4 @@
-import type { LocationListQuery } from '@erp-ocr/contract/core';
+import type { LocationQuery } from '@erp-ocr/contract/core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
@@ -10,7 +10,7 @@ export const locationKeys = {
   count: (contractId: string, filter: object) => [...locationKeys.all, contractId, 'count', filter] as const,
 };
 
-export type LocationsQuery = Omit<LocationListQuery, 'contract'>;
+export type LocationsQuery = Omit<LocationQuery, 'contract'>;
 
 /** One page of a contract's sites and the number matching the same filter, like the dashboard's `useLocations`. */
 export function useLocations(contractId: string, { skip, limit, sort, ...filter }: LocationsQuery) {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { auditContr, type AuditListQuery } from '@erp-ocr/contract/core';
+import { auditContract, type AuditQuery } from '@erp-ocr/contract/core';
 import { AuditEventRepository } from '@erp-ocr/db/core';
 import type { AuditEvent, UserRolesChangedAuditEvent, RoleAssignment, User } from '@erp-ocr/schema';
 import { container } from '@jig-software/mini-di';
@@ -27,13 +27,13 @@ afterAll(() => api?.close());
 
 const auditClient = () => {
   const address = api.app.koaApp.server.address() as { port: number };
-  return new TRestClient(auditContr, `http://127.0.0.1:${address.port}/api/v1`).use(async (ctx, next) => {
+  return new TRestClient(auditContract, `http://127.0.0.1:${address.port}/api/v1`).use(async (ctx, next) => {
     ctx.request.headers = { ...ctx.request.headers, authorization: `Bearer ${api.token}` };
     await next();
   });
 };
 
-const listAudit = async (query: AuditListQuery) => {
+const listAudit = async (query: AuditQuery) => {
   const [error, page] = await auditClient().actions.listBusinessAudit.createDispatcher().dispatch(query);
   expect(error).toBeFalsy();
   return page!;

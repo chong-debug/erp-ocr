@@ -1,4 +1,4 @@
-import type { TenderJobListQuery, TenderJobPagesResult, TenderRerunBody } from '@erp-ocr/contract/core';
+import type { TenderJobQuery, TenderJobPagesResult, TenderRerunBody } from '@erp-ocr/contract/core';
 import { DraftContractualLocationRepository, TenderJobProgressRepository } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
 import type {
@@ -72,8 +72,8 @@ export class TenderJobProgressService {
   @Inject() declare private tenderAiService: TenderAiService;
   @Inject() declare private tenderKeywordService: TenderKeywordService;
   @Inject() declare private tenderTemplateService: TenderTemplateService;
-  @Inject() declare private tenderJobProgressRepo: TenderJobProgressRepository;
-  @Inject() declare private draftContractualLocationRepo: DraftContractualLocationRepository;
+  @Inject() declare private tenderJobProgressRepository: TenderJobProgressRepository;
+  @Inject() declare private draftContractualLocationRepository: DraftContractualLocationRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
 
   /**
@@ -102,7 +102,7 @@ export class TenderJobProgressService {
     const files = await this.userFileProvider.storePdfs(uploads, 'TenderDocument', submittedBy);
     const jobId = new ObjectId().toHexString();
     await this.transact(async (session) => {
-      await this.tenderJobProgressRepo.create(
+      await this.tenderJobProgressRepository.create(
         {
           ...this.queuedJob(contractId, jobId, submittedBy),
           documentName: files.map((file) => file.filename).join(', '),
@@ -148,7 +148,7 @@ export class TenderJobProgressService {
     );
     const rerunId = new ObjectId().toHexString();
     await this.transact(async (session) => {
-      await this.tenderJobProgressRepo.create(
+      await this.tenderJobProgressRepository.create(
         {
           ...this.queuedJob(earlier.contractId, rerunId, submittedBy),
           documentName: earlier.documentName,
@@ -190,9 +190,9 @@ export class TenderJobProgressService {
    * Like saferp, every job that is not `done` is listed as in progress, except failed paid jobs: they are listed
    * with the finished jobs, where their outcome and cost are reviewed and they can be resumed.
    */
-  async listJobs({ type, contractId }: TenderJobListQuery) {
+  async listJobs({ type, contractId }: TenderJobQuery) {
     const failedPaid = { status: 'failed' as const, 'models.extraction': { $ne: null } };
-    const jobs = await this.tenderJobProgressRepo.find(
+    const jobs = await this.tenderJobProgressRepository.find(
       {
         ...(contractId && { contractId }),
         ...(type === 'done'
@@ -235,7 +235,7 @@ export class TenderJobProgressService {
 
   private requeue(job: JobProgress) {
     return this.transact(async (session) => {
-      const queued = await this.tenderJobProgressRepo.persist(
+      const queued = await this.tenderJobProgressRepository.persist(
         { ...job, status: 'queued', currentPhase: 'Queued', errorMessage: null },
         { session },
       );
@@ -258,7 +258,7 @@ export class TenderJobProgressService {
     await this.findOneOrFail(jobId);
     const locations: DraftContractualLocation[] = [];
     for (const patch of incoming) {
-      const existing = await this.draftContractualLocationRepo.findOne({ _id: patch._id, ocrJobId: jobId });
+      const existing = await this.draftContractualLocationRepository.findOne({ _id: patch._id, ocrJobId: jobId });
       if (!existing) throw notFound('draft location', patch._id.toHexString());
       const {
         contractualCode,
@@ -272,7 +272,7 @@ export class TenderJobProgressService {
         geometry,
       } = patch;
       locations.push(
-        await this.draftContractualLocationRepo.persist({
+        await this.draftContractualLocationRepository.persist({
           ...existing,
           contractualCode,
           contractualName,
@@ -297,7 +297,7 @@ export class TenderJobProgressService {
     if (!drafts.length) throw badRequest('This tender job extracted no locations.');
     await this.transact(async (session) => {
       await this.contractualLocationProvider.replaceWithDrafts(job.contractId, drafts, session);
-      await this.tenderJobProgressRepo.persist({ ...job, adoptedAt: new Date() }, { session });
+      await this.tenderJobProgressRepository.persist({ ...job, adoptedAt: new Date() }, { session });
     });
     return { locations: await this.contractualLocationProvider.find(job.contractId) };
   }
@@ -307,11 +307,14 @@ export class TenderJobProgressService {
     const job = await this.findOneOrFail(jobId);
     if (job.status === 'processing') throw conflict('Wait for the tender job to finish before deleting it.');
     await this.transact(async (session) => {
-      await this.draftContractualLocationRepo.deleteMany({ ocrJobId: jobId }, { session });
-      await this.tenderJobProgressRepo.deleteOne({ jobId }, { session });
+      await this.draftContractualLocationRepository.deleteMany({ ocrJobId: jobId }, { session });
+      await this.tenderJobProgressRepository.deleteOne({ jobId }, { session });
     });
     // Re-runs share their files with the job they started from.
-    const shared = await this.tenderJobProgressRepo.find({ files: { $in: job.files } }, { projection: { files: 1 } });
+    const shared = await this.tenderJobProgressRepository.find(
+      { files: { $in: job.files } },
+      { projection: { files: 1 } },
+    );
     const inUse = new Set(shared.flatMap((other) => other.files.map((file) => file.toHexString())));
     const unused = job.files.filter((file) => !inUse.has(file.toHexString()));
     if (unused.length) await this.userFileProvider.deleteMany(unused);
@@ -319,7 +322,7 @@ export class TenderJobProgressService {
   }
 
   private async findOneOrFail(jobId: string) {
-    const job = await this.tenderJobProgressRepo.findOne({ jobId });
+    const job = await this.tenderJobProgressRepository.findOne({ jobId });
     if (!job) throw notFound('tender job', jobId);
     return job;
   }
@@ -342,7 +345,7 @@ export class TenderJobProgressService {
   }
 
   private drafts(jobId: string) {
-    return this.draftContractualLocationRepo.find({ ocrJobId: jobId }, { sort: { _id: 1 } });
+    return this.draftContractualLocationRepository.find({ ocrJobId: jobId }, { sort: { _id: 1 } });
   }
 
   /** Write the outbox record the core worker turns into a `tender.extract.v1` run; see `jobs/tenderExtraction.ts`. */

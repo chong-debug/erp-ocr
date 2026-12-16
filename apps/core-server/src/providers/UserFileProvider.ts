@@ -51,7 +51,7 @@ export interface CheckedUpload {
 
 /** Uploaded documents: metadata in `userFiles`, bytes in the `userFiles.bucket` GridFS bucket. */
 export class UserFileProvider {
-  @Inject() declare private userFileRepo: UserFileRepository;
+  @Inject() declare private userFileRepository: UserFileRepository;
 
   /**
    * Check every upload is a PDF (or, with `allowImages`, a PNG, JPEG or WebP image) of 50 MB or less, before any is
@@ -84,7 +84,7 @@ export class UserFileProvider {
     const stored: UserFile[] = [];
     for (const { upload, filename, contentType, sha256: hash } of uploads) {
       const metadata = { type, filename, contentType, size: upload.size, sha256: hash, uploadedBy };
-      stored.push(await this.userFileRepo.createAndAttach(metadata, createReadStream(upload.path), { filename }));
+      stored.push(await this.userFileRepository.createAndAttach(metadata, createReadStream(upload.path), { filename }));
     }
     return stored;
   }
@@ -95,11 +95,11 @@ export class UserFileProvider {
   }
 
   find(ids: readonly ObjectId[]): Promise<UserFile[]> {
-    return this.userFileRepo.find({ _id: { $in: [...ids] } });
+    return this.userFileRepository.find({ _id: { $in: [...ids] } });
   }
 
   async findOneOrFail(_id: ObjectId): Promise<UserFile> {
-    const userFile = await this.userFileRepo.findOne({ _id });
+    const userFile = await this.userFileRepository.findOne({ _id });
     if (!userFile) throw notFound('user file', _id.toHexString());
     return userFile;
   }
@@ -107,7 +107,7 @@ export class UserFileProvider {
   /** The stored bytes as a stream, for downloads. */
   async openDownloadStream(_id: ObjectId) {
     const userFile = await this.findOneOrFail(_id);
-    const stream = this.userFileRepo.openDownloadStream(userFile);
+    const stream = this.userFileRepository.openDownloadStream(userFile);
     if (!stream) throw notFound('user file content', _id.toHexString());
     return { userFile, stream };
   }
@@ -121,6 +121,6 @@ export class UserFileProvider {
   }
 
   deleteMany(ids: readonly ObjectId[]) {
-    return this.userFileRepo.deleteMany({ _id: { $in: [...ids] } });
+    return this.userFileRepository.deleteMany({ _id: { $in: [...ids] } });
   }
 }

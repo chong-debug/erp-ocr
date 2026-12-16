@@ -26,6 +26,7 @@ import { openPageSource, type PageSource as RenderedFile } from '../fs251/pageIm
 import { TenderKeywordService } from '../providers/TenderKeywordService';
 import { TenderTemplateService } from '../providers/TenderTemplateService';
 import { UserFileProvider } from '../providers/UserFileProvider';
+import { emailsIn } from '../tender/emails';
 import { extractTender, type TenderModelSteps } from '../tender/extractTender';
 import { type PageText, pdfText } from '../tender/pdfText';
 import { discoverAndExtract, ModelNoResponseError, type TenderModelCaller } from '../tender/tenderAi';
@@ -57,6 +58,9 @@ export interface PageSource {
  * Map a parsed tender row to saferp's draft shape. Department comes from its column or a section heading, category from
  * a heading, and address, Recipients, CC and the default teams from their columns; Full AI reads none of them.
  */
+/** saferp's single group (`DEFAULT_GROUP_ID` in the saferp dashboard); drafts are filed under it. */
+const DEFAULT_GROUP_ID = 'testGroupId';
+
 export function toDraftLocation(
   job: Pick<JobProgress, 'contractId' | 'jobId'>,
   contractNumber: string,
@@ -78,6 +82,7 @@ export function toDraftLocation(
   const mailCc = emailsIn(row.cells?.mailCc, 'CC');
   return {
     _id: new ObjectId(),
+    groupId: DEFAULT_GROUP_ID,
     contractNumber,
     contract: job.contractId,
     contractualCode: row.item,
@@ -86,15 +91,21 @@ export function toDraftLocation(
     region: row.region,
     district: null,
     category: row.category,
-    mailTo: mailTo.emails,
-    mailCc: mailCc.emails,
-    defaultInspectionTeam: row.cells?.defaultInspectionTeam ?? null,
-    defaultEmergencyCallTeam: row.cells?.defaultEmergencyCallTeam ?? null,
+    // saferp links contact and team records; the printed emails and team names stay in `rawData`.
+    mailTo: [],
+    mailCc: [],
+    defaultInspectionTeam: null,
+    defaultEmergencyCallTeam: null,
     address: addressOf(row.cells?.address),
+    addressRecord: [],
     geoAddress: null,
     geoScore: null,
     geometry: null,
+    alsBestMatch: null,
     rawData: {
+      alsBestMatch: null,
+      coordinates: null,
+      geoAddress: null,
       category: row.category,
       department: row.department,
       district: null,
@@ -132,17 +143,6 @@ function addressOf(text: string | undefined): Address {
   };
 }
 
-const EMAIL_CANDIDATE = /[^\s,;:<>()[\]"']+@[^\s,;:<>()[\]"']+/g;
-
-/** The valid email addresses in a printed Recipients or CC cell, with a warning for text that holds none. */
-function emailsIn(text: string | undefined, column: string): { emails: string[]; warnings: string[] } {
-  if (!text) return { emails: [], warnings: [] };
-  const emails = [
-    ...new Set((text.match(EMAIL_CANDIDATE) ?? []).filter((candidate) => z.email().safeParse(candidate).success)),
-  ];
-  return { emails, warnings: emails.length ? [] : [`${column} printed without an email address: ${text}`] };
-}
-
 /** What a run produced, before it is stored. */
 type RunOutcome = Omit<
   TenderJobResult,
@@ -167,12 +167,12 @@ export interface OpenedTender {
  * approved for the contract, and its headers join the keyword list.
  */
 export class TenderExtractionHandler {
-  @Inject() declare private tenderJobProgressRepo: TenderJobProgressRepository;
-  @Inject() declare private serviceContractRepo: ServiceContractRepository;
+  @Inject() declare private tenderJobProgressRepository: TenderJobProgressRepository;
+  @Inject() declare private serviceContractRepository: ServiceContractRepository;
   @Inject() declare private userFileProvider: UserFileProvider;
   @Inject() declare private tenderTemplateService: TenderTemplateService;
   @Inject() declare private tenderKeywordService: TenderKeywordService;
-  @Inject() declare private draftContractualLocationRepo: DraftContractualLocationRepository;
+  @Inject() declare private draftContractualLocationRepository: DraftContractualLocationRepository;
   @Inject() declare private openRouterService: OpenRouterService;
   @Inject() declare protected logger: Logger;
 
@@ -182,16 +182,16 @@ export class TenderExtractionHandler {
    * The files are parsed as one page sequence in upload order, so a table may continue into the next file.
    */
   async run(jobId: string, context: Pick<TaskContext, 'signal'>): Promise<void> {
-    const job = await this.tenderJobProgressRepo.findOne({ jobId });
+    const job = await this.tenderJobProgressRepository.findOne({ jobId });
     // A failed job waits for a user: resuming sets it queued, so only the worker's own retry finds it failed.
     if (!job || job.status === 'done' || job.status === 'failed') return;
     const update = async (set: Partial<JobProgress>) => {
-      await this.tenderJobProgressRepo.updateOne({ jobId }, { $set: { ...set, updatedAt: new Date() } });
+      await this.tenderJobProgressRepository.updateOne({ jobId }, { $set: { ...set, updatedAt: new Date() } });
     };
     let opened: OpenedTender | undefined;
     try {
       await update({ status: 'processing', currentPhase: 'Reading PDF text', errorMessage: null });
-      const contract = await this.serviceContractRepo.findOne({ _id: job.contractId });
+      const contract = await this.serviceContractRepository.findOne({ _id: job.contractId });
       if (!contract) throw new Error('The service contract no longer exists.');
       opened = await openTender(this.userFileProvider, job.files, context.signal);
       const tender = opened;
@@ -239,8 +239,8 @@ export class TenderExtractionHandler {
         outcome = extraction;
       }
       const drafts = outcome.locations.map((row) => toDraftLocation(job, contract.jobNumber, row, tender.sources));
-      await this.draftContractualLocationRepo.deleteMany({ ocrJobId: jobId });
-      if (drafts.length) await this.draftContractualLocationRepo.insertMany(drafts);
+      await this.draftContractualLocationRepository.deleteMany({ ocrJobId: jobId });
+      if (drafts.length) await this.draftContractualLocationRepository.insertMany(drafts);
       await update({
         status: 'done',
         currentPhase: `Saved ${drafts.length} draft locations`,

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { AuditEnvelope, AuditOutcome } from './audit';
-import { AuthAccount } from './auth/account';
+import { AuditEnvelope, AuditOutcome } from './Audit';
+import { AuthAccount } from './auth/AuthAccount';
 
 const AuthEnvelope = AuditEnvelope.extend({
   service: z.literal('auth-server'),

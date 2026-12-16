@@ -19,8 +19,8 @@ beforeAll(async () => {
   );
   await api.seedUser();
   const deactivated = await api.seedUser(undefined, 'deactivated');
-  const userRepo = await container.resolve(UserRepository);
-  await userRepo.persist({ ...deactivated, status: 'deactivated' });
+  const userRepository = await container.resolve(UserRepository);
+  await userRepository.persist({ ...deactivated, status: 'deactivated' });
 });
 afterAll(() => api?.close());
 

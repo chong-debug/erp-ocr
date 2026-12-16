@@ -7,8 +7,8 @@ import { TokenService } from '../providers/TokenService';
 import type { Principal } from './rbac';
 
 export class PrincipalResolver {
-  @Inject() declare private tokenServ: TokenService;
-  @Inject() declare private userRepo: UserRepository;
+  @Inject() declare private tokenService: TokenService;
+  @Inject() declare private userRepository: UserRepository;
 
   async resolve(ctx: Context): Promise<Principal | undefined> {
     // A supplied header always wins, including malformed or invalid credentials.
@@ -19,9 +19,9 @@ export class PrincipalResolver {
           ? ctx.cookies.get(ACCESS_TOKEN_COOKIE_KEY)
           : undefined;
     if (!token) return;
-    const claims = await this.tokenServ.verify(token);
+    const claims = await this.tokenService.verify(token);
     if (!claims) return;
-    const user = await this.userRepo.findOne({
+    const user = await this.userRepository.findOne({
       authIssuer: claims.issuer,
       authSubject: claims.subject,
       status: 'active',

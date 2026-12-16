@@ -98,14 +98,16 @@ export const JobProgress = z.object({
   _id: objectId(),
   contractId: objectId(),
   jobId: z.string(),
-  status: JobProgressStatus,
+  /** saferp stores any status text (it also uses `rejected`); erp-ocr writes `JobProgressStatus` values. */
+  status: z.string(),
   currentPhase: z.string(),
   documentName: z.string(),
   errorMessage: z.string().nullable(),
   pagesProcessed: z.number(),
   totalPages: z.number(),
-  files: z.array(objectId()).min(1).describe('UserFile IDs, in upload order'),
-  result: TenderJobResult.nullable(),
+  // erp-ocr additions, all optional or defaulted so saferp records still parse.
+  files: z.array(objectId()).default([]).describe('UserFile IDs, in upload order'),
+  result: TenderJobResult.nullable().default(null),
   action: TenderJobAction.default('parse'),
   models: TenderJobModels.default({ discovery: null, extraction: null }),
   modelFallback: TenderModelFallback.nullable().default(null),
@@ -115,8 +117,8 @@ export const JobProgress = z.object({
   config: TenderConfig.nullable().default(null),
   /** Physical pages chosen by a person instead of keyword discovery; null to discover them. */
   selectedPages: z.array(z.number().int().positive()).nullable().default(null),
-  adoptedAt: z.date().nullable().describe("Set when this job's drafts replaced the contract's locations"),
-  submittedBy: objectId(),
+  adoptedAt: z.date().nullable().default(null).describe("Set when this job's drafts replaced the contract's locations"),
+  submittedBy: objectId().nullish(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

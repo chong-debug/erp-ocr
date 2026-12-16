@@ -41,12 +41,12 @@ workerMain(async () => {
   );
   const config = await container.resolve(AppConfig);
   const logger = await container.resolve(Logger);
-  const jobServ = await container.resolve(JobService);
+  const jobService = await container.resolve(JobService);
   const migration = await container.resolve(MigrationService);
   const tenderExtraction = await container.resolve(TenderExtractionHandler);
   const fs251Extraction = await container.resolve(Fs251ExtractionHandler);
   const guard = () => migration.ensureMigrated();
-  const client = () => jobServ.get();
+  const client = () => jobService.get();
   const worker = new JobWorker(logger, config.jobs, client, guard, async (worker, client) => {
     await registerAuditRetention(worker, client.db, config.auditRetention, logger);
     registerTenderExtraction(worker, tenderExtraction);
@@ -57,7 +57,7 @@ workerMain(async () => {
     client,
     guard,
     async close() {
-      await jobServ.close();
+      await jobService.close();
       await (await container.resolve<MongoClient>(MONGO_CLIENT())).close();
     },
   };

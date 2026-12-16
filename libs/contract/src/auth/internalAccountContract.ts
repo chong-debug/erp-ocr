@@ -4,12 +4,12 @@ import { objectId } from '@jig-software/zod-bson';
 import { EJSON } from 'bson';
 import { z } from 'zod';
 
-import { ListPageRes } from '../shared/listPage';
+import { ListPageResponse } from '../shared/listPage';
 import { ListQuery } from '../shared/listQuery';
 import { SortSpec } from '../shared/sortSpec';
 import { AuthApiError } from './errors';
 
-export const AuthAccountRes = z.object({
+export const AuthAccountResponse = z.object({
   accountId: objectId(),
   status: z.enum(['active', 'deactivated']),
   username: z.string().optional(),
@@ -17,10 +17,10 @@ export const AuthAccountRes = z.object({
   createdAt: z.date(),
   updatedAt: z.date(),
 });
-export type AuthAccountRes = z.infer<typeof AuthAccountRes>;
+export type AuthAccountResponse = z.infer<typeof AuthAccountResponse>;
 
-export const AuthAccountListRes = AuthAccountRes.omit({ createdAt: true, updatedAt: true });
-export type AuthAccountListRes = z.infer<typeof AuthAccountListRes>;
+export const AuthAccountListResponse = AuthAccountResponse.omit({ createdAt: true, updatedAt: true });
+export type AuthAccountListResponse = z.infer<typeof AuthAccountListResponse>;
 
 export const ACCOUNT_AUDIT_CONTEXT_HEADER = 'x-account-audit-context';
 /** Trusted context for internal account deletion; public core requests never supply their actor. */
@@ -67,25 +67,25 @@ export const LocalAccountCreated = z.object({ accountId: objectId(), operationId
 export const AuthAccountSortSpec = SortSpec(['createdAt', 'status'] as const);
 export const DEFAULT_AUTH_ACCOUNT_SORT = [['createdAt', -1]] as const;
 
-export const AuthAccountListQuery = ListQuery({
+export const AuthAccountQuery = ListQuery({
   status: z.enum(['active', 'deactivated']).optional(),
   sort: AuthAccountSortSpec.optional(),
 });
-export type AuthAccountListQuery = z.infer<typeof AuthAccountListQuery>;
+export type AuthAccountQuery = z.infer<typeof AuthAccountQuery>;
 
-export const AuthAccountPageRes = ListPageRes(AuthAccountListRes);
-export type AuthAccountPageRes = z.infer<typeof AuthAccountPageRes>;
+export const AuthAccountPageResponse = ListPageResponse(AuthAccountListResponse);
+export type AuthAccountPageResponse = z.infer<typeof AuthAccountPageResponse>;
 
 export const AuthAccountLookup = z.strictObject({
   accountIds: z.array(objectId()).min(1).max(100),
 });
 export type AuthAccountLookup = z.infer<typeof AuthAccountLookup>;
 
-export const AuthAccountLookupRes = z.object({ items: z.array(AuthAccountListRes) });
-export type AuthAccountLookupRes = z.infer<typeof AuthAccountLookupRes>;
+export const AuthAccountLookupResponse = z.object({ items: z.array(AuthAccountListResponse) });
+export type AuthAccountLookupResponse = z.infer<typeof AuthAccountLookupResponse>;
 
 /** Trusted service operations; the auth server checks the service key before executing them. */
-export const internalAccountContr = buildContract((c) =>
+export const internalAccountContract = buildContract((c) =>
   c
     .prefix('internal/accounts')
     .parse((p) =>
@@ -101,8 +101,8 @@ export const internalAccountContr = buildContract((c) =>
         e
           .method('GET')
           .path('/')
-          .prepare((p) => p.query(AuthAccountListQuery).annotate<[query: A]>())
-          .parse((p) => p.success.object(200, AuthAccountPageRes)),
+          .prepare((p) => p.query(AuthAccountQuery).annotate<[query: A]>())
+          .parse((p) => p.success.object(200, AuthAccountPageResponse)),
       createLocalAccount: (e) =>
         e
           .method('POST')
@@ -114,19 +114,19 @@ export const internalAccountContr = buildContract((c) =>
           .method('POST')
           .path('/lookup')
           .prepare((p) => p.body.json(AuthAccountLookup).annotate<[query: A]>())
-          .parse((p) => p.success.object(200, AuthAccountLookupRes)),
+          .parse((p) => p.success.object(200, AuthAccountLookupResponse)),
       getAccount: (e) =>
         e
           .method('GET')
           .path('/:_id')
           .prepare((p) => p.param('_id', objectId()).annotate<[_id: A]>())
-          .parse((p) => p.success.object(200, AuthAccountRes)),
+          .parse((p) => p.success.object(200, AuthAccountResponse)),
       updateAccountStatus: (e) =>
         e
           .method('PATCH')
           .path('/:_id/status')
           .prepare((p) => p.param('_id', objectId()).body.json(AuthAccountStatusPatch).annotate<[_id: A, input: A]>())
-          .parse((p) => p.success.object(200, AuthAccountRes)),
+          .parse((p) => p.success.object(200, AuthAccountResponse)),
       deleteAccount: (e) =>
         e
           .method('DELETE')

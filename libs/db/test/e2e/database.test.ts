@@ -86,15 +86,15 @@ describe('repository skeleton', () => {
       schema: Fixture,
       autoTimestamps: { createTimestampKey: 'createdAt', updateTimestampKey: 'updatedAt' },
     });
-    const fixtureRepo = new FixtureRepository();
-    const orm = new MongoORM(db.databaseName, { fixtures: fixtureRepo });
+    const fixtureRepository = new FixtureRepository();
+    const orm = new MongoORM(db.databaseName, { fixtures: fixtureRepository });
     orm.setClient(db.client);
     await orm.initialize();
 
-    const created = await fixtureRepo.create({ value: 'example' });
+    const created = await fixtureRepository.create({ value: 'example' });
     expect(created.createdAt).toBeInstanceOf(Date);
     expect(created.updatedAt).toBeInstanceOf(Date);
-    expect(await fixtureRepo.findOne({ _id: created._id })).toEqual(created);
+    expect(await fixtureRepository.findOne({ _id: created._id })).toEqual(created);
     expect(await isDatabaseEmpty(db)).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import { ObjectId } from 'bson';
 import type { ClientSession, Document, Filter } from 'mongodb';
 import { z } from 'zod';
 
+import { emailsIn } from '../tender/emails';
 import { containsText } from './containsText';
 import { Fs251RecordProvider } from './Fs251RecordProvider';
 import { ServiceContractProvider } from './ServiceContractProvider';
@@ -28,18 +29,18 @@ const GroupPageRow = z.object({ _id: objectId(), locationCount: z.number().int()
  */
 export class ContractualLocationProvider {
   @Inject() declare private serviceContractProvider: ServiceContractProvider;
-  @Inject() declare private serviceContractRepo: ServiceContractRepository;
-  @Inject() declare private contractualLocationRepo: ContractualLocationRepository;
-  @Inject() declare private locationRepo: LocationRepository;
+  @Inject() declare private serviceContractRepository: ServiceContractRepository;
+  @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
+  @Inject() declare private locationRepository: LocationRepository;
   @Inject() declare private fs251RecordProvider: Fs251RecordProvider;
 
   async find(contract: ObjectId) {
     await this.serviceContractProvider.findOneOrFail(contract);
-    return this.contractualLocationRepo.find({ contract }, { sort: { contractualCode: 1, _id: 1 } });
+    return this.contractualLocationRepository.find({ contract }, { sort: { contractualCode: 1, _id: 1 } });
   }
 
   async findOneOrFail(_id: ObjectId) {
-    const location = await this.contractualLocationRepo.findOne({ _id });
+    const location = await this.contractualLocationRepository.findOne({ _id });
     if (!location) throw notFound('contractual location', _id.toHexString());
     return location;
   }
@@ -77,7 +78,7 @@ export class ContractualLocationProvider {
       { $match: filter },
       {
         $lookup: {
-          from: this.locationRepo.collectionName,
+          from: this.locationRepository.collectionName,
           let: { contract: '$contract', contractualCode: '$contractualCode' },
           pipeline: [
             {
@@ -99,12 +100,14 @@ export class ContractualLocationProvider {
       { $project: { _id: 1, locationCount: 1 } },
     ];
     const [totalGroups, rows] = await Promise.all([
-      this.contractualLocationRepo.count(filter),
-      this.contractualLocationRepo.aggregate(pipeline).toArray(),
+      this.contractualLocationRepository.count(filter),
+      this.contractualLocationRepository.aggregate(pipeline).toArray(),
     ]);
     const page = z.array(GroupPageRow).parse(rows);
-    const contractualLocations = await this.contractualLocationRepo.find({ _id: { $in: page.map((row) => row._id) } });
-    const sites = await this.locationRepo.find(
+    const contractualLocations = await this.contractualLocationRepository.find({
+      _id: { $in: page.map((row) => row._id) },
+    });
+    const sites = await this.locationRepository.find(
       { contract, contractualCode: { $in: contractualLocations.map((location) => location.contractualCode) } },
       { sort: { name: 1, _id: 1 } },
     );
@@ -121,7 +124,7 @@ export class ContractualLocationProvider {
   async create({ contract, ...init }: ContractualLocationInit) {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     if (
-      await this.contractualLocationRepo.findOne(
+      await this.contractualLocationRepository.findOne(
         { contract, contractualCode: init.contractualCode },
         // Covered by the { contract, contractualCode } index.
         { projection: { _id: 0, contract: 1 } },
@@ -129,7 +132,7 @@ export class ContractualLocationProvider {
     ) {
       throw conflict(`Contractual location ${init.contractualCode} already exists.`);
     }
-    const location = await this.contractualLocationRepo.create({
+    const location = await this.contractualLocationRepository.create({
       _id: new ObjectId(),
       contract,
       ...init,
@@ -138,14 +141,14 @@ export class ContractualLocationProvider {
       sourcePage: null,
       warnings: [],
     });
-    await this.serviceContractRepo.persist({ ...serviceContract, locationsConfirmedAt: null });
+    await this.serviceContractRepository.persist({ ...serviceContract, locationsConfirmedAt: null });
     return location;
   }
 
   /** A changed name or code can change FS251 matches, so the contract's records are matched again. */
   async update(_id: ObjectId, patch: ContractualLocationPatch) {
     const location = await this.findOneOrFail(_id);
-    const updated = await this.contractualLocationRepo.persist({ ...location, ...patch });
+    const updated = await this.contractualLocationRepository.persist({ ...location, ...patch });
     await this.fs251RecordProvider.rematch(location.contract);
     return updated;
   }
@@ -163,27 +166,28 @@ export class ContractualLocationProvider {
       address: draft.address,
       region: draft.region,
       geometry: draft.geometry,
-      mailTo: draft.mailTo,
-      mailCc: draft.mailCc,
-      defaultInspectionTeam: draft.defaultInspectionTeam ?? null,
-      defaultEmergencyCallTeam: draft.defaultEmergencyCallTeam ?? null,
-      ocrJobId: draft.ocrJobId,
+      // OCR supplies what the tender printed; the contractual location stores it in its own shape.
+      mailTo: emailsIn(draft.rawData.mailTo ?? undefined, 'Recipients').emails,
+      mailCc: emailsIn(draft.rawData.mailCc ?? undefined, 'CC').emails,
+      defaultInspectionTeam: draft.rawData.defaultInspectionTeam ?? null,
+      defaultEmergencyCallTeam: draft.rawData.defaultEmergencyCallTeam ?? null,
+      ocrJobId: draft.ocrJobId ?? null,
       sourcePage: draft.sourcePage,
-      warnings: draft.warnings,
+      warnings: draft.warnings ?? [],
       createdAt: now,
       updatedAt: now,
     }));
-    await this.contractualLocationRepo.deleteMany({ contract }, { session });
-    await this.contractualLocationRepo.insertMany(locations, { session });
-    await this.serviceContractRepo.persist({ ...serviceContract, locationsConfirmedAt: null }, { session });
+    await this.contractualLocationRepository.deleteMany({ contract }, { session });
+    await this.contractualLocationRepository.insertMany(locations, { session });
+    await this.serviceContractRepository.persist({ ...serviceContract, locationsConfirmedAt: null }, { session });
   }
 
   async confirm(contract: ObjectId) {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
-    if (!(await this.contractualLocationRepo.findOne({ contract }, { projection: { _id: 1 } }))) {
+    if (!(await this.contractualLocationRepository.findOne({ contract }, { projection: { _id: 1 } }))) {
       throw badRequest('Adopt a tender location list before confirming it.');
     }
-    await this.serviceContractRepo.persist({ ...serviceContract, locationsConfirmedAt: new Date() });
+    await this.serviceContractRepository.persist({ ...serviceContract, locationsConfirmedAt: new Date() });
     // Automatic acceptance needs a confirmed list, so confirming matches the FS251 records again.
     await this.fs251RecordProvider.rematch(contract);
     return { success: true };

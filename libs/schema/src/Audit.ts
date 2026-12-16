@@ -1,7 +1,7 @@
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
-import { Scope } from './auth/authorization';
+import { Scope } from './auth/AuthScope';
 
 export const AuditActor = z.discriminatedUnion('kind', [
   z.strictObject({

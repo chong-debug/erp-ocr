@@ -1,4 +1,4 @@
-import { internalAuditContr } from '@erp-ocr/contract/auth';
+import { internalAuditContract } from '@erp-ocr/contract/auth';
 import { Controller } from '@jig-software/koa-di';
 import { Inject } from '@jig-software/mini-di';
 
@@ -8,15 +8,15 @@ import { AuthAuditService } from '../providers/AuthAuditService';
 
 export class InternalAuditController extends Controller {
   @Inject() declare private config: AppConfig;
-  @Inject() declare private authAuditServ: AuthAuditService;
+  @Inject() declare private authAuditService: AuthAuditService;
 
   constructor() {
     super();
     const serviceKey = requireServiceKey(() => this.config.serviceKey);
-    this.implement(internalAuditContr, (r) =>
+    this.implement(internalAuditContract, (r) =>
       r.handlers({
-        listAuthAudit: { middlewares: [serviceKey], handler: (query) => this.authAuditServ.list(query) },
-        countAuthAudit: { middlewares: [serviceKey], handler: (query) => this.authAuditServ.count(query) },
+        listAuthAudit: { middlewares: [serviceKey], handler: (query) => this.authAuditService.list(query) },
+        countAuthAudit: { middlewares: [serviceKey], handler: (query) => this.authAuditService.count(query) },
       }),
     );
   }

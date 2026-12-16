@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { AuditEnvelope, AuditOutcome } from './audit';
-import { Scope } from './auth/authorization';
-import { Permission } from './permission';
+import { AuditEnvelope, AuditOutcome } from './Audit';
+import { Scope } from './auth/AuthScope';
+import { Permission } from './Permission';
 
 export const AuthorizationDeniedAuditEvent = AuditEnvelope.extend({
   service: z.literal('core-server'),

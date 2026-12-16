@@ -19,10 +19,10 @@ import { hashPassword, verifyPassword } from './password';
 
 export async function provisionLocalAccount(
   client: MongoClient,
-  authAccountRepo: AuthAccountRepository,
-  authIdentityRepo: AuthIdentityRepository,
-  localCredentialRepo: LocalCredentialRepository,
-  authAuditEventRepo: AuthAuditEventRepository,
+  authAccountRepository: AuthAccountRepository,
+  authIdentityRepository: AuthIdentityRepository,
+  localCredentialRepository: LocalCredentialRepository,
+  authAuditEventRepository: AuthAuditEventRepository,
   input: InternalLocalAccountInit & { passwordMinLength: number },
 ) {
   if (!/^[A-Za-z0-9._-]{3,100}$/.test(input.username))
@@ -34,9 +34,9 @@ export async function provisionLocalAccount(
     actor: { kind: 'system' as const, name: 'internal-account-api' },
   };
   const recover = async () => {
-    const account = await authAccountRepo.findOne({ creationRequestId: input.requestId });
+    const account = await authAccountRepository.findOne({ creationRequestId: input.requestId });
     if (!account) return null;
-    const credential = await localCredentialRepo.findOne({ accountId: account._id, username: input.username });
+    const credential = await localCredentialRepository.findOne({ accountId: account._id, username: input.username });
     if (!credential || !(await verifyPassword(input.password, credential.passwordHash)))
       throw provisioningRequestConflict();
     return { accountId: account._id, operationId: account.creationOperationId ?? context.operationId };
@@ -48,12 +48,12 @@ export async function provisionLocalAccount(
   try {
     await client.withSession((session) =>
       session.withTransaction(async () => {
-        const existing = await authIdentityRepo.findOne(
+        const existing = await authIdentityRepository.findOne(
           { provider: 'local', subject: input.username },
           { projection: { _id: 0, provider: 1, subject: 1 }, session },
         );
         if (existing) throw localAccountExists();
-        await authAccountRepo.create(
+        await authAccountRepository.create(
           {
             _id: accountId,
             status: 'active',
@@ -62,10 +62,10 @@ export async function provisionLocalAccount(
           },
           { session },
         );
-        await authIdentityRepo.create({ provider: 'local', subject: input.username, accountId }, { session });
-        await localCredentialRepo.create({ accountId, username: input.username, passwordHash }, { session });
+        await authIdentityRepository.create({ provider: 'local', subject: input.username, accountId }, { session });
+        await localCredentialRepository.create({ accountId, username: input.username, passwordHash }, { session });
         const occurredAt = new Date();
-        await authAuditEventRepo.create(
+        await authAuditEventRepository.create(
           {
             schemaVersion: 1,
             service: 'auth-server',

@@ -183,7 +183,7 @@ describe('draft locations', () => {
       new Map([[1, { file, page: 1 }]]),
     );
 
-  it('fill the address, teams and the email addresses of Recipients and CC', () => {
+  it('fill the address and keep the printed Recipients, CC and teams in the raw row', () => {
     const draft = draftOf({
       address: '1 Kwai Chung Road 葵涌道1號',
       mailTo: 'kc@example.com; Ops <ops@example.com>',
@@ -193,21 +193,24 @@ describe('draft locations', () => {
     });
     expect(draft).toMatchObject({
       address: { address1: '1 Kwai Chung Road', chiAddress1: '葵涌道1號' },
-      mailTo: ['kc@example.com', 'ops@example.com'],
-      mailCc: ['kc@example.com'],
-      defaultInspectionTeam: 'Team A',
-      defaultEmergencyCallTeam: 'Night Team',
+      // saferp contact and team IDs; erp-ocr has none to link.
+      mailTo: [],
+      mailCc: [],
+      defaultInspectionTeam: null,
+      defaultEmergencyCallTeam: null,
       warnings: [],
     });
     expect(draft.rawData).toMatchObject({
       address: '1 Kwai Chung Road 葵涌道1號',
       mailTo: 'kc@example.com; Ops <ops@example.com>',
+      mailCc: 'kc@example.com',
+      defaultInspectionTeam: 'Team A',
+      defaultEmergencyCallTeam: 'Night Team',
     });
   });
 
   it('warn when a Recipients cell holds no email address', () => {
     const draft = draftOf({ mailTo: 'Depot office' });
-    expect(draft.mailTo).toEqual([]);
     expect(draft.warnings).toEqual(['Recipients printed without an email address: Depot office']);
   });
 });

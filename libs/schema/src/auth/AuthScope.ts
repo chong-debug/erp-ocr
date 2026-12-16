@@ -1,7 +1,7 @@
 import type { ObjectId } from 'bson';
 import { z } from 'zod';
 
-import { Role } from '../role';
+import { Role } from '../Role';
 
 /** Canonical string identity for scopes backed by a MongoDB ObjectId. */
 export const objectIdScopeId = (id: ObjectId): string => id.toHexString();

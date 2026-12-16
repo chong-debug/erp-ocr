@@ -1,4 +1,4 @@
-import { ReadyRes, systemContr } from '@erp-ocr/contract/shared';
+import { ReadyResponse, systemContract } from '@erp-ocr/contract/shared';
 import { health } from '@erp-ocr/http';
 import { Controller } from '@jig-software/koa-di';
 import { Logger } from '@jig-software/logger';
@@ -17,7 +17,7 @@ export class SystemController extends Controller {
   constructor() {
     super();
     this.logger.setTag(this.constructor.name);
-    this.implement(systemContr, (r) =>
+    this.implement(systemContract, (r) =>
       r.handlers({
         checkHealth: health,
         checkReady: async () => {
@@ -27,9 +27,9 @@ export class SystemController extends Controller {
             .then(() => 'up' as const)
             .catch(() => 'down' as const);
           if (mongo === 'down') {
-            throw new ServerHttpException<Record<number, ReadyRes>>(503, { status: 'degraded', mongo });
+            throw new ServerHttpException<Record<number, ReadyResponse>>(503, { status: 'degraded', mongo });
           }
-          return { status: 'ok', mongo } satisfies ReadyRes;
+          return { status: 'ok', mongo } satisfies ReadyResponse;
         },
       }),
     );

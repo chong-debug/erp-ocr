@@ -1,4 +1,4 @@
-import { authContr, type TokenRes } from '@erp-ocr/contract/auth';
+import { authContract, type TokenResponse } from '@erp-ocr/contract/auth';
 import { buildTRestClients, type Interceptor } from '@jig-software/trest-client';
 import { atom } from 'jotai';
 
@@ -6,7 +6,7 @@ import { BASE } from '../../api/base';
 import { store } from '../../stores/store';
 
 /** auth-server routes; Vite and the production site send `/api/v1/auth` to the auth server. */
-export const authClient = buildTRestClients({ auth: authContr }, (c) => c.baseUrl(BASE));
+export const authClient = buildTRestClients({ auth: authContract }, (c) => c.baseUrl(BASE));
 
 export interface AccessToken {
   accessToken: string;
@@ -23,7 +23,7 @@ export const tokenAtom = atom<AccessToken | undefined>(undefined);
 /** Renew this long before expiry so a request never leaves with a token about to lapse. */
 const EXPIRY_MARGIN_MS = 30_000;
 
-const toAccessToken = (res: TokenRes): AccessToken => ({
+const toAccessToken = (res: TokenResponse): AccessToken => ({
   accessToken: res.accessToken,
   expiresAt: Date.now() + res.expiresIn * 1000,
 });
@@ -33,7 +33,7 @@ let refreshing: Promise<AccessToken | undefined> | undefined;
 let signedOut = false;
 
 /** Keep the token from a login or refresh response. */
-export function setSession(res: TokenRes) {
+export function setSession(res: TokenResponse) {
   signedOut = false;
   store.set(tokenAtom, toAccessToken(res));
 }

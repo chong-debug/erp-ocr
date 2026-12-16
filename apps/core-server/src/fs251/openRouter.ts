@@ -213,9 +213,9 @@ export function responseCacheId(request: StructuredRequest<unknown>): string {
  */
 export class OpenRouterService {
   @Inject() declare private appConfig: AppConfig;
-  @Inject() declare private openRouterChargeRepo: OpenRouterChargeRepository;
-  @Inject() declare private openRouterBudgetLockRepo: OpenRouterBudgetLockRepository;
-  @Inject() declare private openRouterResponseRepo: OpenRouterResponseRepository;
+  @Inject() declare private openRouterChargeRepository: OpenRouterChargeRepository;
+  @Inject() declare private openRouterBudgetLockRepository: OpenRouterBudgetLockRepository;
+  @Inject() declare private openRouterResponseRepository: OpenRouterResponseRepository;
   @Inject(MONGO_CLIENT()) declare private client: MongoClient;
   private catalog?: { models: ModelInfo[]; at: number };
 
@@ -305,7 +305,7 @@ export class OpenRouterService {
 
   /** Settled costs and unsettled reservations of this key. */
   private async ledger(keyId: string) {
-    const charges = await this.openRouterChargeRepo.find({ keyId });
+    const charges = await this.openRouterChargeRepository.find({ keyId });
     let settled = 0;
     let pending = 0;
     for (const charge of charges) {
@@ -375,12 +375,12 @@ export class OpenRouterService {
     const _id = new ObjectId();
     await this.client.withSession((session) =>
       session.withTransaction(async () => {
-        await this.openRouterBudgetLockRepo.updateOne(
+        await this.openRouterBudgetLockRepository.updateOne(
           { _id: keyId },
           { $inc: { reservations: 1 } },
           { upsert: true, session },
         );
-        const overrun = await this.openRouterChargeRepo.findOne(
+        const overrun = await this.openRouterChargeRepository.findOne(
           { keyId, $expr: { $gt: ['$actual', { $add: ['$reserved', 0.00000001] }] } },
           { session, projection: { _id: 1 } },
         );
@@ -389,12 +389,12 @@ export class OpenRouterService {
             'A charge exceeded its reservation. Review the OpenRouter ledger before further paid calls.',
           );
         }
-        const unsettled = await this.openRouterChargeRepo.find({ keyId, actual: null }, { session });
+        const unsettled = await this.openRouterChargeRepository.find({ keyId, actual: null }, { session });
         const pending = unsettled.reduce((sum, charge) => sum + charge.reserved, 0);
         if (funds !== null && funds - pending < amount) {
           throw new OpenRouterError('Remaining API key budget cannot cover the conservative request bound.');
         }
-        await this.openRouterChargeRepo.create(
+        await this.openRouterChargeRepository.create(
           { _id, keyId, reserved: amount, actual: null, status: 'reserved', generationId: null, ...detail },
           { session },
         );
@@ -426,9 +426,9 @@ export class OpenRouterService {
       }
     }
     const verified = Number.isFinite(cost) && cost >= 0;
-    const charge = await this.openRouterChargeRepo.findOne({ _id: chargeId });
+    const charge = await this.openRouterChargeRepository.findOne({ _id: chargeId });
     if (!charge) return;
-    await this.openRouterChargeRepo.persist({
+    await this.openRouterChargeRepository.persist({
       ...charge,
       actual: verified ? cost : null,
       status: verified ? 'settled' : 'cost_unverified',
@@ -449,7 +449,7 @@ export class OpenRouterService {
   async structuredCall<T>(request: StructuredRequest<T>): Promise<{ output: T; raw: JsonValue; cached: boolean }> {
     const cacheId = request.cacheKey === undefined ? null : responseCacheId(request);
     if (cacheId) {
-      const hit = await this.openRouterResponseRepo.findOne({ _id: cacheId });
+      const hit = await this.openRouterResponseRepository.findOne({ _id: cacheId });
       const output = hit && request.schema.safeParse(hit.output);
       if (hit && output?.success) return { output: output.data, raw: hit.raw, cached: true };
     }
@@ -547,7 +547,7 @@ export class OpenRouterService {
     if (cacheId) {
       const stored = JsonValue.safeParse(output);
       if (stored.success) {
-        await this.openRouterResponseRepo.updateOne(
+        await this.openRouterResponseRepository.updateOne(
           { _id: cacheId },
           {
             $set: { model: model.id, stage: request.stage, output: stored.data, raw, updatedAt: new Date() },
