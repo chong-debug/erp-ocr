@@ -4,7 +4,7 @@ import {
   Fs251RecordRepository,
   ServiceContractRepository,
 } from '@erp-ocr/db/core';
-import type { JobWorker, Task, TaskContext } from '@erp-ocr/jobs';
+import { type JobWorker, JobTimeoutError, type Task, type TaskContext } from '@erp-ocr/jobs';
 import {
   type Fs251JobProgress,
   type Fs251Record,
@@ -35,6 +35,12 @@ export const fs251ExtractionTask: Task<{ jobId: string }> = {
   name: 'fs251.extract.v1',
   schema: z.strictObject({ jobId: z.string().min(1).max(64) }),
 };
+
+/**
+ * How long one run may take. A vision page takes up to the model's 180 s, and a job reads up to 100 files; a run past
+ * this fails, and resuming it continues: pages already read are kept and not paid for again.
+ */
+export const FS251_EXTRACTION_TIMEOUT_MS = 60 * 60_000;
 
 /** After this many address lookups fail in a row, the rest of the job skips the service. */
 const MAX_GEOCODING_FAILURES = 3;
@@ -125,10 +131,15 @@ export class Fs251ExtractionHandler {
         recordCount,
       });
     } catch (error) {
-      // Cancellation retries through the worker; other failures stay failed until a user resumes the job.
-      if (context.signal.aborted) throw error;
+      // A worker shutdown retries through the worker. A run past its time limit fails like any other failure, so it
+      // waits for a user to resume it instead of being retried, and paid, without asking.
+      const timedOut = context.signal.reason instanceof JobTimeoutError;
+      if (context.signal.aborted && !timedOut) throw error;
       this.logger.warn('FS251 extraction failed.', { jobId, ...errorFields(error) });
-      await this.update(jobId, { status: 'failed', currentPhase: 'Failed', errorMessage: message(error) });
+      const errorMessage = timedOut
+        ? `The run took longer than ${FS251_EXTRACTION_TIMEOUT_MS / 60_000} minutes. Resume it to continue; pages already read are kept.`
+        : message(error);
+      await this.update(jobId, { status: 'failed', currentPhase: 'Failed', errorMessage });
     } finally {
       await session.close();
     }
@@ -166,7 +177,8 @@ export class Fs251ExtractionHandler {
     const { job } = state;
     const existing = await this.fs251RecordRepository.findOne({ contract: job.contractId, key: reference.key });
     if (existing) {
-      if (existing.decisions.length) return;
+      // A person's decision or correction is never overwritten by a later reading.
+      if (existing.decisions.length || existing.corrections?.length) return;
       // A local job reads a page again only to apply a newer local reading, never over a vision reading.
       if (job.mode === 'local' && (existing.vision || existing.extractionVersion === REFERENCE_EXTRACTION_VERSION))
         return;
@@ -235,5 +247,8 @@ export class Fs251ExtractionHandler {
 }
 
 export function registerFs251Extraction(worker: JobWorker, handler: Fs251ExtractionHandler): void {
-  worker.define(fs251ExtractionTask, (payload, context) => handler.run(payload.jobId, context));
+  worker.define(fs251ExtractionTask, (payload, context) => handler.run(payload.jobId, context), {
+    timeoutMS: FS251_EXTRACTION_TIMEOUT_MS,
+    lockLifetimeMS: FS251_EXTRACTION_TIMEOUT_MS + 5 * 60_000,
+  });
 }

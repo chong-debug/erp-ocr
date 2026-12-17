@@ -13,8 +13,8 @@ msgid "Bulk update ({0})"
 msgstr "批量更新（{0}）"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
-msgid "Location type"
-msgstr "地點類型"
+#~ msgid "Location type"
+#~ msgstr "地點類型"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Updated {updated} contractual location(s)."
@@ -37,8 +37,8 @@ msgid "Contractual name"
 msgstr "合約地點名稱"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
-msgid "Location name"
-msgstr "地點名稱"
+#~ msgid "Location name"
+#~ msgstr "地點名稱"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Add contractual location"
@@ -48,10 +48,20 @@ msgstr "新增合約地點"
 msgid "No locations filed here yet."
 msgstr "此處尚未有地點。"
 
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location name"
+msgstr "地點名稱"
+
 #. placeholder {0}: selection.size
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "{0} selected"
 msgstr "已選取 {0} 項"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location code"
+msgstr "地點代碼"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Confirming marks the list final so FS251 matching can start."
@@ -72,6 +82,16 @@ msgstr "列表已確認"
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Try again"
 msgstr "再試一次"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location name (Chinese)"
+msgstr "地點名稱（中文）"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Type"
+msgstr "類別"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "{totalGroups} contractual location(s)"

@@ -2,6 +2,7 @@ import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
 import { Fs251VisionResponse } from './Fs251VisionResponse';
+import { LocationType } from './Location';
 
 const QuarterTurn = z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]);
 
@@ -118,9 +119,26 @@ export const Fs251Decision = z.object({
   note: z.string().max(2000),
   decidedBy: objectId(),
   decidedAt: z.date(),
-  locationsConfirmedAt: z.date(),
+  /** The confirmation of the location list the decision was made under; null before the list was ever confirmed. */
+  locationsConfirmedAt: z.date().nullable(),
+  /** An approval's 類別, the `type` of the sublocation it files; absent on decisions made before it was asked. */
+  type: LocationType.nullable().optional(),
 });
 export type Fs251Decision = z.infer<typeof Fs251Decision>;
+
+/** The scanned fields a person can correct: saferp `Fs251Location.serialNumber`, `clientName` and `address`. */
+export const Fs251CorrectedField = z.enum(['serial', 'client', 'premises', 'companyName']);
+export type Fs251CorrectedField = z.infer<typeof Fs251CorrectedField>;
+
+/** A person's correction of one scanned field; `from` keeps the value it replaced. */
+export const Fs251Correction = z.object({
+  field: Fs251CorrectedField,
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+  correctedBy: objectId(),
+  correctedAt: z.date(),
+});
+export type Fs251Correction = z.infer<typeof Fs251Correction>;
 
 /** The vision model's reading of the page, with the provider's raw answer for audit. */
 export const Fs251Vision = z.object({
@@ -163,9 +181,12 @@ export const Fs251Record = z.object({
   match: Fs251Match.nullable(),
   /** Every review decision, oldest first; the last one counts. */
   decisions: z.array(Fs251Decision).default([]),
+  /** Corrections of the scanned fields, oldest first. A corrected record is not read again by a later job. */
+  // Optional: records read before corrections existed are stored without the field, and reads apply no defaults.
+  corrections: z.array(Fs251Correction).optional(),
   /**
-   * The site (sublocation) the record is filed under while its match is accepted, found or created by its premises
-   * as saferp's `mergeFs251WithContractualLocation` does; null otherwise.
+   * The site the record is filed under while its match is accepted: its address, found or created as saferp's
+   * `mergeFs251WithContractualLocation` does; null otherwise.
    */
   location: objectId().nullable().default(null),
   createdAt: z.date(),
@@ -191,6 +212,7 @@ export type Fs251RecordStatus = z.infer<typeof Fs251RecordStatus>;
 /** A record as listed: without its page text and raw provider answer, with its derived standing. */
 export const Fs251RecordResult = Fs251Record.omit({ extractedText: true, vision: true }).extend({
   visionModel: z.string().nullable(),
+  corrections: z.array(Fs251Correction),
   /** Set when a newer upload with the same file name replaced this record's file. */
   superseded: z.boolean(),
   status: Fs251RecordStatus,
@@ -198,14 +220,21 @@ export const Fs251RecordResult = Fs251Record.omit({ extractedText: true, vision:
   acceptedLocationId: objectId().nullable(),
   /** The latest decision was made on an earlier confirmation of the location list. */
   decisionStale: z.boolean(),
-  /** saferp `Fs251Location.companyName`: the contractor that signed the certificate, as the vision model read it. */
+  /**
+   * saferp `Fs251Location.companyName`: the registered contractor, as corrected or as the vision model read it; empty
+   * when the form's contractor box only repeats the authorized signatory.
+   */
   companyName: z.string().nullable(),
+  /** The person who signed the certificate for the contractor, as the vision model read it. */
+  authorizedSignatory: z.string().nullable(),
   /** saferp `Fs251Location.date`: the signing date as printed. */
   date: z.string().nullable(),
   /** saferp `Fs251Location.geoAddress`: the address lookup's selected address for the current premises. */
   geoAddress: z.string().nullable(),
-  /** The sublocation name the record is filed, or would be filed, under. */
-  sublocationName: z.string(),
+  /** The 類別 the scan's Part 1 codes suggest for the record's sublocation, if any. */
+  suggestedType: LocationType.nullable(),
+  /** The 類別 of the sublocation the record is filed under. */
+  locationType: LocationType.nullable(),
   /** saferp attachment list fields of the site the record is filed under: its name, address and contractual location. */
   locationCode: z.string().nullable(),
   locationName: z.string().nullable(),

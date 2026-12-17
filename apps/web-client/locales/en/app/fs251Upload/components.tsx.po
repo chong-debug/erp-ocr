@@ -12,13 +12,17 @@ msgid "Choose…"
 msgstr "Choose…"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Approving files its address as a sublocation of the chosen contractual location."
+msgstr "Approving files its address as a sublocation of the chosen contractual location."
+
+#: src/app/fs251Upload/components.tsx
 msgid "Candidates"
 msgstr "Candidates"
 
 #. placeholder {0}: record.sublocationName
 #: src/app/fs251Upload/components.tsx
-msgid "Approving files it under the sublocation “{0}”, or a site with a similar name."
-msgstr "Approving files it under the sublocation “{0}”, or a site with a similar name."
+#~ msgid "Approving files it under the sublocation “{0}”, or a site with a similar name."
+#~ msgstr "Approving files it under the sublocation “{0}”, or a site with a similar name."
 
 #: src/app/fs251Upload/components.tsx
 msgid "Refresh key budget"
@@ -37,6 +41,10 @@ msgstr "{0} / {1} pages"
 #: src/app/fs251Upload/components.tsx
 msgid "Reads serial, client and premises. Without it, only free local OCR runs."
 msgstr "Reads serial, client and premises. Without it, only free local OCR runs."
+
+#: src/app/fs251Upload/components.tsx
+#~ msgid "Approving files its address under the chosen contractual location."
+#~ msgstr "Approving files its address under the chosen contractual location."
 
 #: src/app/fs251Upload/components.tsx
 msgid "The last decision was made before the list was confirmed again."
@@ -59,12 +67,37 @@ msgid "Review FS251 record"
 msgstr "Review FS251 record"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Sublocation type"
+msgstr "Sublocation type"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Suggestions appear after the tender location list is confirmed; you can approve any contractual location now."
+msgstr "Suggestions appear after the tender location list is confirmed; you can approve any contractual location now."
+
+#. placeholder {0}: first.from || '—'
+#: src/app/fs251Upload/components.tsx
+msgid "Scanned: {0}"
+msgstr "Scanned: {0}"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Serial number"
 msgstr "Serial number"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Address"
 msgstr "Address"
+
+#. placeholder {0}: record.locationCode
+#. placeholder {1}: record.locationType ?? '—'
+#. placeholder {2}: record.locationContractualCode
+#. placeholder {3}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+msgid "{0} · {1} under {2} · {3}"
+msgstr "{0} · {1} under {2} · {3}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "None"
@@ -75,12 +108,20 @@ msgid "No FS251 files are being processed."
 msgstr "No FS251 files are being processed."
 
 #: src/app/fs251Upload/components.tsx
+msgid "Deleting…"
+msgstr "Deleting…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose the contractual location to approve."
+msgstr "Choose the contractual location to approve."
+
+#: src/app/fs251Upload/components.tsx
 msgid "Reject match"
 msgstr "Reject match"
 
 #: src/app/fs251Upload/components.tsx
-msgid "Confirm the tender location list before reviewing matches."
-msgstr "Confirm the tender location list before reviewing matches."
+#~ msgid "Confirm the tender location list before reviewing matches."
+#~ msgstr "Confirm the tender location list before reviewing matches."
 
 #: src/app/fs251Upload/components.tsx
 msgid "Open page"
@@ -98,12 +139,28 @@ msgstr "Vision model"
 #. placeholder {1}: record.locationContractualCode
 #. placeholder {2}: record.locationContractualName
 #: src/app/fs251Upload/components.tsx
-msgid "Filed under “{0}” in {1} · {2}"
-msgstr "Filed under “{0}” in {1} · {2}"
+#~ msgid "Filed under “{0}” in {1} · {2}"
+#~ msgstr "Filed under “{0}” in {1} · {2}"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Filed under"
+msgstr "Filed under"
+
+#. placeholder {0}: record.locationCode
+#. placeholder {1}: record.locationContractualCode
+#. placeholder {2}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+#~ msgid "{0} under {1} · {2}"
+#~ msgstr "{0} under {1} · {2}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Note"
 msgstr "Note"
+
+#. placeholder {0}: record.suggestedType
+#: src/app/fs251Upload/components.tsx
+msgid "Suggested from the Part 1 codes: {0}"
+msgstr "Suggested from the Part 1 codes: {0}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Reopen"
@@ -123,6 +180,10 @@ msgid "Several addresses match “{0}”. Choose one:"
 msgstr "Several addresses match “{0}”. Choose one:"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Reopen the record to correct it."
+msgstr "Reopen the record to correct it."
+
+#: src/app/fs251Upload/components.tsx
 msgid "Already uploaded; read again"
 msgstr "Already uploaded; read again"
 
@@ -130,10 +191,18 @@ msgstr "Already uploaded; read again"
 msgid "Reads each page image; it must accept images."
 msgstr "Reads each page image; it must accept images."
 
+#: src/app/fs251Upload/components.tsx
+msgid "Save corrections"
+msgstr "Save corrections"
+
 #. placeholder {0}: record.visionModel
 #: src/app/fs251Upload/components.tsx
 msgid "Read by {0}"
 msgstr "Read by {0}"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose the sublocation type."
+msgstr "Choose the sublocation type."
 
 #: src/app/fs251Upload/components.tsx
 msgid "Another contractual location"
@@ -152,8 +221,12 @@ msgid "Uploaded as a new version"
 msgstr "Uploaded as a new version"
 
 #: src/app/fs251Upload/components.tsx
-msgid "Sublocation"
-msgstr "Sublocation"
+#~ msgid "Sublocation"
+#~ msgstr "Sublocation"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Authorized signatory"
+msgstr "Authorized signatory"
 
 #: src/app/fs251Upload/components.tsx
 msgid "No contractual location resembles this record."
@@ -162,6 +235,10 @@ msgstr "No contractual location resembles this record."
 #: src/app/fs251Upload/components.tsx
 msgid "FS251 vision model"
 msgstr "FS251 vision model"
+
+#: src/app/fs251Upload/components.tsx
+msgid "A changed address is matched again."
+msgstr "A changed address is matched again."
 
 #. placeholder {0}: record.page
 #: src/app/fs251Upload/components.tsx
@@ -179,6 +256,12 @@ msgstr "Resume"
 #: src/app/fs251Upload/components.tsx
 msgid "Resuming…"
 msgstr "Resuming…"
+
+#. placeholder {0}: record.locationContractualCode
+#. placeholder {1}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+#~ msgid "{0} · {1}, as its address"
+#~ msgstr "{0} · {1}, as its address"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Reading the vision settings…"

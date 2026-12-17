@@ -6,32 +6,40 @@ import type {
   Fs251UploadAction,
   Fs251UploadReceipt,
 } from '@erp-ocr/schema';
+import { LocationType } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
-import { buttonClass, primaryButtonClass } from '../../components/buttonStyles';
+import { buttonClass } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
 import { inputClass } from '../../components/Field';
 import { Muted } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
-import type { Fs251Decision } from '../../hooks/actions/use-fs251-actions';
+import type { Fs251Correction, Fs251Decision } from '../../hooks/actions/use-fs251-actions';
 import { userFilePageUrl } from '../../lib/core-server/client';
 import { Funds } from '../tenderUpload/components/TenderAiOption';
 
 const percent = (job: Fs251JobProgressResult) =>
   job.totalPages > 0 ? Math.round((job.pagesProcessed / job.totalPages) * 100) : 0;
 
-/** Jobs still in progress: queued and running ones, and failed ones until they are resumed, as on the tender page. */
+/**
+ * Jobs still in progress: queued and running ones, and failed ones until they are resumed or deleted, as on the
+ * tender page.
+ */
 export function ProgressJobs({
   jobs,
   onResume,
+  onDelete,
   resumingJobId,
+  deletingJobId,
   disabled,
 }: {
   jobs: readonly Fs251JobProgressResult[];
   onResume: (job: Fs251JobProgressResult) => void;
+  onDelete: (job: Fs251JobProgressResult) => void;
   resumingJobId: string | undefined;
+  deletingJobId: string | undefined;
   disabled: boolean;
 }) {
   const { t } = useLingui();
@@ -40,6 +48,7 @@ export function ProgressJobs({
     <div className="flex flex-col gap-3">
       {jobs.map((job) => {
         const failed = job.status === 'failed';
+        const busy = disabled || resumingJobId === job.jobId || deletingJobId === job.jobId;
         return (
           <div key={job.jobId} className="rounded-md border border-border bg-bg-subtle p-3">
             <div className="mb-2 flex items-center justify-between gap-3 text-sm">
@@ -52,14 +61,14 @@ export function ProgressJobs({
               <span className="flex shrink-0 items-center gap-2 text-fg-muted">
                 <span className="whitespace-nowrap tabular-nums">{t`${job.pagesProcessed} / ${job.totalPages} pages`}</span>
                 {failed && (
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    disabled={disabled || resumingJobId === job.jobId}
-                    onClick={() => onResume(job)}
-                  >
-                    {resumingJobId === job.jobId ? t`Resuming…` : t`Resume`}
-                  </button>
+                  <>
+                    <button type="button" className={buttonClass} disabled={busy} onClick={() => onResume(job)}>
+                      {resumingJobId === job.jobId ? t`Resuming…` : t`Resume`}
+                    </button>
+                    <button type="button" className={buttonClass} disabled={busy} onClick={() => onDelete(job)}>
+                      {deletingJobId === job.jobId ? t`Deleting…` : t`Delete`}
+                    </button>
+                  </>
                 )}
               </span>
             </div>
@@ -208,9 +217,112 @@ function Detail({ label, value }: { label: string; value: string | null | undefi
 }
 
 /**
- * One record's review: approve a candidate or another contractual location, reject the match or reopen it, and
- * choose the address when the lookup found several. Decisions need a confirmed location list. An approved record is
- * filed under a sublocation of its contractual location; the dialog shows which before and after.
+ * The scanned serial number, client and address, editable after the scan while the record is undecided. A corrected
+ * field shows the value the scan read.
+ */
+function ScannedFields({
+  record,
+  busy,
+  onCorrect,
+}: {
+  record: Fs251RecordResult;
+  busy: boolean;
+  onCorrect: (fields: Omit<Fs251Correction, 'recordId'>) => void;
+}) {
+  const { t } = useLingui();
+  const [serial, setSerial] = useState(record.serial ?? '');
+  const [client, setClient] = useState(record.client);
+  const [premises, setPremises] = useState(record.premises);
+  const [company, setCompany] = useState(record.companyName ?? '');
+  const decided =
+    record.status === 'accepted_manual' || record.status === 'accepted_auto' || record.status === 'rejected';
+  const locked = busy || decided || record.superseded;
+  const changes = {
+    ...(serial.trim() !== (record.serial ?? '') && { serial: serial.trim() || null }),
+    ...(client.trim() !== record.client && { client: client.trim() }),
+    ...(premises.trim() !== record.premises && { premises: premises.trim() }),
+    ...(company.trim() !== (record.companyName ?? '') && { companyName: company.trim() || null }),
+  };
+  const changed = Object.keys(changes).length > 0;
+  const scanned = (field: Fs251RecordResult['corrections'][number]['field']) => {
+    const first = record.corrections.find((correction) => correction.field === field);
+    return first && <span className="text-xs text-fg-muted">{t`Scanned: ${first.from || '—'}`}</span>;
+  };
+  return (
+    <form
+      className="flex flex-col gap-3 rounded-md border border-border p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (changed) onCorrect(changes);
+      }}
+    >
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-xs text-fg-muted">{t`Serial number`}</span>
+          <input
+            className={inputClass}
+            value={serial}
+            inputMode="numeric"
+            disabled={locked}
+            onChange={(event) => setSerial(event.target.value)}
+          />
+          {scanned('serial')}
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-xs text-fg-muted">{t`Client name`}</span>
+          <input
+            className={inputClass}
+            value={client}
+            disabled={locked}
+            onChange={(event) => setClient(event.target.value)}
+          />
+          {scanned('client')}
+        </label>
+      </div>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-xs text-fg-muted">{t`Address`}</span>
+        <textarea
+          className={inputClass}
+          rows={2}
+          value={premises}
+          disabled={locked}
+          onChange={(event) => setPremises(event.target.value)}
+        />
+        {scanned('premises')}
+      </label>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-xs text-fg-muted">{t`Company name`}</span>
+          <input
+            className={inputClass}
+            value={company}
+            disabled={locked}
+            onChange={(event) => setCompany(event.target.value)}
+          />
+          {scanned('companyName')}
+        </label>
+        <Detail label={t`Authorized signatory`} value={record.authorizedSignatory} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          className={buttonClass}
+          disabled={locked || !changed || !client.trim() || !premises.trim()}
+        >
+          {t`Save corrections`}
+        </button>
+        {decided && <Muted>{t`Reopen the record to correct it.`}</Muted>}
+        {!decided && changed && <Muted>{t`A changed address is matched again.`}</Muted>}
+      </div>
+    </form>
+  );
+}
+
+/**
+ * One record's review: correct its scanned fields, approve a candidate or another contractual location, reject the
+ * match or reopen it, and choose the address when the lookup found several. Decisions do not wait for the location list
+ * to be confirmed.
+ * An approved record is filed under its contractual location, with its address as the site.
  */
 export function RecordReviewDialog({
   record,
@@ -219,6 +331,7 @@ export function RecordReviewDialog({
   busy,
   error,
   onDecide,
+  onCorrect,
   onSelectGeography,
   onClose,
 }: {
@@ -228,18 +341,27 @@ export function RecordReviewDialog({
   busy: boolean;
   error: unknown;
   onDecide: (decision: Fs251Decision) => void;
+  onCorrect: (correction: Fs251Correction) => void;
   onSelectGeography: (evidenceId: string, candidateId: string) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const [note, setNote] = useState('');
   const [other, setOther] = useState('');
+  const [type, setType] = useState<LocationType | ''>(record.locationType ?? record.suggestedType ?? '');
+  const [missing, setMissing] = useState<string>();
   const recordId = record._id.toHexString();
   const accepted = record.acceptedLocationId?.toHexString();
   const decide = (action: Fs251Decision['action'], contractualLocation?: string) =>
     onDecide({ recordId, action, contractualLocation, note: note.trim() });
+  const approve = (contractualLocation: string) => {
+    if (!contractualLocation) return setMissing(t`Choose the contractual location to approve.`);
+    if (!type) return setMissing(t`Choose the sublocation type.`);
+    setMissing(undefined);
+    onDecide({ recordId, action: 'approve', contractualLocation, type, note: note.trim() });
+  };
   const choices = record.geography.filter((evidence) => evidence.active && evidence.status === 'ambiguous');
-  const blocked = busy || !confirmed;
+  const blocked = busy;
   return (
     <Dialog
       open
@@ -279,22 +401,22 @@ export function RecordReviewDialog({
           </a>
           {record.visionModel && <span className="text-xs text-fg-muted">{t`Read by ${record.visionModel}`}</span>}
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <Detail label={t`Serial number`} value={record.serial} />
-          <Detail label={t`Client name`} value={record.client} />
-          <Detail label={t`Address`} value={record.premises} />
-          <Detail label={t`Company name`} value={record.companyName} />
+        <ScannedFields
+          key={`${record.serial}|${record.client}|${record.premises}|${record.companyName}|${record.status}`}
+          record={record}
+          busy={busy}
+          onCorrect={(fields) => onCorrect({ recordId, ...fields })}
+        />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Detail label={t`Date`} value={record.date} />
           <Detail label={t`Geographic address`} value={record.geoAddress} />
         </div>
         <div className="rounded-md border border-border bg-bg-subtle p-3 text-sm">
-          <span className="block text-xs text-fg-muted">{t`Sublocation`}</span>
+          <span className="block text-xs text-fg-muted">{t`Filed under`}</span>
           {record.location ? (
-            <span>
-              {t`Filed under “${record.sublocationName}” in ${record.locationContractualCode} · ${record.locationContractualName}`}
-            </span>
+            <span>{t`${record.locationCode} · ${record.locationType ?? '—'} under ${record.locationContractualCode} · ${record.locationContractualName}`}</span>
           ) : (
-            <span>{t`Approving files it under the sublocation “${record.sublocationName}”, or a site with a similar name.`}</span>
+            <span>{t`Approving files its address as a sublocation of the chosen contractual location.`}</span>
           )}
         </div>
         {record.warnings.length > 0 && (
@@ -304,7 +426,9 @@ export function RecordReviewDialog({
             ))}
           </ul>
         )}
-        {!confirmed && <Muted>{t`Confirm the tender location list before reviewing matches.`}</Muted>}
+        {!confirmed && (
+          <Muted>{t`Suggestions appear after the tender location list is confirmed; you can approve any contractual location now.`}</Muted>
+        )}
         {record.decisionStale && <Muted>{t`The last decision was made before the list was confirmed again.`}</Muted>}
 
         {choices.map((evidence) => (
@@ -325,6 +449,29 @@ export function RecordReviewDialog({
           </div>
         ))}
 
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="font-500">{t`Sublocation type`}</span>
+          <select
+            className={inputClass}
+            value={type}
+            disabled={blocked}
+            onChange={(event) => {
+              const chosen = LocationType.safeParse(event.target.value);
+              setType(chosen.success ? chosen.data : '');
+            }}
+          >
+            <option value="">{t`Choose…`}</option>
+            {LocationType.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          {record.suggestedType && (
+            <span className="text-xs text-fg-muted">{t`Suggested from the Part 1 codes: ${record.suggestedType}`}</span>
+          )}
+        </label>
+
         <div className="flex flex-col gap-2">
           <span className="text-sm font-500">{t`Candidates`}</span>
           {!record.match?.candidates.length && <Muted>{t`No contractual location resembles this record.`}</Muted>}
@@ -335,7 +482,7 @@ export function RecordReviewDialog({
                 key={id}
                 className="flex items-start justify-between gap-3 rounded-md border border-border p-3 text-sm"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <span className="font-500">
                     {candidate.contractualCode} · {candidate.contractualName}
                   </span>
@@ -356,9 +503,9 @@ export function RecordReviewDialog({
                 ) : (
                   <button
                     type="button"
-                    className={`${primaryButtonClass} shrink-0`}
+                    className={`${buttonClass} shrink-0`}
                     disabled={blocked}
-                    onClick={() => decide('approve', id)}
+                    onClick={() => approve(id)}
                   >
                     {t`Approve`}
                   </button>
@@ -372,7 +519,7 @@ export function RecordReviewDialog({
           <span className="font-500">{t`Another contractual location`}</span>
           <span className="flex gap-2">
             <select
-              className={inputClass}
+              className={`${inputClass} min-w-0 flex-1`}
               value={other}
               disabled={blocked}
               onChange={(event) => setOther(event.target.value)}
@@ -386,9 +533,9 @@ export function RecordReviewDialog({
             </select>
             <button
               type="button"
-              className={buttonClass}
-              disabled={blocked || !other}
-              onClick={() => decide('approve', other)}
+              className={`${buttonClass} shrink-0`}
+              disabled={blocked}
+              onClick={() => approve(other)}
             >
               {t`Approve`}
             </button>
@@ -405,6 +552,7 @@ export function RecordReviewDialog({
             onChange={(event) => setNote(event.target.value)}
           />
         </label>
+        {missing && <p className="m-0 text-sm text-danger">{missing}</p>}
         <ApiErrorAlert error={error} />
       </div>
     </Dialog>

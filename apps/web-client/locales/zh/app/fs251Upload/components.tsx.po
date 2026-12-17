@@ -12,13 +12,17 @@ msgid "Choose…"
 msgstr "選擇…"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Approving files its address as a sublocation of the chosen contractual location."
+msgstr "批准後會把其地址歸檔為所選合約地點的子地點。"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Candidates"
 msgstr "候選地點"
 
 #. placeholder {0}: record.sublocationName
 #: src/app/fs251Upload/components.tsx
-msgid "Approving files it under the sublocation “{0}”, or a site with a similar name."
-msgstr "批准後將歸檔至地點「{0}」，或名稱相近的現有地點。"
+#~ msgid "Approving files it under the sublocation “{0}”, or a site with a similar name."
+#~ msgstr "批准後將歸檔至地點「{0}」，或名稱相近的現有地點。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Refresh key budget"
@@ -37,6 +41,10 @@ msgstr "{0} / {1} 頁"
 #: src/app/fs251Upload/components.tsx
 msgid "Reads serial, client and premises. Without it, only free local OCR runs."
 msgstr "讀取流水號、客戶及處所。不使用時只執行免費的本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+#~ msgid "Approving files its address under the chosen contractual location."
+#~ msgstr "批准後，其地址會歸檔於所選的合約地點下。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "The last decision was made before the list was confirmed again."
@@ -59,12 +67,37 @@ msgid "Review FS251 record"
 msgstr "審核 FS251 記錄"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Sublocation type"
+msgstr "子地點類別"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Suggestions appear after the tender location list is confirmed; you can approve any contractual location now."
+msgstr "確認投標地點清單後才會顯示建議；現在已可批准任何合約地點。"
+
+#. placeholder {0}: first.from || '—'
+#: src/app/fs251Upload/components.tsx
+msgid "Scanned: {0}"
+msgstr "掃描讀取：{0}"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Serial number"
 msgstr "流水號"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Delete"
+msgstr "刪除"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Address"
 msgstr "地址"
+
+#. placeholder {0}: record.locationCode
+#. placeholder {1}: record.locationType ?? '—'
+#. placeholder {2}: record.locationContractualCode
+#. placeholder {3}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+msgid "{0} · {1} under {2} · {3}"
+msgstr "{0} · {1}，屬於 {2} · {3}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "None"
@@ -75,12 +108,20 @@ msgid "No FS251 files are being processed."
 msgstr "目前沒有處理中的FS251檔案。"
 
 #: src/app/fs251Upload/components.tsx
+msgid "Deleting…"
+msgstr "刪除中…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose the contractual location to approve."
+msgstr "請選擇要批准的合約地點。"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Reject match"
 msgstr "拒絕配對"
 
 #: src/app/fs251Upload/components.tsx
-msgid "Confirm the tender location list before reviewing matches."
-msgstr "請先確認標書地點列表，再審核配對。"
+#~ msgid "Confirm the tender location list before reviewing matches."
+#~ msgstr "請先確認標書地點列表，再審核配對。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Open page"
@@ -98,12 +139,28 @@ msgstr "視覺模型"
 #. placeholder {1}: record.locationContractualCode
 #. placeholder {2}: record.locationContractualName
 #: src/app/fs251Upload/components.tsx
-msgid "Filed under “{0}” in {1} · {2}"
-msgstr "已歸檔至 {1} · {2} 的地點「{0}」"
+#~ msgid "Filed under “{0}” in {1} · {2}"
+#~ msgstr "已歸檔至 {1} · {2} 的地點「{0}」"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Filed under"
+msgstr "歸檔於"
+
+#. placeholder {0}: record.locationCode
+#. placeholder {1}: record.locationContractualCode
+#. placeholder {2}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+#~ msgid "{0} under {1} · {2}"
+#~ msgstr "{0}，屬於 {1} · {2}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Note"
 msgstr "備註"
+
+#. placeholder {0}: record.suggestedType
+#: src/app/fs251Upload/components.tsx
+msgid "Suggested from the Part 1 codes: {0}"
+msgstr "按第一部編碼建議：{0}"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Reopen"
@@ -123,6 +180,10 @@ msgid "Several addresses match “{0}”. Choose one:"
 msgstr "有多個地址符合「{0}」，請選擇一個："
 
 #: src/app/fs251Upload/components.tsx
+msgid "Reopen the record to correct it."
+msgstr "請先重新開啟記錄再作更正。"
+
+#: src/app/fs251Upload/components.tsx
 msgid "Already uploaded; read again"
 msgstr "已上傳過，將重新讀取"
 
@@ -130,10 +191,18 @@ msgstr "已上傳過，將重新讀取"
 msgid "Reads each page image; it must accept images."
 msgstr "從頁面圖像讀取；必須支援圖像輸入。"
 
+#: src/app/fs251Upload/components.tsx
+msgid "Save corrections"
+msgstr "儲存更正"
+
 #. placeholder {0}: record.visionModel
 #: src/app/fs251Upload/components.tsx
 msgid "Read by {0}"
 msgstr "由 {0} 讀取"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose the sublocation type."
+msgstr "請選擇子地點的類別。"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Another contractual location"
@@ -152,8 +221,12 @@ msgid "Uploaded as a new version"
 msgstr "已上傳為新版本"
 
 #: src/app/fs251Upload/components.tsx
-msgid "Sublocation"
-msgstr "地點"
+#~ msgid "Sublocation"
+#~ msgstr "地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Authorized signatory"
+msgstr "獲授權簽署人"
 
 #: src/app/fs251Upload/components.tsx
 msgid "No contractual location resembles this record."
@@ -162,6 +235,10 @@ msgstr "沒有與此記錄相近的合約地點。"
 #: src/app/fs251Upload/components.tsx
 msgid "FS251 vision model"
 msgstr "FS251 視覺模型"
+
+#: src/app/fs251Upload/components.tsx
+msgid "A changed address is matched again."
+msgstr "更改地址後會重新配對。"
 
 #. placeholder {0}: record.page
 #: src/app/fs251Upload/components.tsx
@@ -179,6 +256,12 @@ msgstr "繼續"
 #: src/app/fs251Upload/components.tsx
 msgid "Resuming…"
 msgstr "繼續中…"
+
+#. placeholder {0}: record.locationContractualCode
+#. placeholder {1}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+#~ msgid "{0} · {1}, as its address"
+#~ msgstr "{0} · {1}（以其地址）"
 
 #: src/app/fs251Upload/components.tsx
 msgid "Reading the vision settings…"

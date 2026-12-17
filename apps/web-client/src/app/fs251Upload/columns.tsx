@@ -48,21 +48,6 @@ export function useRecordColumns(onReview: (record: Fs251RecordResult) => void):
       ),
     },
     {
-      id: 'sublocation',
-      header: t`Sublocation`,
-      cell: (record) =>
-        record.location ? (
-          <>
-            {record.sublocationName}
-            <span className="block text-xs text-fg-muted">
-              {record.locationContractualCode} · {record.locationContractualName}
-            </span>
-          </>
-        ) : (
-          <span className="text-fg-muted">{t`Not filed`}</span>
-        ),
-    },
-    {
       id: 'source',
       header: t`Source`,
       cell: (record) => (
@@ -151,7 +136,7 @@ export function useFs251JobColumns(
       id: 'actions',
       header: t`Actions`,
       cell: (job) => (
-        <button type="button" className={buttonClass} disabled={!job.recordCount} onClick={() => onViewRecords(job)}>
+        <button type="button" className={buttonClass} onClick={() => onViewRecords(job)}>
           {t`View records`}
         </button>
       ),

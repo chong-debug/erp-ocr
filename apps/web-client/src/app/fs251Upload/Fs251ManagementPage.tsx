@@ -124,17 +124,22 @@ function UploadTab({ contractId }: { contractId: string }) {
           <ProgressJobs
             jobs={inProgress.jobs ?? []}
             onResume={(job) => void actions.resumeJob(job.jobId).catch(() => undefined)}
+            onDelete={(job) => {
+              if (window.confirm(t`Delete this FS251 job? Its records and uploaded files are kept.`))
+                void actions.deleteJob(job.jobId).catch(() => undefined);
+            }}
             resumingJobId={actions.resumingJobId}
+            deletingJobId={actions.deletingJobId}
             disabled={locked}
           />
         )}
-        <ApiErrorAlert error={actions.resumeError} />
+        <ApiErrorAlert error={actions.resumeError ?? actions.deleteError} />
       </Section>
     </>
   );
 }
 
-/** The records one finished job last read, opened from its row; each record opens for review. */
+/** The records of the files one finished job read, opened from its row; each record opens for review. */
 function JobRecordsDialog({
   job,
   records,
@@ -148,7 +153,9 @@ function JobRecordsDialog({
 }) {
   const { t } = useLingui();
   const columns = useRecordColumns(onReview);
-  const rows = records.filter((record) => record.jobId === job.jobId);
+  // The job's files, not only the pages it wrote: pages read before, or corrected, stay reachable from a re-upload.
+  const files = new Set(job.files.map((file) => file.toHexString()));
+  const rows = records.filter((record) => files.has(record.file.toHexString()));
   return (
     <Dialog
       open
@@ -223,6 +230,7 @@ function DoneTab({ contractId, confirmed }: { contractId: string; confirmed: boo
           busy={actions.isReviewing}
           error={actions.reviewError}
           onDecide={(decision) => void actions.decideRecord(decision).catch(() => undefined)}
+          onCorrect={(correction) => void actions.correctRecord(correction).catch(() => undefined)}
           onSelectGeography={(evidenceId, candidateId) =>
             void actions
               .selectGeography({ recordId: reviewing._id.toHexString(), evidenceId, candidateId })

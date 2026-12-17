@@ -78,16 +78,16 @@ msgid "Company name"
 msgstr "Company name"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Sublocation"
-msgstr "Sublocation"
+#~ msgid "Sublocation"
+#~ msgstr "Sublocation"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Files"
 msgstr "Files"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Not filed"
-msgstr "Not filed"
+#~ msgid "Not filed"
+#~ msgstr "Not filed"
 
 #. placeholder {0}: record.page
 #: src/app/fs251Upload/columns.tsx

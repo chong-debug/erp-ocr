@@ -150,6 +150,7 @@ export async function readReferences(
       geography: [],
       match: null,
       decisions: [],
+      corrections: [],
       location: null,
       createdAt: now,
       updatedAt: now,

@@ -40,7 +40,8 @@ function toProgressResult({
  *
  * 1. `submit` stores the new files and queues `fs251.extract.v1` for them and for re-uploaded current files; the core
  *    worker's `Fs251ExtractionHandler` then reads them into records (`queued` → `processing` → `done` or `failed`).
- * 2. `listJobs` / `getJobProgress` report progress; `resumeJob` queues a failed job again.
+ * 2. `listJobs` / `getJobProgress` report progress; `resumeJob` queues a failed job again; `deleteJobProgress` removes
+ *    a job that is not running. Records and files belong to the contract, not the job, so they stay.
  * 3. The records are reviewed through `Fs251RecordProvider`.
  */
 export class Fs251JobProgressService {
@@ -154,6 +155,14 @@ export class Fs251JobProgressService {
       await this.enqueue(jobId, session);
       return toProgressResult(queued);
     });
+  }
+
+  /** Remove a job from the lists. A queued job is dropped too: the worker skips a job it cannot find. */
+  async deleteJobProgress(jobId: string) {
+    const job = await this.findOneOrFail(jobId);
+    if (job.status === 'processing') throw conflict('Wait for the FS251 job to finish before deleting it.');
+    await this.fs251JobProgressRepository.deleteOne({ jobId });
+    return { success: true };
   }
 
   /** The chosen vision model; the worker checks it against the catalog before any paid call. */

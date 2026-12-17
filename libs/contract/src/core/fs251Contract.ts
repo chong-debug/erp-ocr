@@ -4,11 +4,13 @@ import {
   Fs251JobProgressResult,
   Fs251JobSubmitResult,
   Fs251RecordResult,
+  LocationType,
 } from '@erp-ocr/schema';
 import { A, blob, buildContract } from '@jig-software/trest-core';
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
+import { SimpleResult } from './common';
 import { CoreApiError } from './errors';
 import { OpenRouterBudget } from './openRouter';
 
@@ -25,9 +27,22 @@ export type Fs251RecordQuery = z.infer<typeof Fs251RecordQuery>;
 export const Fs251DecisionBody = z.object({
   action: Fs251DecisionAction,
   contractualLocation: objectId().nullish(),
+  /** 類別: the sublocation's type; required to approve. */
+  type: LocationType.optional(),
   note: z.string().trim().max(2000).default(''),
 });
 export type Fs251DecisionBody = z.infer<typeof Fs251DecisionBody>;
+
+/** The scanned fields to correct; at least one. An empty serial number clears it. */
+export const Fs251CorrectionBody = z
+  .object({
+    serial: z.string().trim().max(40).nullable().optional(),
+    client: z.string().trim().min(1).max(500).optional(),
+    premises: z.string().trim().min(1).max(1000).optional(),
+    companyName: z.string().trim().max(300).nullable().optional(),
+  })
+  .refine((body) => Object.values(body).some((value) => value !== undefined), 'Change at least one field.');
+export type Fs251CorrectionBody = z.infer<typeof Fs251CorrectionBody>;
 
 export const Fs251GeographyBody = z.object({ evidenceId: z.string().min(1), candidateId: z.string().min(1) });
 export type Fs251GeographyBody = z.infer<typeof Fs251GeographyBody>;
@@ -108,6 +123,14 @@ export const fs251Contract = buildContract((c) =>
           .prepare((p) => p.param('jobId', z.string()).annotate<[jobId: A]>())
           .parse((p) => p.success.object(202, Fs251JobProgressResult)),
 
+      deleteJobProgress: (e) =>
+        e
+          .method('DELETE')
+          .summary('Delete an FS251 job; its records and files stay')
+          .path('/jobs/:jobId/progress')
+          .prepare((p) => p.param('jobId', z.string()).annotate<[jobId: A]>())
+          .parse((p) => p.success.object(200, SimpleResult)),
+
       listRecords: (e) =>
         e
           .method('GET')
@@ -123,6 +146,17 @@ export const fs251Contract = buildContract((c) =>
           .description('Needs a confirmed location list; the decision holds until the list is confirmed again.')
           .path('/records/:_id/decision')
           .prepare((p) => p.param('_id', objectId()).body.json(Fs251DecisionBody).annotate<[id: A, body: A]>())
+          .parse((p) => p.success.object(200, Fs251RecordResult)),
+
+      correctRecord: (e) =>
+        e
+          .method('PATCH')
+          .summary("Correct an FS251 record's scanned serial number, client or address")
+          .description(
+            'Keeps the scanned values. A record that is accepted or rejected must be reopened first; a new address is matched again.',
+          )
+          .path('/records/:_id')
+          .prepare((p) => p.param('_id', objectId()).body.json(Fs251CorrectionBody).annotate<[id: A, body: A]>())
           .parse((p) => p.success.object(200, Fs251RecordResult)),
 
       selectRecordGeography: (e) =>

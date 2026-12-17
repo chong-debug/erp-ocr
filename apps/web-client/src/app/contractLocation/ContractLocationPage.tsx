@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { useAddressLabels } from '../../components/AddressFields';
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass } from '../../components/buttonStyles';
 import { DataTable, type DataTableSort } from '../../components/DataTable';
@@ -270,13 +269,18 @@ function AdvancedSearch({
 /** The sites filed under one contractual location, shown when its row is expanded. */
 function GroupLocations({ group }: { group: ContractualLocationWithLocations }) {
   const { t } = useLingui();
-  const labels = useAddressLabels();
   if (group.locations.length === 0) {
     return (
       <p className="m-0 border-l-2 border-border bg-bg-subtle px-6 py-4 text-sm text-fg-muted">{t`No locations filed here yet.`}</p>
     );
   }
-  const heads = [t`Location name`, labels.address1, labels.chiAddress1, t`Location type`];
+  // saferp's 總覽 headings for a sublocation: 地點代碼, 地點名稱, 地點名稱（中文）, 類別.
+  const heads = [
+    t({ message: 'Location code', context: 'sublocation' }),
+    t({ message: 'Location name', context: 'sublocation' }),
+    t({ message: 'Location name (Chinese)', context: 'sublocation' }),
+    t({ message: 'Type', context: 'sublocation' }),
+  ];
   return (
     <div className="border-l-2 border-accent bg-bg-subtle">
       <table className="w-full border-collapse text-sm">

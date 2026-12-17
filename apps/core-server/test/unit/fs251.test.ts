@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { geocodePremises } from '../../src/fs251/als';
 import { extractFields } from '../../src/fs251/certificateFields';
+import { authorizedSignatory, companyName } from '../../src/fs251/contractor';
 import { automaticSelection, buildingQuery, makeEvidence, parseSuggestions } from '../../src/fs251/geography';
 import { type MatchInput, type MatchLocation, matchRecord, structureIds } from '../../src/fs251/matching';
 import {
@@ -14,10 +15,11 @@ import {
   resolveReasoningEffort,
 } from '../../src/fs251/openRouter';
 import { chooseOrientation, type OrientationProbe } from '../../src/fs251/orientation';
-import { findSameSite, siteSimilarity, sublocationName } from '../../src/fs251/sublocation';
+import { part1Codes, suggestSiteType, suggestedType } from '../../src/fs251/siteType';
+import { findSameSite, nextSiteCode, siteAddress, siteSimilarity } from '../../src/fs251/sublocation';
 import { applyVision } from '../../src/fs251/vision';
 import { inverseFrequencies, normalize, terms, weightedWording } from '../../src/fs251/wording';
-import { recordStanding } from '../../src/providers/Fs251RecordProvider';
+import { acceptedType, recordStanding } from '../../src/providers/Fs251RecordProvider';
 
 const location = (overrides: Partial<MatchLocation> = {}): MatchLocation => ({
   _id: new ObjectId(),
@@ -324,6 +326,7 @@ describe('FS251 vision', () => {
     geography: [],
     match: null,
     decisions: [],
+    corrections: [],
     location: null,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -505,42 +508,138 @@ describe('FS251 record standing', () => {
     expect(recordStanding({ match, decisions: [decision('reopen')] }, false, contract).status).toBe('awaiting_review');
     const stale = recordStanding({ match, decisions: [decision('approve', new Date('2026-11-01'))] }, false, contract);
     expect(stale).toEqual({ status: 'awaiting_review', acceptedLocationId: null, decisionStale: true });
+
+    // Before the list is confirmed a person can still decide; such a decision stays after a later confirmation.
+    const early = { ...decision('approve'), locationsConfirmedAt: null };
+    const unconfirmed = { locationsConfirmedAt: null };
+    expect(recordStanding({ match: null, decisions: [early] }, false, unconfirmed)).toEqual({
+      status: 'accepted_manual',
+      acceptedLocationId: accepted,
+      decisionStale: false,
+    });
+    expect(recordStanding({ match: null, decisions: [early] }, false, contract).status).toBe('accepted_manual');
+    const rejected = { ...decision('reject'), locationsConfirmedAt: null };
+    expect(recordStanding({ match, decisions: [rejected] }, false, unconfirmed).status).toBe('rejected');
   });
 });
 
-describe('FS251 sublocations', () => {
-  it('names the sublocation by the Block and Name of Building fields, else the printed address', () => {
-    const named = (premises: string, block: string | null, building: string | null) =>
-      sublocationName({
-        premises,
-        vision: {
-          model: 'm/x',
-          raw: null,
-          extractedAt: new Date(),
-          response: {
-            ...response,
-            certificate: {
-              ...response.certificate!,
-              premises: { ...response.certificate!.premises, addressText: premises, block, building },
+describe('FS251 contractor', () => {
+  const read = (name: string | null, signatory: string | null) => {
+    const certificate = response.certificate!;
+    return {
+      model: 'm',
+      raw: null,
+      extractedAt: new Date(),
+      response: {
+        ...response,
+        certificate: {
+          ...certificate,
+          contractor: { ...certificate.contractor, name },
+          signing: { ...certificate.signing, signatoryName: signatory },
+        },
+      },
+    };
+  };
+  const correction = (to: string | null) => ({
+    field: 'companyName' as const,
+    from: null,
+    to,
+    correctedBy: new ObjectId(),
+    correctedAt: new Date(),
+  });
+
+  it('does not take the authorized signatory written in the contractor box for the company', () => {
+    const vision = read('LAW  Kwok-lam', 'Law Kwok-lam');
+    expect(companyName({ vision, corrections: [] })).toBeNull();
+    expect(authorizedSignatory({ vision })).toBe('Law Kwok-lam');
+    expect(companyName({ vision: read('ATAL Engineering Co., Ltd', 'LAW Kwok-lam'), corrections: [] })).toBe(
+      'ATAL Engineering Co., Ltd',
+    );
+    expect(companyName({ vision: null, corrections: [] })).toBeNull();
+  });
+
+  it('uses the latest correction of the company name', () => {
+    const vision = read('LAW Kwok-lam', 'LAW Kwok-lam');
+    expect(companyName({ vision, corrections: [correction('A'), correction('ATAL Engineering Co., Ltd')] })).toBe(
+      'ATAL Engineering Co., Ltd',
+    );
+    expect(companyName({ vision: read('ATAL', null), corrections: [correction(null)] })).toBeNull();
+  });
+});
+
+describe('FS251 類別', () => {
+  it('suggests the 類別 from the Part 1 codes, as saferp files them', () => {
+    expect(suggestSiteType([19, 24, 25])).toBe('FE');
+    expect(suggestSiteType([1, 13, 15, 16, 28, 30])).toBe('FS System');
+    expect(suggestSiteType([3])).toBe('FM200 System');
+    expect(suggestSiteType([35, 3])).toBe('FS System');
+    expect(suggestSiteType([10])).toBe('Emergency Generator');
+    expect(suggestSiteType([11, 12])).toBe('E-Light / Exit Sign');
+    expect(suggestSiteType([35])).toBe('FS System');
+    expect(suggestSiteType([99])).toBeNull();
+    expect(suggestSiteType([])).toBeNull();
+  });
+
+  it('reads the Part 1 codes of the vision reading, and takes the approved 類別 over the suggestion', () => {
+    const certificate = response.certificate!;
+    const row = (code: string | null) => ({
+      code,
+      type: null,
+      installationLocation: null,
+      condition: null,
+      completionDate: null,
+      dueDate: null,
+    });
+    const vision = {
+      model: 'm',
+      raw: null,
+      extractedAt: new Date(),
+      response: {
+        ...response,
+        certificate: {
+          ...certificate,
+          parts: {
+            ...certificate.parts,
+            part1AnnualInspection: {
+              status: 'complete' as const,
+              rows: [row('19'), row(' 24 '), row('25'), row(null)],
             },
           },
         },
-      });
-    // Premises of the supplied 2202EM24T samples.
-    expect(
-      named(
-        'Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158), No. 4 Tuen Lee Street, Tuen Mun, NT',
-        null,
-        'Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158)',
-      ),
-    ).toBe('Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158)');
-    expect(named('Block B, Tai Po Hospital, 11 Chuen On Road', 'Block B', ' Tai Po Hospital ')).toBe(
-      'Block B, Tai Po Hospital',
+      },
+    };
+    expect(part1Codes({ vision })).toEqual([19, 24, 25]);
+    expect(part1Codes({ vision: null })).toEqual([]);
+    expect(suggestedType({ vision })).toBe('FE');
+
+    const approval = {
+      action: 'approve' as const,
+      contractualLocation: new ObjectId(),
+      note: '',
+      decidedBy: new ObjectId(),
+      decidedAt: new Date(),
+      locationsConfirmedAt: null,
+      type: 'FS System' as const,
+    };
+    expect(acceptedType({ vision, decisions: [approval] }, 'accepted_manual')).toBe('FS System');
+    expect(acceptedType({ vision, decisions: [] }, 'accepted_auto')).toBe('FE');
+    expect(acceptedType({ vision: null, decisions: [] }, 'accepted_auto')).toBeNull();
+    expect(acceptedType({ vision, decisions: [] }, 'awaiting_review')).toBeNull();
+  });
+});
+
+describe('FS251 sites', () => {
+  it('takes the whole address as the site address', () => {
+    expect(siteAddress({ premises: 'Butterfly Beach Laundry,  Ho Suen Street, Tuen Mun, NT ' })).toBe(
+      'Butterfly Beach Laundry, Ho Suen Street, Tuen Mun, NT',
     );
-    expect(named('Butterfly Beach Laundry,  Ho Suen Street', null, null)).toBe(
-      'Butterfly Beach Laundry, Ho Suen Street',
-    );
-    expect(sublocationName({ premises: 'Kwai Chung Clinic', vision: null })).toBe('Kwai Chung Clinic');
+  });
+
+  it('codes a new site by the next number under its contractual location, as saferp codes sublocations', () => {
+    expect(nextSiteCode('A1.1', [])).toBe('A1.1.1');
+    const sites = [{ name: 'A1.1.1' }, { name: 'A1.1.10' }, { name: 'A1.1.2' }, { name: 'A1.10.20' }, { name: null }];
+    expect(nextSiteCode('A1.1', sites)).toBe('A1.1.11');
+    expect(nextSiteCode('A1.1', [{ name: 'A1.1.x' }, { name: 'Store' }])).toBe('A1.1.1');
   });
 
   it('treats similar names as one site, and added or different numbered parts as another', () => {
@@ -550,7 +649,7 @@ describe('FS251 sublocations', () => {
     expect(siteSimilarity(infirmary, `${infirmary}, D.G. Store, Liquid Oxygen Medical Gas Room`)).toBeLessThan(0.85);
     expect(siteSimilarity('1/F Dental Clinic', '2/F Dental Clinic')).toBe(0);
 
-    const sites = [{ name: `${infirmary}, D.G. Store` }, { name: infirmary }, { name: null }];
+    const sites = [`${infirmary}, D.G. Store`, infirmary, ''].map((address1) => ({ address: { address1 } }));
     expect(findSameSite('Pok Oi Hospital - Tin Ka Ping Infirmary', sites)).toBe(sites[1]);
     expect(findSameSite('Butterfly Beach Laundry', sites)).toBeUndefined();
   });

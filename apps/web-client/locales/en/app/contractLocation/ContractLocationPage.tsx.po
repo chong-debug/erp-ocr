@@ -13,8 +13,8 @@ msgid "Bulk update ({0})"
 msgstr "Bulk update ({0})"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
-msgid "Location type"
-msgstr "Location type"
+#~ msgid "Location type"
+#~ msgstr "Location type"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Updated {updated} contractual location(s)."
@@ -37,8 +37,8 @@ msgid "Contractual name"
 msgstr "Contractual name"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
-msgid "Location name"
-msgstr "Location name"
+#~ msgid "Location name"
+#~ msgstr "Location name"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Add contractual location"
@@ -48,10 +48,20 @@ msgstr "Add contractual location"
 msgid "No locations filed here yet."
 msgstr "No locations filed here yet."
 
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location name"
+msgstr "Location name"
+
 #. placeholder {0}: selection.size
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "{0} selected"
 msgstr "{0} selected"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location code"
+msgstr "Location code"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Confirming marks the list final so FS251 matching can start."
@@ -72,6 +82,16 @@ msgstr "List confirmed"
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Location name (Chinese)"
+msgstr "Location name (Chinese)"
+
+#: src/app/contractLocation/ContractLocationPage.tsx
+msgctxt "sublocation"
+msgid "Type"
+msgstr "Type"
 
 #: src/app/contractLocation/ContractLocationPage.tsx
 msgid "{totalGroups} contractual location(s)"

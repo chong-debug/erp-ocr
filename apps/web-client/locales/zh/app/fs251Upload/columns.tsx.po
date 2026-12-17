@@ -78,16 +78,16 @@ msgid "Company name"
 msgstr "公司名稱"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Sublocation"
-msgstr "地點"
+#~ msgid "Sublocation"
+#~ msgstr "地點"
 
 #: src/app/fs251Upload/columns.tsx
 msgid "Files"
 msgstr "檔案"
 
 #: src/app/fs251Upload/columns.tsx
-msgid "Not filed"
-msgstr "未歸檔"
+#~ msgid "Not filed"
+#~ msgstr "未歸檔"
 
 #. placeholder {0}: record.page
 #: src/app/fs251Upload/columns.tsx

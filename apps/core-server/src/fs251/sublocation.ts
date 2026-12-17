@@ -3,18 +3,27 @@ import type { Fs251Record } from '@erp-ocr/schema';
 import { normalize, terms, weightedWording } from './wording';
 
 /**
- * The sublocation an FS251 names, from its premises fields: Block and Name of Building as the vision model read them,
- * from the printed boxes or, on a free-text form, split from the printed address. Without a building it is the
- * whole printed address, as saferp's merge names a site.
+ * The address of the site an FS251 is filed under: the address is the sublocation, saferp's `address.address1`
+ * (地點名稱), as `mergeFs251WithContractualLocation` fills it.
  */
-export function sublocationName(record: Pick<Fs251Record, 'premises' | 'vision'>): string {
-  const premises = record.vision?.response.certificate?.premises;
-  const building = premises?.building?.trim();
-  if (building) return [premises?.block?.trim(), building].filter(Boolean).join(', ');
+export function siteAddress(record: Pick<Fs251Record, 'premises'>): string {
   return record.premises.replace(/\s+/g, ' ').trim();
 }
 
-/** A site name counts as the same sublocation at or above this similarity. */
+/**
+ * The code of a new site, saferp's `name` (地點代碼): its contractual location's code and the next number among the
+ * sites already filed there, as `A1.1.1`, `A1.1.2`. A site whose name does not follow the pattern does not count.
+ */
+export function nextSiteCode(contractualCode: string, siblings: readonly { name: string | null }[]): string {
+  const prefix = `${contractualCode}.`;
+  const numbers = siblings
+    .map((site) => site.name ?? '')
+    .filter((name) => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length)))
+    .map((name) => Number(name.slice(prefix.length)));
+  return `${prefix}${Math.max(0, ...numbers) + 1}`;
+}
+
+/** A site address counts as the same site at or above this similarity. */
 export const SAME_SITE_SIMILARITY = 0.85;
 
 /** Terms carrying digits: floors, block, room and store numbers, licence numbers. */
@@ -33,14 +42,14 @@ export function siteSimilarity(a: string, b: string): number {
   return Math.min(weightedWording(a, b, flat), weightedWording(b, a, flat));
 }
 
-/** The site with the most similar name, if any is similar enough to be the same sublocation. */
-export function findSameSite<Site extends { name: string | null }>(
-  name: string,
+/** The site with the most similar address, if any is similar enough to be the same site. */
+export function findSameSite<Site extends { address: { address1: string } }>(
+  address: string,
   sites: readonly Site[],
 ): Site | undefined {
   let best: { site: Site; score: number } | undefined;
   for (const site of sites) {
-    const score = siteSimilarity(name, site.name ?? '');
+    const score = siteSimilarity(address, site.address.address1);
     if (score >= SAME_SITE_SIMILARITY && (!best || score > best.score)) best = { site, score };
   }
   return best?.site;

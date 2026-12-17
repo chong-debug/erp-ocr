@@ -33,7 +33,8 @@ job is resumed or its model fallback approved. A run may take 60 minutes; past t
 ## FS251 extraction
 
 `fs251.extract.v1` is queued when FS251 files are submitted or a failed job is resumed. Vision jobs make paid OpenRouter
-calls. See [FS251 certificate extraction](../design/fs251-extraction.md) for its modes and spending limits.
+calls. A run may take 60 minutes; a longer run fails for a user to resume, with the pages already read kept,
+instead of being retried. See [FS251 certificate extraction](../design/fs251-extraction.md) for its modes and spending limits.
 
 ## Maintaining the inventory
 

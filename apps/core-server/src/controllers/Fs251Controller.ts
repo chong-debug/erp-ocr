@@ -34,12 +34,24 @@ export class Fs251Controller extends Controller {
         resumeJob: {
           handler: (jobId) => this.fs251JobProgressService.resumeJob(jobId),
         },
+        deleteJobProgress: {
+          handler: (jobId) => this.fs251JobProgressService.deleteJobProgress(jobId),
+        },
         listRecords: {
           handler: ({ contractId }) => this.fs251RecordProvider.listRecords(contractId),
         },
         decideRecord: {
-          handler: (_id, { action, contractualLocation, note }, ctx) =>
-            this.fs251RecordProvider.decide(_id, action, contractualLocation ?? null, note, requirePrincipal(ctx)._id),
+          handler: (_id, { action, contractualLocation, type, note }, ctx) =>
+            this.fs251RecordProvider.decide(_id, {
+              action,
+              contractualLocation: contractualLocation ?? null,
+              type: type ?? null,
+              note,
+              decidedBy: requirePrincipal(ctx)._id,
+            }),
+        },
+        correctRecord: {
+          handler: (_id, body, ctx) => this.fs251RecordProvider.correct(_id, body, requirePrincipal(ctx)._id),
         },
         selectRecordGeography: {
           handler: (_id, { evidenceId, candidateId }) =>

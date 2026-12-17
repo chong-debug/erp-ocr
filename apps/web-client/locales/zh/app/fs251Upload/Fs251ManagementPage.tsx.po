@@ -88,6 +88,10 @@ msgstr "提交FS251（{0} 個）"
 msgid "FS251 files (PDF, PNG, JPG, WebP; multiple allowed)"
 msgstr "FS251 檔案（PDF、PNG、JPG、WebP；可選擇多個）"
 
+#: src/app/fs251Upload/Fs251ManagementPage.tsx
+msgid "Delete this FS251 job? Its records and uploaded files are kept."
+msgstr "刪除此 FS251 工作？其記錄及已上載的檔案會保留。"
+
 #. placeholder {0}: files.length
 #: src/app/fs251Upload/Fs251ManagementPage.tsx
 msgid "Run paid vision OCR with {model} on {0} file(s), up to {FS251_MAX_FILE_PAGES} pages each?"

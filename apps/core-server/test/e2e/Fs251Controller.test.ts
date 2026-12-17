@@ -1,4 +1,4 @@
-import { OUTBOX_COLLECTION } from '@erp-ocr/jobs';
+import { JobTimeoutError, OUTBOX_COLLECTION } from '@erp-ocr/jobs';
 import type { Fs251VisionResponse } from '@erp-ocr/schema';
 import { container, Provider } from '@jig-software/mini-di';
 import { ObjectId } from 'bson';
@@ -158,10 +158,15 @@ interface RecordRow {
   geography: { id: string; status: string; selectedId: string | null; candidates: { id: string }[] }[];
   match: { status: string; candidates: { contractualLocation: string }[] } | null;
   location: string | null;
+  locationCode: string | null;
+  locationType: string | null;
 }
 
 interface Groups {
-  groups: { contractualLocation: { contractualCode: string }; locations: { _id: string; name: string | null }[] }[];
+  groups: {
+    contractualLocation: { contractualCode: string };
+    locations: { _id: string; name: string | null; type: string | null; address: { address1: string } }[];
+  }[];
 }
 
 const submit = (contractId: string, files: { bytes: Uint8Array<ArrayBuffer>; name: string }[], mode = 'local') => {
@@ -349,6 +354,149 @@ describe('FS251 local extraction', () => {
     expect((await post(`/api/v1/fs251/jobs/${jobId}/resume`)).status).toBe(409);
   });
 
+  it('lets a person correct the scanned serial, client and address of an undecided record', async () => {
+    const contract = await createContract('FS-CORRECT');
+    const eye = await addLocation(contract, 'A2.44', 'Tuen Mun Eye Centre');
+    await addLocation(contract, 'A2.22', 'Tuen Mun Hospital - Record Store');
+    expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
+    const page =
+      'CERTIFICATE OF FIRE SERVICE Name of Client LOCAL;SERIAL=10030810007;CLIENT=Hospital Authorty;PREMISES=Name of Store, No. 4 Tuen Street';
+    const bytes = fs251File(page);
+    const { jobId } = await submitJob(contract, [{ bytes, name: '10030810001.pdf' }]);
+    await runJob(jobId!);
+    const [scanned] = await records(contract);
+    expect(scanned).toMatchObject({
+      serial: '10030810007',
+      warnings: [expect.stringContaining('Serial number differs')],
+    });
+    const correct = (body: unknown) =>
+      api.fetch(`/api/v1/fs251/records/${scanned!._id}`, {
+        method: 'PATCH',
+        headers: json,
+        body: JSON.stringify(body),
+      });
+
+    expect((await correct({ serial: '1234' })).status).toBe(400);
+    expect((await correct({})).status).toBe(400);
+    const corrected = await correct({
+      serial: '000000000 999008180',
+      client: 'Hospital Authority - Tuen Mun Eye Centre',
+      premises: 'Tuen Mun Eye Centre - G03 Class 2.2 D.G. Store No. 1, No. 4 Tuen Lee Street, Tuen Mun, NT',
+    });
+    expect(corrected.status).toBe(200);
+    const row = (await corrected.json()) as RecordRow & Record<string, unknown>;
+    expect(row).toMatchObject({
+      serial: '000000000999008180',
+      client: 'Hospital Authority - Tuen Mun Eye Centre',
+      warnings: [],
+      corrections: [
+        { field: 'serial', from: '10030810007', to: '000000000999008180' },
+        { field: 'client', from: 'Hospital Authorty' },
+        { field: 'premises', from: 'Name of Store, No. 4 Tuen Street' },
+      ],
+    });
+    // The new address is matched again.
+    expect(row.match?.candidates[0]?.contractualLocation).toBe(eye);
+
+    // The company name is corrected like the scanned fields; the local reading has none.
+    const company = await correct({ companyName: ' ATAL Engineering Co., Ltd ' });
+    expect(await company.json()).toMatchObject({
+      companyName: 'ATAL Engineering Co., Ltd',
+      authorizedSignatory: null,
+      corrections: [{}, {}, {}, { field: 'companyName', from: null, to: 'ATAL Engineering Co., Ltd' }],
+    });
+
+    // A later reading of the same file leaves the corrected record alone.
+    const again = await submitJob(contract, [{ bytes, name: '10030810001.pdf' }]);
+    await runJob(again.jobId!);
+    expect((await records(contract))[0]).toMatchObject({ serial: '000000000999008180' });
+
+    // An accepted record is reopened before it is corrected, so a filed site never changes its address silently.
+    await post(`/api/v1/fs251/records/${scanned!._id}/decision`, {
+      action: 'approve',
+      contractualLocation: eye,
+      type: 'FE',
+    });
+    expect((await correct({ client: 'Someone else' })).status).toBe(409);
+    await post(`/api/v1/fs251/records/${scanned!._id}/decision`, { action: 'reopen' });
+    expect((await correct({ client: 'Someone else' })).status).toBe(200);
+  });
+
+  it('fails a run past its time limit for a user to resume, instead of retrying it', async () => {
+    const contract = await createContract('FS-TIMEOUT');
+    const { jobId } = await submitJob(contract, [{ bytes: fs251File('page'), name: 'slow.pdf' }]);
+    const controller = new AbortController();
+    controller.abort(new JobTimeoutError());
+    await (await container.resolve(Fs251ExtractionHandler)).run(jobId!, { signal: controller.signal });
+    expect(await progress(jobId!)).toMatchObject({
+      status: 'failed',
+      errorMessage: 'The run took longer than 60 minutes. Resume it to continue; pages already read are kept.',
+    });
+    // A worker shutdown is not a failure: the worker retries the run.
+    const { jobId: other } = await submitJob(contract, [{ bytes: fs251File('page'), name: 'stopped.pdf' }]);
+    const shutdown = new AbortController();
+    shutdown.abort(new Error('shutdown'));
+    await expect(
+      (await container.resolve(Fs251ExtractionHandler)).run(other!, { signal: shutdown.signal }),
+    ).rejects.toThrow();
+  });
+
+  it('lists, corrects and re-reads records stored before corrections existed', async () => {
+    const contract = await createContract('FS-OLD');
+    const bytes = fs251File('LOCAL SERIAL=10030810003');
+    const { jobId } = await submitJob(contract, [{ bytes, name: '10030810003.pdf' }]);
+    await runJob(jobId!);
+    await api.db.collection('fs251Records').updateMany({}, { $unset: { corrections: '' } });
+
+    const [old] = await records(contract);
+    expect(old).toMatchObject({ corrections: [], companyName: null });
+    const corrected = await api.fetch(`/api/v1/fs251/records/${old!._id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ client: 'Hospital Authority' }),
+    });
+    expect(corrected.status).toBe(200);
+    await api.db.collection('fs251Records').updateMany({}, { $unset: { corrections: '' } });
+    const again = await submitJob(contract, [{ bytes, name: '10030810003.pdf' }]);
+    await runJob(again.jobId!);
+    expect(await progress(again.jobId!)).toMatchObject({ status: 'done' });
+  });
+
+  it('deletes a failed job and keeps the records of a deleted finished job', async () => {
+    const contract = await createContract('FS-DELETE');
+    const failed = await submitJob(contract, [{ bytes: fs251File('BROKEN'), name: 'broken.pdf' }]);
+    await runJob(failed.jobId!);
+    const remove = (jobId: string) => api.fetch(`/api/v1/fs251/jobs/${jobId}/progress`, { method: 'DELETE' });
+    expect((await remove(failed.jobId!)).status).toBe(200);
+    expect((await api.fetch(`/api/v1/fs251/jobs/${failed.jobId}/progress`)).status).toBe(404);
+    const listed = await api.fetch(`/api/v1/fs251/jobs?type=in-progress&contractId=${contract}`);
+    expect(await listed.json()).toEqual([]);
+
+    const done = await submitJob(contract, [{ bytes: fs251File('LOCAL SERIAL=10030810002'), name: '10030810002.pdf' }]);
+    await runJob(done.jobId!);
+    const before = await records(contract);
+    expect(before.length).toBeGreaterThan(0);
+    expect((await remove(done.jobId!)).status).toBe(200);
+    expect(await records(contract)).toHaveLength(before.length);
+    expect((await remove(done.jobId!)).status).toBe(404);
+
+    // The file stays known through its records: uploading it again reads the same file, not a second copy.
+    const again = await submitJob(contract, [
+      { bytes: fs251File('LOCAL SERIAL=10030810002'), name: '10030810002.pdf' },
+    ]);
+    expect(again.receipts).toEqual([expect.objectContaining({ action: 'duplicate', file: before[0]!.file })]);
+    await runJob(again.jobId!);
+    expect(await progress(again.jobId!)).toMatchObject({ status: 'done', recordCount: before.length });
+    expect((await records(contract)).every((record) => !record.superseded)).toBe(true);
+  });
+
+  it('refuses to delete a job while it runs', async () => {
+    const contract = await createContract('FS-RUNNING');
+    const { jobId } = await submitJob(contract, [{ bytes: fs251File('x'), name: 'running.pdf' }]);
+    await api.db.collection('fs251JobProgress').updateOne({ jobId }, { $set: { status: 'processing' } });
+    expect((await api.fetch(`/api/v1/fs251/jobs/${jobId}/progress`, { method: 'DELETE' })).status).toBe(409);
+  });
+
   it('rejects other file types, missing files and unknown contracts or jobs', async () => {
     const contract = await createContract('FS-REJECT');
     const text = await submit(contract, [{ bytes: new TextEncoder().encode('hello'), name: 'notes.txt' }]);
@@ -418,7 +566,13 @@ describe('FS251 vision extraction and review', () => {
     const decide = (id: string, body: unknown) => post(`/api/v1/fs251/records/${id}/decision`, body);
     expect((await decide(second!._id, { action: 'approve' })).status).toBe(400);
     expect((await decide(second!._id, { action: 'approve', contractualLocation: new ObjectId() })).status).toBe(400);
-    const approved = await decide(second!._id, { action: 'approve', contractualLocation: other, note: 'Checked' });
+    expect((await decide(second!._id, { action: 'approve', contractualLocation: other })).status).toBe(400);
+    const approved = await decide(second!._id, {
+      action: 'approve',
+      contractualLocation: other,
+      type: 'FS System',
+      note: 'Checked',
+    });
     expect(await approved.json()).toMatchObject({ status: 'accepted_manual', acceptedLocationId: other });
     const rejected = await decide(first!._id, { action: 'reject' });
     expect(await rejected.json()).toMatchObject({ status: 'rejected', acceptedLocationId: null });
@@ -455,8 +609,8 @@ describe('FS251 vision extraction and review', () => {
     expect(body.files).toHaveLength(1);
   });
 
-  it('files accepted records under sublocations of their contractual location', async () => {
-    // Premises of three supplied 2202EM24T certificates for A2.19, with the building split from each address.
+  it('files accepted records under their address as a site of their contractual location', async () => {
+    // Premises of three supplied 2202EM24T certificates for A2.19; the building the model split off is not the site.
     const model = { method: 'PUT', headers: json, body: JSON.stringify({ model: 'qwen/vl' }) };
     expect((await api.fetch('/api/v1/fs251/vision/model', model)).status).toBe(200);
     const contract = await createContract('FS-SUBLOCATIONS');
@@ -473,7 +627,7 @@ describe('FS251 vision extraction and review', () => {
     const { jobId } = await submitJob(contract, [{ bytes: fs251File(...pages), name: 'pok-oi.pdf' }], 'vision');
     await runJob(jobId!);
     const rows = await records(contract);
-    expect(rows[2]).toMatchObject({ locationCode: null, sublocationName: expect.stringContaining('D.G. Store') });
+    expect(rows[2]).toMatchObject({ locationCode: null, locationName: null });
     // Wording alone does not accept them, so nothing is filed yet.
     expect(rows.map((row) => [row.status, row.location])).toEqual([
       ['awaiting_review', null],
@@ -483,18 +637,21 @@ describe('FS251 vision extraction and review', () => {
 
     const approve = async (id: string) =>
       (await (
-        await post(`/api/v1/fs251/records/${id}/decision`, { action: 'approve', contractualLocation: infirmary })
+        await post(`/api/v1/fs251/records/${id}/decision`, {
+          action: 'approve',
+          contractualLocation: infirmary,
+          type: 'FS System',
+        })
       ).json()) as RecordRow;
     const filed: RecordRow[] = [];
     for (const row of rows) filed.push(await approve(row._id));
     expect(filed.every((row) => row.location)).toBe(true);
-    // The E-Gen and system certificates name the same infirmary from different streets: one site.
-    expect(filed[1]!.location).toBe(filed[0]!.location);
-    expect(filed[2]!.location).not.toBe(filed[0]!.location);
-    // As saferp's certificate list: the site's name and address, and its contractual location.
+    // The address is the site: the same infirmary printed with different streets makes two sites.
+    expect(new Set(filed.map((row) => row.location)).size).toBe(3);
+    // As saferp's certificate list: the site's code and address, and its contractual location. Sites are coded in the
+    // order they are filed: A2.19.1, A2.19.2, A2.19.3.
     expect(filed[2]).toMatchObject({
-      sublocationName: 'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room',
-      locationCode: 'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room',
+      locationCode: 'A2.19.3',
       locationName:
         'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
       locationContractualCode: 'A2.19',
@@ -507,13 +664,21 @@ describe('FS251 vision extraction and review', () => {
     };
     const [a219, a220] = await groups();
     expect(a220!.locations).toEqual([]);
-    expect(a219!.locations.map((site) => site.name).sort((a, b) => (a ?? '').localeCompare(b ?? ''))).toEqual([
-      'Pok Oi Hospital, Tin Ka Ping Infirmary',
-      'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room',
+    expect(
+      a219!.locations
+        .map((site) => [site.name, site.address.address1])
+        .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '')),
+    ).toEqual([
+      ['A2.19.1', expect.any(String)],
+      ['A2.19.2', expect.any(String)],
+      [
+        'A2.19.3',
+        'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
+      ],
     ]);
     const store = a219!.locations.find((site) => site._id === filed[2]!.location)!;
     expect(store).toMatchObject({
-      type: null,
+      type: 'FS System',
       contractualCode: 'A2.19',
       contractualName: 'Pok Oi Hospital - Tin Ka Ping Infirmary',
       inspectionFrequency: 'Annually',
@@ -526,7 +691,7 @@ describe('FS251 vision extraction and review', () => {
     // Rejecting unfiles the record but keeps the site; approving again files it there.
     const rejected = await post(`/api/v1/fs251/records/${filed[2]!._id}/decision`, { action: 'reject' });
     expect(await rejected.json()).toMatchObject({ status: 'rejected', location: null });
-    expect((await groups())[0]!.locations).toHaveLength(2);
+    expect((await groups())[0]!.locations).toHaveLength(3);
     expect((await approve(filed[2]!._id)).location).toBe(filed[2]!.location);
 
     // Confirming the list again makes the decisions stale, so the records are unfiled until reviewed.
@@ -551,12 +716,75 @@ describe('FS251 vision extraction and review', () => {
     expect(read).toMatchObject({ serial: '10030810002', premises: 'Kwai Chung Clinic', visionModel: 'qwen/vl' });
   });
 
-  it('refuses decisions before the list is confirmed', async () => {
+  it('files one sublocation per address and 類別', async () => {
+    const contract = await createContract('FS-TYPES');
+    const store = await addLocation(contract, 'A3', 'Tuen Mun Eye Centre');
+    const address = 'Tuen Mun Eye Centre - G03 Class 2.2 D.G. Store No. 1, No. 4 Tuen Lee Street, Tuen Mun, NT';
+    const page = (serial: string) =>
+      `CERTIFICATE OF FIRE SERVICE Name of Client LOCAL;SERIAL=${serial};CLIENT=Hospital Authority;PREMISES=${address}`;
+    const serials = ['10030810011', '10030810012', '10030810013', '10030810014'];
+    for (const serial of serials) {
+      const { jobId } = await submitJob(contract, [{ bytes: fs251File(page(serial)), name: `${serial}.pdf` }]);
+      await runJob(jobId!);
+    }
+    const rows = await records(contract);
+    expect(rows.map((row) => row.serial)).toEqual(serials);
+    const approve = async (id: string, type?: string) =>
+      post(`/api/v1/fs251/records/${id}/decision`, { action: 'approve', contractualLocation: store, type });
+    expect((await approve(rows[0]!._id)).status).toBe(400);
+
+    // An earlier sublocation at the address without a 類別 is reused and takes the chosen one.
+    await api.db.collection('locations').insertOne({
+      _id: new ObjectId(),
+      contract: new ObjectId(contract),
+      name: 'A3.1',
+      type: null,
+      contractualCode: 'A3',
+      contractualName: 'Tuen Mun Eye Centre',
+      address: { address1: address, chiAddress1: '' },
+      geometry: null,
+      inspectionFrequency: 'Annually',
+      normalOpeningPeriods: [],
+      remarks: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    const fe = (await (await approve(rows[0]!._id, 'FE')).json()) as RecordRow;
+    expect(fe).toMatchObject({ locationCode: 'A3.1', locationType: 'FE' });
+    // Another 類別 at the same address is another sublocation; the same 類別 shares it.
+    const system = (await (await approve(rows[1]!._id, 'FS System')).json()) as RecordRow;
+    expect(system).toMatchObject({ locationCode: 'A3.2', locationType: 'FS System' });
+    const renewal = (await (await approve(rows[2]!._id, 'FE')).json()) as RecordRow;
+    expect(renewal).toMatchObject({ location: fe.location, locationCode: 'A3.1' });
+    const other = (await (await approve(rows[3]!._id, 'Emergency Generator')).json()) as RecordRow;
+    expect(other).toMatchObject({ locationCode: 'A3.3' });
+
+    const response = await api.fetch(`/api/v1/contractual-locations/-/groups?contract=${contract}`);
+    const [group] = ((await response.json()) as Groups).groups;
+    expect(group!.locations.map((site) => [site.name, site.type, site.address.address1])).toEqual([
+      ['A3.1', 'FE', address],
+      ['A3.2', 'FS System', address],
+      ['A3.3', 'Emergency Generator', address],
+    ]);
+  });
+
+  it('takes decisions before the list is confirmed and files approved records', async () => {
     const contract = await createContract('FS-UNCONFIRMED');
+    const store = await addLocation(contract, 'A1.1', 'Prince of Wales Hospital - D.G. Store');
     const { jobId } = await submitJob(contract, [{ bytes: fs251File('page'), name: 'a.pdf' }]);
     await runJob(jobId!);
     const [row] = await records(contract);
-    expect((await post(`/api/v1/fs251/records/${row!._id}/decision`, { action: 'reject' })).status).toBe(409);
+    expect(row).toMatchObject({ status: 'awaiting_contract_confirmation' });
+    const decide = (body: unknown) => post(`/api/v1/fs251/records/${row!._id}/decision`, body);
+    expect(await (await decide({ action: 'reject' })).json()).toMatchObject({ status: 'rejected', location: null });
+    const approved = (await (
+      await decide({ action: 'approve', contractualLocation: store, type: 'FE' })
+    ).json()) as RecordRow;
+    expect(approved).toMatchObject({ status: 'accepted_manual', locationCode: 'A1.1.1', locationType: 'FE' });
+    expect(approved.location).not.toBeNull();
+    // A later confirmation keeps it.
+    expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
+    expect((await records(contract))[0]).toMatchObject({ status: 'accepted_manual', location: approved.location });
     expect(
       (await post(`/api/v1/fs251/records/${new ObjectId().toHexString()}/decision`, { action: 'reject' })).status,
     ).toBe(404);
