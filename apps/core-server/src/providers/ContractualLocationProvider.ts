@@ -36,7 +36,8 @@ export class ContractualLocationProvider {
 
   async find(contract: ObjectId) {
     await this.serviceContractProvider.findOneOrFail(contract);
-    return this.contractualLocationRepository.find({ contract }, { sort: { contractualCode: 1, _id: 1 } });
+    // The tender's order: adoption inserts the drafts in reading order, and locations added later follow.
+    return this.contractualLocationRepository.find({ contract }, { sort: { _id: 1 } });
   }
 
   async findOneOrFail(_id: ObjectId) {

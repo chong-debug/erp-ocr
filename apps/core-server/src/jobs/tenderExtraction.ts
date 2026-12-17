@@ -32,6 +32,7 @@ import { type PageText, pdfText } from '../tender/pdfText';
 import { discoverAndExtract, ModelNoResponseError, type TenderModelCaller } from '../tender/tenderAi';
 import { DEFAULT_TENDER_CONFIG } from '../tender/tenderConfig';
 import type { ParsedLocation } from '../tender/tenderTable';
+import { errorFields } from './errorFields';
 
 /**
  * Queued by `TenderJobProgressService.submit` and `resumeJob` through the jobs outbox; the core worker
@@ -264,7 +265,7 @@ export class TenderExtractionHandler {
       // A worker shutdown retries through the worker. A run past its time limit fails like any other failure, so it
       // waits for a user to resume it instead of being retried, and paid, without asking.
       if (context.signal.aborted && !(context.signal.reason instanceof JobTimeoutError)) throw error;
-      this.logger.warn('Tender extraction failed.', { jobId, error });
+      this.logger.warn('Tender extraction failed.', { jobId, ...errorFields(error) });
       const errorMessage =
         context.signal.reason instanceof JobTimeoutError
           ? `The run took longer than ${TENDER_EXTRACTION_TIMEOUT_MS / 60_000} minutes. Resume it to continue; answers already received are reused.`

@@ -40,3 +40,6 @@ export const userFileUrl = (fileId: string) => `${BASE}/user-files/${fileId}/con
 
 /** Opens an uploaded PDF at one page; browsers ignore the fragment for images. */
 export const userFilePageUrl = (fileId: string, page: number) => `${userFileUrl(fileId)}#page=${page}`;
+
+/** The contract's FS251 audit export, downloaded through a plain link like an uploaded file. */
+export const fs251ExportUrl = (contractId: string) => `${BASE}/fs251/export?${new URLSearchParams({ contractId })}`;

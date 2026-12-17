@@ -1,0 +1,197 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose…"
+msgstr "選擇…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Candidates"
+msgstr "候選地點"
+
+#. placeholder {0}: record.sublocationName
+#: src/app/fs251Upload/components.tsx
+msgid "Approving files it under the sublocation “{0}”, or a site with a similar name."
+msgstr "批准後將歸檔至地點「{0}」，或名稱相近的現有地點。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Refresh key budget"
+msgstr "重新讀取金鑰餘額"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Uploaded"
+msgstr "已上傳"
+
+#. placeholder {0}: job.pagesProcessed
+#. placeholder {1}: job.totalPages
+#: src/app/fs251Upload/components.tsx
+msgid "{0} / {1} pages"
+msgstr "{0} / {1} 頁"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reads serial, client and premises. Without it, only free local OCR runs."
+msgstr "讀取流水號、客戶及處所。不使用時只執行免費的本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "The last decision was made before the list was confirmed again."
+msgstr "上次決定是在列表重新確認之前作出的。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Geographic address"
+msgstr "地理地址"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Client name"
+msgstr "客戶名稱"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Same as an earlier version; skipped"
+msgstr "與較早版本相同，已略過"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Review FS251 record"
+msgstr "審核 FS251 記錄"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Serial number"
+msgstr "流水號"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Address"
+msgstr "地址"
+
+#: src/app/fs251Upload/components.tsx
+msgid "None"
+msgstr "無"
+
+#: src/app/fs251Upload/components.tsx
+msgid "No FS251 files are being processed."
+msgstr "目前沒有處理中的FS251檔案。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reject match"
+msgstr "拒絕配對"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Confirm the tender location list before reviewing matches."
+msgstr "請先確認標書地點列表，再審核配對。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Open page"
+msgstr "開啟頁面"
+
+#: src/app/fs251Upload/components.tsx
+msgid "The vision settings could not be read. Local OCR runs instead."
+msgstr "無法讀取視覺模型設定。改為執行本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Vision model"
+msgstr "視覺模型"
+
+#. placeholder {0}: record.sublocationName
+#. placeholder {1}: record.locationContractualCode
+#. placeholder {2}: record.locationContractualName
+#: src/app/fs251Upload/components.tsx
+msgid "Filed under “{0}” in {1} · {2}"
+msgstr "已歸檔至 {1} · {2} 的地點「{0}」"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Note"
+msgstr "備註"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reopen"
+msgstr "重新開啟"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Unavailable: no OpenRouter API key is configured on the server. Local OCR runs instead."
+msgstr "無法使用：伺服器未設定 OpenRouter API 金鑰，改為執行本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Date"
+msgstr "日期"
+
+#. placeholder {0}: evidence.sourceText
+#: src/app/fs251Upload/components.tsx
+msgid "Several addresses match “{0}”. Choose one:"
+msgstr "有多個地址符合「{0}」，請選擇一個："
+
+#: src/app/fs251Upload/components.tsx
+msgid "Already uploaded; read again"
+msgstr "已上傳過，將重新讀取"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reads each page image; it must accept images."
+msgstr "從頁面圖像讀取；必須支援圖像輸入。"
+
+#. placeholder {0}: record.visionModel
+#: src/app/fs251Upload/components.tsx
+msgid "Read by {0}"
+msgstr "由 {0} 讀取"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Another contractual location"
+msgstr "其他合約地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Company name"
+msgstr "公司名稱"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Use the vision model (paid)"
+msgstr "使用視覺模型（收費）"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Uploaded as a new version"
+msgstr "已上傳為新版本"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Sublocation"
+msgstr "地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "No contractual location resembles this record."
+msgstr "沒有與此記錄相近的合約地點。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "FS251 vision model"
+msgstr "FS251 視覺模型"
+
+#. placeholder {0}: record.page
+#: src/app/fs251Upload/components.tsx
+msgid "Page {0}"
+msgstr "第 {0} 頁"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Choose a vision model to enable it. Local OCR runs instead."
+msgstr "選擇視覺模型後即可啟用，否則執行本地 OCR。"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Resume"
+msgstr "繼續"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Resuming…"
+msgstr "繼續中…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Reading the vision settings…"
+msgstr "正在讀取視覺模型設定…"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Filed here"
+msgstr "已歸入此地點"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Close"
+msgstr "關閉"
+
+#: src/app/fs251Upload/components.tsx
+msgid "Approve"
+msgstr "核准"

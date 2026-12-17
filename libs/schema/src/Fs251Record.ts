@@ -163,6 +163,11 @@ export const Fs251Record = z.object({
   match: Fs251Match.nullable(),
   /** Every review decision, oldest first; the last one counts. */
   decisions: z.array(Fs251Decision).default([]),
+  /**
+   * The site (sublocation) the record is filed under while its match is accepted, found or created by its premises
+   * as saferp's `mergeFs251WithContractualLocation` does; null otherwise.
+   */
+  location: objectId().nullable().default(null),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -193,5 +198,18 @@ export const Fs251RecordResult = Fs251Record.omit({ extractedText: true, vision:
   acceptedLocationId: objectId().nullable(),
   /** The latest decision was made on an earlier confirmation of the location list. */
   decisionStale: z.boolean(),
+  /** saferp `Fs251Location.companyName`: the contractor that signed the certificate, as the vision model read it. */
+  companyName: z.string().nullable(),
+  /** saferp `Fs251Location.date`: the signing date as printed. */
+  date: z.string().nullable(),
+  /** saferp `Fs251Location.geoAddress`: the address lookup's selected address for the current premises. */
+  geoAddress: z.string().nullable(),
+  /** The sublocation name the record is filed, or would be filed, under. */
+  sublocationName: z.string(),
+  /** saferp attachment list fields of the site the record is filed under: its name, address and contractual location. */
+  locationCode: z.string().nullable(),
+  locationName: z.string().nullable(),
+  locationContractualCode: z.string().nullable(),
+  locationContractualName: z.string().nullable(),
 });
 export type Fs251RecordResult = z.infer<typeof Fs251RecordResult>;

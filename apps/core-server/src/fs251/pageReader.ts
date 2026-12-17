@@ -1,5 +1,6 @@
 import type { Fs251CriticalOcr } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
+import sharp from 'sharp';
 
 import { AppConfig } from '../config';
 import { LocalOcr, type PreparedPage } from './localOcr';
@@ -12,7 +13,7 @@ export interface Fs251OpenFile {
   prepare(page: number): Promise<PreparedPage>;
   /** Local OCR text of the upright page. */
   ocrText(page: number): Promise<string>;
-  /** Label-anchored local OCR of the serial, client and premises. */
+  /** Local OCR of the serial, client and premises by their printed labels, from a 300 dpi rendering. */
   criticalFields(page: number): Promise<Fs251CriticalOcr>;
   close(): Promise<void>;
 }
@@ -45,7 +46,15 @@ export class Fs251PageReader {
           pages: source.pages,
           prepare,
           ocrText: async (page) => ocr.text((await prepare(page)).image),
-          criticalFields: async (page) => ocr.criticalFields((await prepare(page)).image),
+          criticalFields: async (page) => {
+            // Read at the OCR resolution, turned as the prepared page was.
+            const { orientation } = await prepare(page);
+            const rendered = await source.render(page, 'ocr');
+            const upright = orientation.correction
+              ? await sharp(rendered).rotate(orientation.correction, { background: 'white' }).png().toBuffer()
+              : rendered;
+            return ocr.criticalFields(upright);
+          },
           close: () => source.close(),
         };
       },

@@ -1,17 +1,27 @@
-import { ContractualLocationRepository, Fs251JobProgressRepository, Fs251RecordRepository } from '@erp-ocr/db/core';
+import {
+  ContractualLocationRepository,
+  Fs251JobProgressRepository,
+  Fs251RecordRepository,
+  LocationRepository,
+} from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
 import type {
+  ContractualLocation,
   Fs251DecisionAction,
   Fs251Record,
   Fs251RecordResult,
   Fs251RecordStatus,
+  Geometry,
+  Location,
   ServiceContract,
   UserFile,
 } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
-import type { ObjectId } from 'bson';
+import { ObjectId } from 'bson';
 
+import { resolvedPoints } from '../fs251/geography';
 import { matchRecord } from '../fs251/matching';
+import { findSameSite, sublocationName } from '../fs251/sublocation';
 import { ServiceContractProvider } from './ServiceContractProvider';
 import { UserFileProvider } from './UserFileProvider';
 
@@ -57,6 +67,7 @@ export class Fs251RecordProvider {
   @Inject() declare private fs251RecordRepository: Fs251RecordRepository;
   @Inject() declare private fs251JobProgressRepository: Fs251JobProgressRepository;
   @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
+  @Inject() declare private locationRepository: LocationRepository;
 
   /** Every FS251 file uploaded to the contract, oldest first. */
   async contractFiles(contract: ObjectId): Promise<UserFile[]> {
@@ -80,7 +91,8 @@ export class Fs251RecordProvider {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     const superseded = await this.supersededFiles(contract);
     const records = await this.fs251RecordRepository.find({ contract }, { sort: { fileName: 1, page: 1, _id: 1 } });
-    return records.map((record) => this.toResult(record, superseded, serviceContract));
+    const sites = await this.sitesOf(contract);
+    return records.map((record) => this.toResult(record, superseded, serviceContract, sites));
   }
 
   /** Match the contract's current records against its contractual locations. */
@@ -93,6 +105,7 @@ export class Fs251RecordProvider {
       if (superseded.has(record.file.toHexString())) continue;
       await this.fs251RecordRepository.persist({ ...record, match: matchRecord(record, locations, confirmed) });
     }
+    await this.fileSublocations(contract);
   }
 
   /** Approve a candidate location, reject the record, or reopen it for review. */
@@ -133,7 +146,9 @@ export class Fs251RecordProvider {
         },
       ],
     });
-    return this.toResult(updated, superseded, serviceContract);
+    await this.fileSublocations(record.contract);
+    const sites = await this.sitesOf(record.contract);
+    return this.toResult(await this.findOneOrFail(updated._id), superseded, serviceContract, sites);
   }
 
   /** Choose one of an address lookup's candidates for the record's premises, then match the record again. */
@@ -157,7 +172,64 @@ export class Fs251RecordProvider {
       ? record.match
       : matchRecord({ ...record, geography }, locations, !!serviceContract.locationsConfirmedAt);
     const updated = await this.fs251RecordRepository.persist({ ...record, geography, match });
-    return this.toResult(updated, superseded, serviceContract);
+    await this.fileSublocations(record.contract);
+    const sites = await this.sitesOf(record.contract);
+    return this.toResult(await this.findOneOrFail(updated._id), superseded, serviceContract, sites);
+  }
+
+  /**
+   * File each accepted record under a site (sublocation) of its contractual location, and unfile the rest. The site
+   * is the one the record is already filed under in that location, else the one whose name is similar to the name
+   * printed in the record's premises, else a new site made as saferp's `mergeFs251WithContractualLocation` makes it.
+   * Sites are never deleted here: an unfiled record leaves its site in place, as saferp keeps merged locations.
+   */
+  async fileSublocations(contract: ObjectId): Promise<void> {
+    const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
+    const superseded = await this.supersededFiles(contract);
+    const [records, parents, sites] = await Promise.all([
+      this.fs251RecordRepository.find({ contract }, { sort: { createdAt: 1, _id: 1 } }),
+      this.contractualLocationRepository.find({ contract }),
+      this.locationRepository.find({ contract }),
+    ]);
+    for (const record of records) {
+      const { acceptedLocationId } = recordStanding(record, superseded.has(record.file.toHexString()), serviceContract);
+      const parent = acceptedLocationId && parents.find((p) => p._id.equals(acceptedLocationId));
+      let site: Location | undefined;
+      if (parent) {
+        const siblings = sites.filter((s) => s.contractualCode === parent.contractualCode);
+        site =
+          siblings.find((s) => record.location?.equals(s._id)) ??
+          findSameSite(sublocationName(record) || parent.contractualName, siblings);
+        if (!site) {
+          site = await this.createSite(record, parent);
+          sites.push(site);
+        }
+      }
+      const location = site?._id ?? null;
+      if (location?.toHexString() !== record.location?.toHexString()) {
+        await this.fs251RecordRepository.persist({ ...record, location });
+      }
+    }
+  }
+
+  /** saferp `mergeFs251WithContractualLocation`: a site named by the FS251, in its contractual location. */
+  private createSite(record: Fs251Record, parent: ContractualLocation): Promise<Location> {
+    const [point] = resolvedPoints(record.premises, record.geography);
+    const geometry: Geometry | null =
+      parent.geometry ?? (point ? { type: 'Point', coordinates: [point.longitude, point.latitude] } : null);
+    return this.locationRepository.create({
+      _id: new ObjectId(),
+      contract: record.contract,
+      name: sublocationName(record) || parent.contractualName,
+      type: null,
+      contractualName: parent.contractualName,
+      contractualCode: parent.contractualCode,
+      address: { address1: record.premises, chiAddress1: parent.address.chiAddress1 },
+      geometry,
+      inspectionFrequency: 'Annually',
+      normalOpeningPeriods: [],
+      remarks: '',
+    });
   }
 
   /** The contract's FS251 audit export: files, locations and every record with its standing, as JSON. */
@@ -197,18 +269,38 @@ export class Fs251RecordProvider {
     return record;
   }
 
+  /** The contract's sites by ID, for the site fields of listed records. */
+  private async sitesOf(contract: ObjectId): Promise<ReadonlyMap<string, Location>> {
+    const sites = await this.locationRepository.find({ contract });
+    return new Map(sites.map((site) => [site._id.toHexString(), site]));
+  }
+
   private toResult(
     record: Fs251Record,
     superseded: ReadonlySet<string>,
     contract: Pick<ServiceContract, 'locationsConfirmedAt'>,
+    sites: ReadonlyMap<string, Location>,
   ): Fs251RecordResult {
     const { extractedText: _text, vision, ...rest } = record;
     const isSuperseded = superseded.has(record.file.toHexString());
+    const certificate = vision?.response.certificate;
+    const site = record.location ? sites.get(record.location.toHexString()) : undefined;
+    const address = site
+      ? [site.address.address1, site.address.address2, site.address.address3].filter(Boolean).join(', ')
+      : null;
     return {
       ...rest,
       visionModel: vision?.model ?? null,
       superseded: isSuperseded,
       ...recordStanding(record, isSuperseded, contract),
+      companyName: certificate?.contractor.name ?? null,
+      date: certificate?.signing.date ?? null,
+      geoAddress: resolvedPoints(record.premises, record.geography)[0]?.geoAddress ?? null,
+      sublocationName: site?.name ?? sublocationName(record),
+      locationCode: site?.name ?? null,
+      locationName: address || null,
+      locationContractualCode: site?.contractualCode ?? null,
+      locationContractualName: site?.contractualName ?? null,
     };
   }
 }

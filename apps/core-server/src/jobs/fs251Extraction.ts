@@ -5,7 +5,13 @@ import {
   ServiceContractRepository,
 } from '@erp-ocr/db/core';
 import type { JobWorker, Task, TaskContext } from '@erp-ocr/jobs';
-import { type Fs251JobProgress, type Fs251Record, Fs251VisionResponse, type UserFile } from '@erp-ocr/schema';
+import {
+  type Fs251JobProgress,
+  type Fs251Record,
+  Fs251VisionContradiction,
+  Fs251VisionResponse,
+  type UserFile,
+} from '@erp-ocr/schema';
 import { Logger } from '@jig-software/logger';
 import { Inject } from '@jig-software/mini-di';
 import { z } from 'zod';
@@ -15,9 +21,11 @@ import { AlsGeocoder, geocodePremises } from '../fs251/als';
 import { matchRecord, type MatchLocation } from '../fs251/matching';
 import { OpenRouterService } from '../fs251/openRouter';
 import { Fs251PageReader, type Fs251OpenFile } from '../fs251/pageReader';
-import { readReferences } from '../fs251/references';
+import { readReferences, REFERENCE_EXTRACTION_VERSION } from '../fs251/references';
 import { applyVision, VISION_EXTRACTION_VERSION, VISION_PROMPT, VISION_SYSTEM } from '../fs251/vision';
+import { Fs251RecordProvider } from '../providers/Fs251RecordProvider';
 import { UserFileProvider } from '../providers/UserFileProvider';
+import { errorFields } from './errorFields';
 
 /**
  * Queued by `Fs251JobProgressService.submit` and `resumeJob` through the jobs outbox; the core worker
@@ -59,6 +67,7 @@ export class Fs251ExtractionHandler {
   @Inject() declare private serviceContractRepository: ServiceContractRepository;
   @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
   @Inject() declare private userFileProvider: UserFileProvider;
+  @Inject() declare private fs251RecordProvider: Fs251RecordProvider;
   @Inject() declare private fs251PageReader: Fs251PageReader;
   @Inject() declare private openRouterService: OpenRouterService;
   @Inject() declare private alsGeocoder: AlsGeocoder;
@@ -100,6 +109,8 @@ export class Fs251ExtractionHandler {
           await open.close();
         }
       }
+      // Accepted matches file their sublocations, as a review decision does.
+      await this.fs251RecordProvider.fileSublocations(job.contractId);
       const recordCount = await this.fs251RecordRepository.count({
         contract: job.contractId,
         file: { $in: job.files },
@@ -116,7 +127,7 @@ export class Fs251ExtractionHandler {
     } catch (error) {
       // Cancellation retries through the worker; other failures stay failed until a user resumes the job.
       if (context.signal.aborted) throw error;
-      this.logger.warn('FS251 extraction failed.', { jobId, error });
+      this.logger.warn('FS251 extraction failed.', { jobId, ...errorFields(error) });
       await this.update(jobId, { status: 'failed', currentPhase: 'Failed', errorMessage: message(error) });
     } finally {
       await session.close();
@@ -130,7 +141,14 @@ export class Fs251ExtractionHandler {
     await this.update(job.jobId, { totalPages: state.totalPages });
     const references = await readReferences(
       open,
-      { contract: job.contractId, file: file._id, fileName: file.filename, sha256: file.sha256, jobId: job.jobId },
+      {
+        contract: job.contractId,
+        file: file._id,
+        fileName: file.filename,
+        sha256: file.sha256,
+        jobId: job.jobId,
+        contractNumber: state.contractNumber,
+      },
       maxFilePages,
       (phase) => this.update(job.jobId, { currentPhase: `${label} · ${phase}` }),
       signal,
@@ -148,12 +166,21 @@ export class Fs251ExtractionHandler {
     const { job } = state;
     const existing = await this.fs251RecordRepository.findOne({ contract: job.contractId, key: reference.key });
     if (existing) {
-      if (job.mode === 'local' || existing.decisions.length) return;
+      if (existing.decisions.length) return;
+      // A local job reads a page again only to apply a newer local reading, never over a vision reading.
+      if (job.mode === 'local' && (existing.vision || existing.extractionVersion === REFERENCE_EXTRACTION_VERSION))
+        return;
       if (existing.vision?.model === job.visionModel && existing.extractionVersion === VISION_EXTRACTION_VERSION)
         return;
     }
     let record: Fs251Record = existing
-      ? { ...reference, _id: existing._id, createdAt: existing.createdAt, geography: existing.geography }
+      ? {
+          ...reference,
+          _id: existing._id,
+          createdAt: existing.createdAt,
+          geography: existing.geography,
+          location: existing.location,
+        }
       : reference;
     if (job.mode === 'vision' && job.visionModel) {
       await this.update(job.jobId, { currentPhase: `${label} · Vision OCR page ${record.page}` });
@@ -167,7 +194,17 @@ export class Fs251ExtractionHandler {
         images: [image],
         signal: state.signal,
       });
-      record = applyVision(record, output, raw, job.visionModel, orientation, state.contractNumber);
+      try {
+        record = applyVision(record, output, raw, job.visionModel, orientation, state.contractNumber);
+      } catch (error) {
+        // One contradictory page keeps its local reading for review rather than failing every file of the job.
+        if (!(error instanceof Fs251VisionContradiction)) throw error;
+        this.logger.warn('FS251 vision reading rejected.', { jobId: job.jobId, page: record.page, error });
+        record = {
+          ...record,
+          warnings: [...record.warnings, `Vision reading rejected: ${error.message}; review source image`],
+        };
+      }
       await this.update(job.jobId, { currentPhase: `${label} · Geocoding certificate page ${record.page}` });
       record = await geocodePremises(
         record,

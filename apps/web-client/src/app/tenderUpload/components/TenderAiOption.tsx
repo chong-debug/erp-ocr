@@ -148,7 +148,8 @@ function ModelSelect({
   );
 }
 
-function Funds({ budget }: { budget: OpenRouterBudget }) {
+/** The OpenRouter key's funds, shown under the paid options of the tender and FS251 uploads. */
+export function Funds({ budget }: { budget: OpenRouterBudget }) {
   const { t } = useLingui();
   if (budget.status !== 'ready') {
     return <span className="text-xs text-danger">{t`Funds unavailable: ${budget.error ?? '—'}`}</span>;

@@ -16,8 +16,10 @@ import { registerAuditRetention } from './jobs/auditRetention';
 import { Fs251ExtractionHandler, registerFs251Extraction } from './jobs/fs251Extraction';
 import { registerTenderExtraction, TenderExtractionHandler } from './jobs/tenderExtraction';
 import { DbServices } from './providers/DbService';
+import { Fs251RecordProvider } from './providers/Fs251RecordProvider';
 import { JobService } from './providers/JobService';
 import { MigrationService, MIGRATION_SET } from './providers/MigrationService';
+import { ServiceContractProvider } from './providers/ServiceContractProvider';
 import { TenderKeywordService } from './providers/TenderKeywordService';
 import { TenderTemplateService } from './providers/TenderTemplateService';
 import { UserFileProvider } from './providers/UserFileProvider';
@@ -31,6 +33,8 @@ workerMain(async () => {
     MigrationService,
     JobService,
     UserFileProvider,
+    ServiceContractProvider,
+    Fs251RecordProvider,
     TenderKeywordService,
     TenderTemplateService,
     Fs251PageReader,

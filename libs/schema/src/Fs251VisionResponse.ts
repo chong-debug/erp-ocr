@@ -7,7 +7,9 @@ const premises = z.object({
   addressLayout: z.enum(['structured', 'free_text', 'unknown']),
   addressText: printed(),
   block: printed(),
-  building: printed(),
+  building: printed().describe(
+    'Name of the building with any premises inside it, such as a floor, room or store, as printed. For a free-text address, copied verbatim from addressText.',
+  ),
   estateOrVillage: printed(),
   streetOrLot: printed(),
   district: printed(),
@@ -94,23 +96,26 @@ export const Fs251VisionResponse = z.object({
 });
 export type Fs251VisionResponse = z.infer<typeof Fs251VisionResponse>;
 
+/** A vision response whose parts contradict each other: the page needs review, not another run of the job. */
+export class Fs251VisionContradiction extends Error {}
+
 /** Reject a response whose parts contradict each other; returns it unchanged otherwise. */
 export function validateFs251VisionResponse(response: Fs251VisionResponse): Fs251VisionResponse {
   const { certificate, role } = response;
   if ((role === 'certificate') !== (certificate !== null)) {
-    throw new Error('Only the certificate page role can carry a certificate object');
+    throw new Fs251VisionContradiction('Only the certificate page role can carry a certificate object');
   }
   if (!certificate) return response;
   const { addressLayout, addressText, ...components } = certificate.premises;
   if (addressLayout === 'structured' && addressText !== null) {
-    throw new Error('Structured premises must use the printed address boxes');
+    throw new Fs251VisionContradiction('Structured premises must use the printed address boxes');
   }
-  if (addressLayout === 'free_text' && Object.values(components).some((value) => value !== null)) {
-    throw new Error('Free-text premises cannot carry inferred address components');
+  if (addressLayout === 'free_text' && addressText === null && Object.values(components).some((v) => v !== null)) {
+    throw new Fs251VisionContradiction('Free-text premises can only be split from their printed address');
   }
   for (const [name, part] of Object.entries(certificate.parts)) {
     if (part.rows.length > 0 && ['not_on_form', 'not_processed'].includes(part.status)) {
-      throw new Error(`${name} cannot have rows when its status is ${part.status}`);
+      throw new Fs251VisionContradiction(`${name} cannot have rows when its status is ${part.status}`);
     }
   }
   return response;

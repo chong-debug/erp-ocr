@@ -1,19 +1,19 @@
-import { LOCATION_GROUP_SORT_FIELDS } from '@erp-ocr/contract/core';
-import type { ContractualLocation, ContractualLocationWithLocations } from '@erp-ocr/schema';
+import type { ContractualLocation, ContractualLocationWithLocations, Location } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useAddressLabels } from '../../components/AddressFields';
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass } from '../../components/buttonStyles';
-import { DataTable, type DataTableSort, toSortSpec } from '../../components/DataTable';
+import { DataTable, type DataTableSort } from '../../components/DataTable';
 import { TextField } from '../../components/Field';
 import { Card, PageShell } from '../../components/PageShell';
 import { AdvancedSearchActions, KeywordSearch, SearchArea } from '../../components/SearchArea';
 import { StatusPill } from '../../components/StatusPill';
 import { useContractualLocationActions } from '../../hooks/actions/use-contractual-location-actions';
-import { useLocationGroups } from '../../hooks/fetch/use-contractual-locations';
+import { useContractualLocations } from '../../hooks/fetch/use-contractual-locations';
+import { useAllLocations } from '../../hooks/fetch/use-locations';
 import { useServiceContract } from '../../hooks/fetch/use-service-contracts';
 import { useLocationGroupColumns } from './columns';
 import { AddContractualLocationDialog } from './components/AddContractualLocationDialog';
@@ -30,6 +30,52 @@ interface Search {
 
 const NO_SEARCH: Search = { keyword: '', contractualName: '', contractualCode: '' };
 
+/** Each contractual location with the sites filed under its code. */
+function toGroups(
+  contractualLocations: readonly ContractualLocation[],
+  sites: readonly Location[],
+): ContractualLocationWithLocations[] {
+  return contractualLocations.map((contractualLocation) => {
+    const locations = sites.filter((site) => site.contractualCode === contractualLocation.contractualCode);
+    return { contractualLocation, locationCount: locations.length, locations };
+  });
+}
+
+const contains = (value: string | null | undefined, text: string) =>
+  (value ?? '').toLowerCase().includes(text.toLowerCase());
+
+/** The server's former filter: a quick search replaces the advanced fields, as in the dashboard. */
+const matches =
+  ({ keyword, contractualName, contractualCode }: Search) =>
+  ({ contractualLocation: cl }: ContractualLocationWithLocations) =>
+    keyword
+      ? [
+          cl.contractualCode,
+          cl.contractualName,
+          cl.department,
+          cl.region,
+          cl.address.address1,
+          cl.address.chiAddress1,
+        ].some((value) => contains(value, keyword))
+      : contains(cl.contractualName, contractualName) && contains(cl.contractualCode, contractualCode);
+
+/** Codes compare by their numbers, so item 2 comes before item 10 and A1.2 before A1.10. */
+const byNumber = new Intl.Collator('en', { numeric: true }).compare;
+
+/** Order by a clicked column; with none, the list keeps the order the server gives, the tender's. */
+function sortGroups(groups: ContractualLocationWithLocations[], sort: DataTableSort | undefined) {
+  const value = (group: ContractualLocationWithLocations) =>
+    sort?.id === 'contractualName'
+      ? group.contractualLocation.contractualName
+      : group.contractualLocation.contractualCode;
+  if (!sort) return groups;
+  const direction = sort.desc ? -1 : 1;
+  return groups.toSorted(
+    (a, b) =>
+      direction * (sort.id === 'locationCount' ? a.locationCount - b.locationCount : byNumber(value(a), value(b))),
+  );
+}
+
 /**
  * A contract's contractual locations with the sites filed under each, after the dashboard's `ContractLocationPage`.
  * The list's confirmation, which gates FS251 matching, is shown and set here.
@@ -39,25 +85,25 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
   const { serviceContract } = useServiceContract(contractId);
   const [search, setSearch] = useState<Search>(NO_SEARCH);
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<DataTableSort | undefined>({ id: 'contractualCode', desc: false });
+  // No sort keeps the tender's order, as the finished tender job shows it.
+  const [sort, setSort] = useState<DataTableSort>();
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState(false);
   const [bulkFilling, setBulkFilling] = useState(false);
   const [addLocationTo, setAddLocationTo] = useState<ContractualLocation>();
   const actions = useContractualLocationActions();
 
-  const { groups, totalGroups, loading, error, refetch } = useLocationGroups(contractId, {
-    // A quick search replaces the advanced fields, as in the dashboard.
-    ...(search.keyword
-      ? { quickSearch: search.keyword }
-      : {
-          ...(search.contractualName && { contractualName: search.contractualName }),
-          ...(search.contractualCode && { contractualCode: search.contractualCode }),
-        }),
-    skip: (page - 1) * PER_PAGE,
-    limit: PER_PAGE,
-    sort: toSortSpec(sort, LOCATION_GROUP_SORT_FIELDS),
-  });
+  const contractual = useContractualLocations(contractId);
+  const sites = useAllLocations(contractId);
+  const loading = contractual.loading || sites.loading;
+  const error = contractual.error ?? sites.error;
+  const refetch = () => Promise.all([contractual.refetch(), sites.refetch()]);
+  const matching = useMemo(
+    () => sortGroups(toGroups(contractual.locations ?? [], sites.locations ?? []).filter(matches(search)), sort),
+    [contractual.locations, sites.locations, search, sort],
+  );
+  const totalGroups = matching.length;
+  const groups = contractual.locations && matching.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const columns = useLocationGroupColumns(setAddLocationTo);
   const confirmed = !!serviceContract?.locationsConfirmedAt;
 
@@ -76,7 +122,6 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
     else toast.success(t`Updated ${updated} contractual location(s).`);
     setSelection(new Set());
   };
-
   return (
     <PageShell
       title={t`Contractual locations`}
@@ -134,7 +179,7 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
             empty={t`No contractual locations yet. Adopt a tender list or add one.`}
             sort={sort}
             onSortChange={(next) => {
-              setSort(next ?? { id: 'contractualCode', desc: false });
+              setSort(next);
               setPage(1);
               setSelection(new Set());
             }}

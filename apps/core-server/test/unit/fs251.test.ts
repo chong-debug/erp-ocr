@@ -14,6 +14,7 @@ import {
   resolveReasoningEffort,
 } from '../../src/fs251/openRouter';
 import { chooseOrientation, type OrientationProbe } from '../../src/fs251/orientation';
+import { findSameSite, siteSimilarity, sublocationName } from '../../src/fs251/sublocation';
 import { applyVision } from '../../src/fs251/vision';
 import { inverseFrequencies, normalize, terms, weightedWording } from '../../src/fs251/wording';
 import { recordStanding } from '../../src/providers/Fs251RecordProvider';
@@ -231,6 +232,23 @@ describe('FS251 orientation', () => {
     }));
     expect(chooseOrientation(probes)).toMatchObject({ correction: 270, uncertain: false });
   });
+
+  it('keeps a barcode page with a short labelled header upright', () => {
+    // Confidences measured on a supplied certificate's barcode page: read sideways, the stripes pass for text.
+    const stripes = 'IIlI lIIl IllI IIIl lIlI IIll lIII IlIl IIlI lIIl IllI IIIl'.repeat(2);
+    const probes = (upright: string): OrientationProbe[] => [
+      { rotation: 0, confidence: 44, text: upright },
+      { rotation: 90, confidence: 48, text: stripes },
+      { rotation: 180, confidence: 32, text: stripes },
+      { rotation: 270, confidence: 22, text: stripes },
+    ];
+    expect(chooseOrientation(probes('Serial Number 1003 Name of Client'))).toMatchObject({
+      correction: 0,
+      uncertain: false,
+    });
+    // At probe size the header may not read at all: the page stays as it is, for review.
+    expect(chooseOrientation(probes('0 ln 維 hi j in 司 WM 崎'))).toMatchObject({ correction: 0, uncertain: true });
+  });
 });
 
 describe('FS251 reference fields', () => {
@@ -244,6 +262,40 @@ describe('FS251 reference fields', () => {
     expect(fields.premises).not.toMatch(/10\/F|Contractor address|Location/);
   });
 });
+
+const empty = { status: 'complete' as const, rows: [] };
+const response: Fs251VisionResponse = {
+  role: 'certificate',
+  reason: 'FS251 form',
+  certificate: {
+    identity: {
+      formNumber: 'FS251',
+      printedRevision: '1/2025',
+      serialNumber: '10030811386',
+      fsdReference: null,
+      printedPageNumber: null,
+      printedPageCount: null,
+    },
+    clientName: 'Hospital Authority',
+    premises: {
+      addressLayout: 'free_text',
+      addressText: 'Prince of Wales Hospital',
+      block: null,
+      building: null,
+      estateOrVillage: null,
+      streetOrLot: null,
+      district: null,
+      territory: null,
+    },
+    classification: { buildingTypes: [], licensedPremisesTypes: [] },
+    parts: { part1AnnualInspection: empty, part2Works: empty, part3Defects: empty },
+    contractor: { name: null, registrationNumbers: [], telephone: null, email: null, address: null },
+    signing: { signatoryName: null, date: null, signaturePresent: null, stampPresent: null, stampText: null },
+    remarks: null,
+    additionalFields: [],
+    issues: [{ field: 'remarks', reason: 'unreadable' }],
+  },
+};
 
 describe('FS251 vision', () => {
   const contract = new ObjectId();
@@ -272,41 +324,9 @@ describe('FS251 vision', () => {
     geography: [],
     match: null,
     decisions: [],
+    location: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-  };
-  const empty = { status: 'complete' as const, rows: [] };
-  const response: Fs251VisionResponse = {
-    role: 'certificate',
-    reason: 'FS251 form',
-    certificate: {
-      identity: {
-        formNumber: 'FS251',
-        printedRevision: '1/2025',
-        serialNumber: '10030811386',
-        fsdReference: null,
-        printedPageNumber: null,
-        printedPageCount: null,
-      },
-      clientName: 'Hospital Authority',
-      premises: {
-        addressLayout: 'free_text',
-        addressText: 'Prince of Wales Hospital',
-        block: null,
-        building: null,
-        estateOrVillage: null,
-        streetOrLot: null,
-        district: null,
-        territory: null,
-      },
-      classification: { buildingTypes: [], licensedPremisesTypes: [] },
-      parts: { part1AnnualInspection: empty, part2Works: empty, part3Defects: empty },
-      contractor: { name: null, registrationNumbers: [], telephone: null, email: null, address: null },
-      signing: { signatoryName: null, date: null, signaturePresent: null, stampPresent: null, stampText: null },
-      remarks: null,
-      additionalFields: [],
-      issues: [{ field: 'remarks', reason: 'unreadable' }],
-    },
   };
   const upright = { correction: 0 as const, uncertain: false, probes: [] };
 
@@ -319,10 +339,16 @@ describe('FS251 vision', () => {
       method: 'vision:qwen/vl+local-critical-ocr',
       vision: { model: 'qwen/vl', raw: { id: 'gen' } },
     });
-    expect(read.warnings).toEqual(['remarks: unreadable', 'Historical/different stated contract: OLD-1']);
+    expect(read.warnings).toEqual([
+      'remarks: unreadable',
+      'Historical/different stated contract: OLD-1',
+      'Serial number read by the vision model; review source image',
+      'Client name read by the vision model; review source image',
+      'Premises read by the vision model; review source image',
+    ]);
   });
 
-  it('never falls back to the model once local OCR looked at the critical fields', () => {
+  it("keeps confident local values, takes the model's for the rest and flags disagreements", () => {
     const local = {
       ...record,
       criticalOcrStatus: 'available' as const,
@@ -344,15 +370,66 @@ describe('FS251 vision', () => {
       },
     };
     const read = applyVision(local, response, null, 'qwen/vl', upright, 'OLD-1');
-    expect(read).toMatchObject({ serial: null, client: '', premises: 'Prince of Wales Hospital Special Block' });
-    expect(read.warnings).toContain('Serial number not confidently transcribed by local OCR; review source image');
-    expect(read.warnings).toContain('Missing certificate serial number');
+    // The local serial is too short and the client not confident; the premises are confident but differ.
+    expect(read).toMatchObject({
+      serial: '10030811386',
+      client: 'Hospital Authority',
+      premises: 'Prince of Wales Hospital Special Block',
+    });
+    expect(read.warnings).toEqual(
+      expect.arrayContaining([
+        'Serial number read by the vision model; review source image',
+        'Client name read by the vision model; review source image',
+        'Premises differs from the vision model ("Prince of Wales Hospital"); review',
+      ]),
+    );
+    expect(read.warnings).not.toContain('Missing certificate serial number');
+    // Agreeing readings add no warning, whatever their spacing or case.
+    const agreed = applyVision(
+      { ...local, criticalOcr: { ...local.criticalOcr, premises: 'PRINCE OF WALES  HOSPITAL' } },
+      response,
+      null,
+      'qwen/vl',
+      upright,
+      'OLD-1',
+    );
+    expect(agreed.warnings.filter((w) => w.startsWith('Premises'))).toEqual([]);
   });
 
   it('rejects a response whose parts contradict each other', () => {
     expect(() => applyVision(record, { ...response, role: 'attachment' }, null, 'm/x', upright, 'X')).toThrow(
       'Only the certificate page role',
     );
+  });
+
+  it('keeps the parts split from a free-text address only when they are printed in it', () => {
+    const split = (building: string, district: string): Fs251VisionResponse => ({
+      ...response,
+      certificate: {
+        ...response.certificate!,
+        premises: {
+          ...response.certificate!.premises,
+          addressText: 'Prince of Wales Hospital, DG Store 00A41, No. 30-32 Ngan Shing Street, Sha Tin, NT',
+          building,
+          district,
+        },
+      },
+    });
+    const kept = applyVision(
+      record,
+      split('prince of wales  hospital, DG Store 00A41', 'Sha Tin'),
+      null,
+      'm/x',
+      upright,
+      'X',
+    );
+    expect(kept.vision!.response.certificate!.premises).toMatchObject({
+      building: 'prince of wales  hospital, DG Store 00A41',
+      district: 'Sha Tin',
+    });
+    const inferred = applyVision(record, split('Main Clinical Block', 'Sha Tin'), null, 'm/x', upright, 'X');
+    expect(inferred.vision!.response.certificate!.premises).toMatchObject({ building: null, district: 'Sha Tin' });
+    expect(inferred.warnings).toContain('premises.building: not in the printed address; ignored');
   });
 });
 
@@ -428,5 +505,53 @@ describe('FS251 record standing', () => {
     expect(recordStanding({ match, decisions: [decision('reopen')] }, false, contract).status).toBe('awaiting_review');
     const stale = recordStanding({ match, decisions: [decision('approve', new Date('2026-11-01'))] }, false, contract);
     expect(stale).toEqual({ status: 'awaiting_review', acceptedLocationId: null, decisionStale: true });
+  });
+});
+
+describe('FS251 sublocations', () => {
+  it('names the sublocation by the Block and Name of Building fields, else the printed address', () => {
+    const named = (premises: string, block: string | null, building: string | null) =>
+      sublocationName({
+        premises,
+        vision: {
+          model: 'm/x',
+          raw: null,
+          extractedAt: new Date(),
+          response: {
+            ...response,
+            certificate: {
+              ...response.certificate!,
+              premises: { ...response.certificate!.premises, addressText: premises, block, building },
+            },
+          },
+        },
+      });
+    // Premises of the supplied 2202EM24T samples.
+    expect(
+      named(
+        'Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158), No. 4 Tuen Lee Street, Tuen Mun, NT',
+        null,
+        'Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158)',
+      ),
+    ).toBe('Tuen Mun Eye Centre - G03 Class 2.2 DG Store No. 1 (Lic. No. L006158)');
+    expect(named('Block B, Tai Po Hospital, 11 Chuen On Road', 'Block B', ' Tai Po Hospital ')).toBe(
+      'Block B, Tai Po Hospital',
+    );
+    expect(named('Butterfly Beach Laundry,  Ho Suen Street', null, null)).toBe(
+      'Butterfly Beach Laundry, Ho Suen Street',
+    );
+    expect(sublocationName({ premises: 'Kwai Chung Clinic', vision: null })).toBe('Kwai Chung Clinic');
+  });
+
+  it('treats similar names as one site, and added or different numbered parts as another', () => {
+    const infirmary = 'Pok Oi Hospital, Tin Ka Ping Infirmary';
+    expect(siteSimilarity(infirmary, 'Pok Oi Hospital Tin Ka Ping Infirmary')).toBe(1);
+    expect(siteSimilarity(infirmary, 'Pok Oi Hospital, Tin Ka Ping lnfirmary')).toBeGreaterThan(0.85);
+    expect(siteSimilarity(infirmary, `${infirmary}, D.G. Store, Liquid Oxygen Medical Gas Room`)).toBeLessThan(0.85);
+    expect(siteSimilarity('1/F Dental Clinic', '2/F Dental Clinic')).toBe(0);
+
+    const sites = [{ name: `${infirmary}, D.G. Store` }, { name: infirmary }, { name: null }];
+    expect(findSameSite('Pok Oi Hospital - Tin Ka Ping Infirmary', sites)).toBe(sites[1]);
+    expect(findSameSite('Butterfly Beach Laundry', sites)).toBeUndefined();
   });
 });
