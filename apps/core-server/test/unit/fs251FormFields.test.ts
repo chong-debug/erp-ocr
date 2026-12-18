@@ -133,6 +133,19 @@ describe('FS251 local reading', () => {
     pages: pages.map(({ text }, i) => ({ page: i + 1, text: text.padEnd(100, ' .') })),
     prepare: async () => ({ image: Buffer.from(''), orientation: { correction: 0, uncertain: false, probes: [] } }),
     ocrText: async () => '',
+    // No Part 1–3 tables on these pages.
+    certificate: async () => ({
+      method: 'fake',
+      skewDegrees: 0,
+      parts: {
+        part1AnnualInspection: { status: 'not_on_form', rows: [] },
+        part2Works: { status: 'not_on_form', rows: [] },
+        part3Defects: { status: 'not_on_form', rows: [] },
+      },
+      contractor: { name: null, registrationNumbers: [] },
+      signing: { signatoryName: null, date: null },
+      warnings: [],
+    }),
     criticalFields: async (page) => {
       const read = pages[page - 1]?.critical;
       if (!read) throw new Error('No fields on this page.');

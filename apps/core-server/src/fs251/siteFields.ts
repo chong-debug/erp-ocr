@@ -2,6 +2,7 @@ import type { Address, Fs251Record, Geometry, Location } from '@erp-ocr/schema';
 
 import { inheritFromContractualLocation, type LocationParent } from '../providers/inheritLocation';
 import { resolvedPoints } from './geography';
+import { type RecordWithRows, recordDeadline } from './recordRows';
 import { part1Codes } from './siteType';
 import { siteAddress } from './sublocation';
 import { terms } from './wording';
@@ -100,35 +101,12 @@ export function siteChineseAddress(record: Pick<Fs251Record, 'premises' | 'geogr
 }
 
 /**
- * A printed date as the FS251 shows it, day first (`15/03/2024`, `15-3-24`, `15.03.2024`), as saferp's `parseDate`
- * reads `Completion Date`; null when it is not such a date.
- */
-export function parsePrintedDate(text: string): Date | null {
-  const match = text.trim().match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$/);
-  if (!match) return null;
-  const [day, month, year] = match.slice(1).map(Number) as [number, number, number];
-  const fullYear = year < 100 ? 2000 + year : year;
-  const date = new Date(Date.UTC(fullYear, month - 1, day));
-  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date : null;
-}
-
-/**
  * When an FS251 certificate expires, by saferp's rule (`computeFs251DeadlineFromIssuedAt` on the earliest Part 1
  * `Completion Date`): one year less a day after the earliest annual inspection. Null without a readable date.
  */
-export function certificateDeadline(record: Pick<Fs251Record, 'vision'>): Date | null {
-  const rows = record.vision?.response.certificate?.parts.part1AnnualInspection.rows ?? [];
-  const dates = rows
-    .map((row) => (row.completionDate ? parsePrintedDate(row.completionDate) : null))
-    .filter((date): date is Date => date !== null);
-  if (!dates.length) return null;
-  const earliest = new Date(Math.min(...dates.map((date) => date.getTime())));
-  earliest.setUTCFullYear(earliest.getUTCFullYear() + 1);
-  earliest.setUTCDate(earliest.getUTCDate() - 1);
-  return earliest;
-}
+export const certificateDeadline = (record: RecordWithRows): Date | null => recordDeadline(record);
 
-type FiledRecord = Pick<Fs251Record, 'premises' | 'vision' | 'geography'>;
+type FiledRecord = Pick<Fs251Record, 'premises' | 'geography'> & RecordWithRows;
 
 /**
  * A site with what it lacks filled in: first what it inherits from its contractual location
@@ -174,3 +152,5 @@ export function filledSite(
     filled.fs251DeadlineAt?.getTime() !== site.fs251DeadlineAt?.getTime();
   return changed ? filled : null;
 }
+
+export { parsePrintedDate } from './recordRows';

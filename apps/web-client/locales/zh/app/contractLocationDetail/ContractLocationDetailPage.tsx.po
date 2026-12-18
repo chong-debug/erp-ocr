@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location details"
+msgstr "合約地點詳情"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location Name"
+msgstr "地點名稱"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Unnamed contractual location"
+msgstr "未命名合約地點"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contract Name"
+msgstr "合約名稱"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Longitude"
+msgstr "經度"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Further information"
+msgstr "其他資訊"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location information"
+msgstr "合約地點資訊"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Address information"
+msgstr "地址資訊"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contract Code"
+msgstr "合約代碼"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location not found"
+msgstr "找不到合約地點"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Basic information"
+msgstr "基本資訊"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Latitude"
+msgstr "緯度"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Division"
+msgstr "部門"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Region"
+msgstr "區域"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location information"
+msgstr "地點資訊"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location Name (Chinese)"
+msgstr "地點名稱（中文）"

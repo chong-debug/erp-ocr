@@ -10,6 +10,7 @@ import { SelectField, TextField } from '../../components/Field';
 import { Card, PageShell } from '../../components/PageShell';
 import { AdvancedSearchActions, KeywordSearch, SearchArea } from '../../components/SearchArea';
 import { useLocations } from '../../hooks/fetch/use-locations';
+import { useNavigateForLinkEvent } from '../../hooks/use-navigate-for-link-event';
 import { useLocationColumns, useLocationFieldLabels } from './columns';
 
 const PER_PAGE = 20;
@@ -65,7 +66,16 @@ export function LocationPage({ contractId }: { contractId: string }) {
   const [filter, setFilter] = useState<Filter>({});
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<DataTableSort>();
-  const columns = useLocationColumns();
+  const { navigateForLinkEvent } = useNavigateForLinkEvent();
+  const columns = useLocationColumns((location, e) =>
+    navigateForLinkEvent(
+      {
+        to: '/contracts/$contractId/locations/$locationId',
+        params: { contractId, locationId: location._id.toHexString() },
+      },
+      e,
+    ),
+  );
   const { locations, totalItems, loading, error, refetch } = useLocations(contractId, {
     ...filter,
     skip: (page - 1) * PER_PAGE,

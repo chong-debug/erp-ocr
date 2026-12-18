@@ -1,4 +1,4 @@
-import { Location, LocationType } from '@erp-ocr/schema';
+import { Certificate, Location, LocationType } from '@erp-ocr/schema';
 import { A, buildContract } from '@jig-software/trest-core';
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
@@ -66,8 +66,8 @@ export const LocationInit = Location.pick({
 export type LocationInit = z.infer<typeof LocationInit>;
 
 /**
- * saferp `Attachment` of type certificate, as far as erp-ocr has one: an FS251 page filed under the site. `code` is
- * the certificate serial number (the file name and page when none was read); `_id` is the FS251 record's.
+ * saferp `Attachment` of type certificate, as far as the site list shows it: filed from an FS251 upload (`code` is
+ * the serial number, `_id` the FS251 record's) or added with 新增 FS251.
  */
 export const LocationAttachment = z.object({
   _id: objectId(),
@@ -77,9 +77,37 @@ export const LocationAttachment = z.object({
 });
 export type LocationAttachment = z.infer<typeof LocationAttachment>;
 
-/** saferp `LocationResponse`, with the relations erp-ocr has: the FS251 certificates filed under the site. */
+/** saferp `LocationResponse`, with the relations erp-ocr has: the site's FS251 certificates. */
 export const LocationResponse = Location.extend({ attachments: z.array(LocationAttachment).optional() });
 export type LocationResponse = z.infer<typeof LocationResponse>;
+
+/**
+ * saferp `AttachmentResponse` fields the FS251 tab shows. erp-ocr adds `page` and `endPage`: a certificate filed from
+ * an FS251 upload is on those pages of `file`, read from its FS251 record; an added certificate is its whole file,
+ * without pages.
+ */
+export const LocationCertificateAttachment = z.object({
+  _id: objectId(),
+  code: z.string(),
+  file: objectId(),
+  fileType: z.enum(['pdf', 'image']).describe("saferp `AttachmentFileType`, from the upload's content type"),
+  page: z.number().int().positive().nullable(),
+  endPage: z.number().int().positive().nullable(),
+  revision: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe("saferp `Attachment.revision`: one more than the site's latest attachment when it was stored"),
+  updatedAt: z.date(),
+});
+export type LocationCertificateAttachment = z.infer<typeof LocationCertificateAttachment>;
+
+/** An FS251 certificate of a site, from saferp's `attachment` and `certificate` records. */
+export const LocationCertificate = z.object({
+  attachment: LocationCertificateAttachment,
+  certificate: Certificate,
+});
+export type LocationCertificate = z.infer<typeof LocationCertificate>;
 
 /** Sites of a contract; follows saferp `locationContract` with a separate count. */
 export const locationContract = buildContract((c) =>
@@ -114,5 +142,24 @@ export const locationContract = buildContract((c) =>
           .summary("List a contract's sites")
           .prepare((p) => p.query(LocationQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, z.array(LocationResponse))),
+
+      getLocation: (e) =>
+        e
+          .method('GET')
+          .summary('Get a site')
+          .path('/:_id')
+          .prepare((p) => p.param('_id', objectId()).annotate<[id: A]>())
+          .parse((p) => p.success.object(200, LocationResponse)),
+
+      getLocationCertificates: (e) =>
+        e
+          .method('GET')
+          .summary('List the FS251 certificates of a site, oldest first')
+          .description(
+            'erp-ocr only: those added to the site, as stored, and those filed from FS251 upload jobs, as read from the scans.',
+          )
+          .path('/:_id/certificates')
+          .prepare((p) => p.param('_id', objectId()).annotate<[id: A]>())
+          .parse((p) => p.success.object(200, z.array(LocationCertificate))),
     }),
 );

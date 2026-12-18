@@ -5,7 +5,7 @@ export const FileType = z.enum(['TenderDocument', 'Fs251Document']);
 
 export type FileType = z.infer<typeof FileType>;
 
-/** saferp `UserFile` without groups; the content is in the `userFiles.bucket` GridFS bucket (`fid`). */
+/** saferp `UserFile` without groups; the content is in the `userFile.bucket` GridFS bucket (`fid`). */
 export const UserFile = z.object({
   _id: objectId(),
   fid: objectId().optional(),

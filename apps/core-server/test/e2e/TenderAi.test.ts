@@ -257,7 +257,7 @@ describe('tender AI settings', () => {
     expect(await refused.json()).toMatchObject({
       message: expect.stringContaining('Choose a tender extraction model'),
     });
-    expect(await api.db.collection('userFiles').countDocuments()).toBe(0);
+    expect(await api.db.collection('userFile').countDocuments()).toBe(0);
   });
 
   it('requires settings:update to choose the models', async () => {
@@ -300,10 +300,10 @@ describe('paid tender jobs', () => {
 
   it('takes Learn and Direct only as re-runs of a parsed job, not as uploads', async () => {
     const contract = await createContract('AI-REMOVED');
-    const files = await api.db.collection('userFiles').countDocuments();
+    const files = await api.db.collection('userFile').countDocuments();
     expect((await submit(contract, PREMISES_TENDER, 'learn')).status).toBe(400);
     expect((await submit(contract, PREMISES_TENDER, 'direct')).status).toBe(400);
-    expect(await api.db.collection('userFiles').countDocuments()).toBe(files);
+    expect(await api.db.collection('userFile').countDocuments()).toBe(files);
   });
 
   it('has the models find and read the pages of an AI upload, even when a template fits', async () => {

@@ -21,6 +21,12 @@ export class LocationController extends Controller {
         getLocations: {
           handler: (query) => this.locationProvider.find(query),
         },
+        getLocation: {
+          handler: (_id) => this.locationProvider.findOne(_id),
+        },
+        getLocationCertificates: {
+          handler: (_id) => this.locationProvider.certificates(_id),
+        },
       }),
     );
   }

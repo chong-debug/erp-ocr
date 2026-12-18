@@ -21,6 +21,7 @@ import { AlsGeocoder, geocodePremises } from '../fs251/als';
 import { matchRecord, type MatchLocation } from '../fs251/matching';
 import { OpenRouterService } from '../fs251/openRouter';
 import { Fs251PageReader, type Fs251OpenFile } from '../fs251/pageReader';
+import { hasRows } from '../fs251/recordRows';
 import { readReferences, REFERENCE_EXTRACTION_VERSION } from '../fs251/references';
 import { applyVision, VISION_EXTRACTION_VERSION, VISION_PROMPT, VISION_SYSTEM } from '../fs251/vision';
 import { Fs251RecordProvider } from '../providers/Fs251RecordProvider';
@@ -177,11 +178,19 @@ export class Fs251ExtractionHandler {
     const { job } = state;
     const existing = await this.fs251RecordRepository.findOne({ contract: job.contractId, key: reference.key });
     if (existing) {
-      // A person's decision or correction is never overwritten by a later reading.
-      if (existing.decisions.length || existing.corrections?.length) return;
-      // A local job reads a page again only to apply a newer local reading, never over a vision reading.
-      if (job.mode === 'local' && (existing.vision || existing.extractionVersion === REFERENCE_EXTRACTION_VERSION))
+      // A person's decision or correction is never overwritten by a later reading, nor is a vision reading by a local
+      // job; only Part 1–3 rows they lack are added, so a reviewed certificate shows its rows in 地點詳情.
+      const kept =
+        existing.decisions.length ||
+        existing.corrections?.length ||
+        (job.mode === 'local' && (existing.vision || existing.extractionVersion === REFERENCE_EXTRACTION_VERSION));
+      if (kept) {
+        if (hasRows(reference) && !hasRows(existing)) {
+          const { inspectionItems, installationWorks, defects } = reference;
+          await this.fs251RecordRepository.persist({ ...existing, inspectionItems, installationWorks, defects });
+        }
         return;
+      }
       if (existing.vision?.model === job.visionModel && existing.extractionVersion === VISION_EXTRACTION_VERSION)
         return;
     }

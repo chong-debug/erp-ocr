@@ -6,6 +6,7 @@ import { ObjectId } from 'bson';
 import { extractFields, isCertificateCandidate } from './certificateFields';
 import { SERIAL_PATTERN } from './formFields';
 import type { Fs251OpenFile } from './pageReader';
+import { type CertificateRows, certificateRows, hasRows } from './recordRows';
 
 export const AWAITING_VISION = 'Awaiting vision extraction; reference OCR does not populate certificate fields';
 export const UNCERTAIN_ORIENTATION = 'Uncertain page orientation; review source image';
@@ -13,7 +14,7 @@ export const UNCERTAIN_ORIENTATION = 'Uncertain page orientation; review source 
 /** Pages with less native text than this are read by OCR. */
 const MIN_NATIVE_TEXT = 80;
 
-export const REFERENCE_EXTRACTION_VERSION = 'fs251-v6-label-ocr';
+export const REFERENCE_EXTRACTION_VERSION = 'fs251-v7-part-tables';
 
 /** Warnings for a field local OCR could not read confidently. */
 export const LOCAL_SERIAL_UNSURE = 'Serial number not confidently transcribed by local OCR; review source image';
@@ -73,7 +74,8 @@ const failure = (error: unknown) => (error instanceof Error ? error.message : St
 
 /**
  * Read every page of a file, as the PoC's `prepareCertificateReferences`: turn it upright, read reference text
- * (native, or OCR for scans) and, on likely certificate pages, the serial, client and premises by their labels.
+ * (native, or OCR for scans), the Part 1–3 tables with tesseract (saferp's `inspectionItems`, `installationWorks` and
+ * `defects`) and, on likely certificate pages, the serial, client and premises by their labels.
  * Unlike the PoC, values local OCR reads confidently fill the record, so a local job needs no vision model; the
  * others are left empty with a warning. A serial that differs from the file name, or between pages, is flagged.
  */
@@ -108,6 +110,17 @@ export async function readReferences(
         criticalOcrStatus = 'failed';
         warnings.push(`Targeted critical-field OCR failed: ${failure(error)}`);
       }
+    }
+    // Every page's tables are read: a form's rows run onto later pages, and OCR can garble the titles a form page is
+    // recognised by.
+    let rows: CertificateRows = { inspectionItems: [], installationWorks: [], defects: [] };
+    try {
+      await progress(`Reading the Part 1–3 tables of page ${page} of ${pages.length}`);
+      const tables = await file.certificate(page);
+      rows = certificateRows(tables.parts);
+      if (hasRows(rows)) warnings.push(...tables.warnings);
+    } catch (error) {
+      warnings.push(`Part 1–3 table OCR failed: ${failure(error)}`);
     }
     const referenceFields = extractFields(text);
     const local = confidentLocalFields(criticalOcr);
@@ -147,6 +160,7 @@ export async function readReferences(
       criticalOcrStatus,
       pageOrientation: orientation,
       vision: null,
+      ...rows,
       geography: [],
       match: null,
       decisions: [],

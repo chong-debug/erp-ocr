@@ -1,4 +1,5 @@
 import {
+  certificateContract,
   contractualLocationContract,
   fs251Contract,
   locationContract,
@@ -18,6 +19,7 @@ export const coreServerClient = buildTRestClients(
     serviceContracts: serviceContractContract,
     contractualLocation: contractualLocationContract,
     location: locationContract,
+    certificate: certificateContract,
     fs251: fs251Contract,
     tender: tenderContract,
     userFiles: userFileContract,

@@ -3,6 +3,7 @@ import type { Location } from '@erp-ocr/schema';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
+import { retryUnlessNotFound } from '../../api/errors';
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
 
 export const locationKeys = {
@@ -10,6 +11,8 @@ export const locationKeys = {
   list: (contractId: string, query: object) => [...locationKeys.all, contractId, 'list', query] as const,
   everything: (contractId: string) => [...locationKeys.all, contractId, 'everything'] as const,
   count: (contractId: string, filter: object) => [...locationKeys.all, contractId, 'count', filter] as const,
+  one: (id: string) => [...locationKeys.all, 'one', id] as const,
+  certificates: (id: string) => [...locationKeys.all, 'one', id, 'certificates'] as const,
 };
 
 export type LocationsQuery = Omit<LocationQuery, 'contract'>;
@@ -61,4 +64,26 @@ export function useLocations(contractId: string, { skip, limit, sort, ...filter 
     error: list.error ?? count.error,
     refetch: () => Promise.all([list.refetch(), count.refetch()]),
   };
+}
+
+/** One site, for its detail page; saferp `useLocation`. */
+export function useLocation(id: string) {
+  const result = useQuery({
+    queryKey: locationKeys.one(id),
+    queryFn: () => unwrap(coreServerClient.location.actions.getLocation(new ObjectId(id))),
+    enabled: ObjectId.isValid(id),
+    retry: retryUnlessNotFound,
+  });
+  return { location: result.data, loading: result.isPending, error: result.error, refetch: result.refetch };
+}
+
+/** The FS251 certificates filed under a site, as read from their scans, for its FS251 tab. */
+export function useLocationCertificates(id: string) {
+  const result = useQuery({
+    queryKey: locationKeys.certificates(id),
+    queryFn: () => unwrap(coreServerClient.location.actions.getLocationCertificates(new ObjectId(id))),
+    enabled: ObjectId.isValid(id),
+    retry: retryUnlessNotFound,
+  });
+  return { certificates: result.data, loading: result.isPending, error: result.error, refetch: result.refetch };
 }

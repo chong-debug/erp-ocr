@@ -80,7 +80,7 @@ describe('contractual locations', () => {
     const created = await addContractualLocation(contract, 'A1', 'Clinic');
     expect(created).toMatchObject({ contractualCode: 'A1', groupId: 'testGroupId', mailTo: [], mailCc: [] });
     // Stored as saferp stores a contractual location, with no tender provenance.
-    const raw = (await api.db.collection('contractualLocations').findOne({ _id: new ObjectId(created._id) }))!;
+    const raw = (await api.db.collection('contractualLocation').findOne({ _id: new ObjectId(created._id) }))!;
     expect(Object.keys(raw)).toEqual([
       '_id',
       'groupId',
@@ -103,7 +103,7 @@ describe('contractual locations', () => {
     expect((await send('POST', '/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
 
     await addContractualLocation(contract, 'A2', 'Library');
-    const [stored] = await api.db.collection('serviceContracts').find({ jobNumber: 'SC-CL-ADD' }).toArray();
+    const [stored] = await api.db.collection('serviceContract').find({ jobNumber: 'SC-CL-ADD' }).toArray();
     expect(stored.locationsConfirmedAt).toBeNull();
 
     const duplicate = await send('POST', '/api/v1/contractual-locations', {
@@ -238,7 +238,7 @@ describe('locations', () => {
     });
     expect(created).toMatchObject({ region: 'KLN', division: 'DH', address: { chiAddress1: 'Garden道' } });
     // Stored as saferp stores a location: its fields in its order, empty ones as null.
-    const raw = (await api.db.collection('locations').findOne({ _id: new ObjectId(created['_id'] as string) }))!;
+    const raw = (await api.db.collection('location').findOne({ _id: new ObjectId(created['_id'] as string) }))!;
     expect(Object.keys(raw)).toEqual([
       '_id',
       'contract',
@@ -297,7 +297,7 @@ describe('locations', () => {
       ...fields,
     });
     await api.db
-      .collection('locations')
+      .collection('location')
       .insertMany([
         stored('Garden Pond', {}),
         stored('Garden Gate', { region: 'NTW', division: 'Parks', address: { address1: 'Gate', chiAddress1: '閘' } }),
@@ -320,7 +320,7 @@ describe('locations', () => {
     // Saving the contractual location stores what its sites lack on the sites themselves.
     const [parent] = await read<{ _id: string }[]>(`/api/v1/contractual-locations?contract=${contract}`);
     expect((await send('PATCH', `/api/v1/contractual-locations/${parent!._id}`, { region: 'KLN' })).status).toBe(200);
-    const pond = (await api.db.collection('locations').findOne({ name: 'Garden Pond' }))!;
+    const pond = (await api.db.collection('location').findOne({ name: 'Garden Pond' }))!;
     expect(pond).toMatchObject({ region: 'KLN', division: 'DH', address: { chiAddress1: 'Garden道' } });
   });
 
@@ -355,6 +355,109 @@ describe('locations', () => {
     expect((await api.fetch(`/api/v1/locations?contract=${new ObjectId().toHexString()}`)).status).toBe(404);
   });
 
+  it('gets one contractual location and one site, with the FS251 certificates filed under the site', async () => {
+    const contract = await createContract('SC-LOC-DETAIL');
+    const parent = await addContractualLocation(contract, 'G1', 'Garden');
+    const site = (await addLocation(contract, 'G1', 'G1.1'))._id as string;
+    const siteB = (await addLocation(contract, 'G1', 'G1.2'))._id as string;
+    const unknown = new ObjectId().toHexString();
+
+    expect(await read(`/api/v1/contractual-locations/${parent._id}`)).toMatchObject({
+      _id: parent._id,
+      contractualCode: 'G1',
+      contractualName: 'Garden',
+    });
+    expect((await api.fetch(`/api/v1/contractual-locations/${unknown}`)).status).toBe(404);
+    // The fixed routes still win over the ID route.
+    expect((await api.fetch(`/api/v1/contractual-locations/-/groups?contract=${contract}`)).status).toBe(200);
+    expect((await api.fetch(`/api/v1/locations/-/count?contract=${contract}`)).status).toBe(200);
+
+    // saferp's certificate records as the FS251 filing run stores them: the attachment of a filed certificate has its
+    // FS251 record's `_id`, which gives the page of the upload it was read from.
+    const file = new ObjectId();
+    const filed = new ObjectId();
+    const other = new ObjectId();
+    const at = (day: number) => new Date(Date.UTC(2024, 0, day));
+    const attachment = (_id: ObjectId, location: string, code: string, revision: number, day: number) => ({
+      _id,
+      type: 'certificate',
+      links: [{ location: new ObjectId(location) }],
+      file,
+      fileType: 'pdf',
+      groupId: 'testGroupId',
+      contract: new ObjectId(contract),
+      code,
+      revision,
+      remark: null,
+      createdAt: at(day),
+      updatedAt: at(day),
+    });
+    await api.db
+      .collection('attachment')
+      .insertMany([
+        attachment(filed, site, '10030811386', 0, 1),
+        attachment(new ObjectId(), siteB, '10030811999', 0, 2),
+        attachment(other, site, 'CERT-1', 1, 3),
+      ]);
+    const issued = new Date('2024-03-15T00:00:00.000Z');
+    const certificate = (of: ObjectId, day: number) => ({
+      _id: new ObjectId(),
+      attachment: of,
+      inspectionItems: [
+        {
+          code: 19,
+          typeOfFSI: 'Fire Extinguisher',
+          location: 'Lobby',
+          commentOnCondition: 'OK',
+          completionDate: issued,
+          dueDate: null,
+        },
+      ],
+      installationWorks: [],
+      defects: [],
+      signatureImageId: null,
+      issueBy: null,
+      issuedAt: issued,
+      deadlineAt: new Date('2025-03-14T00:00:00.000Z'),
+      signedBy: null,
+      createdAt: at(day),
+      updatedAt: at(day),
+    });
+    await api.db.collection('certificate').insertMany([certificate(filed, 1), certificate(other, 3)]);
+    await api.db
+      .collection('fs251Records')
+      .insertOne({ _id: filed, contract: new ObjectId(contract), page: 2, endPage: 3 });
+
+    const found = await read<{ name: string; contractualName: string; attachments: { code: string }[] }>(
+      `/api/v1/locations/${site}`,
+    );
+    expect(found).toMatchObject({ name: 'G1.1', contractualName: 'Garden', region: 'NTE', division: 'DH' });
+    expect(found.attachments.map((item) => item.code)).toEqual(['10030811386', 'CERT-1']);
+    expect((await api.fetch(`/api/v1/locations/${unknown}`)).status).toBe(404);
+
+    const certificates = await read<
+      {
+        attachment: { code: string; page: number | null; endPage: number | null; revision: number };
+        certificate: { issuedAt: string | null; inspectionItems: { code: number }[] };
+      }[]
+    >(`/api/v1/locations/${site}/certificates`);
+    expect(
+      certificates.map(({ attachment: { code, page, endPage, revision } }) => [code, page, endPage, revision]),
+    ).toEqual([
+      ['10030811386', 2, 3, 0],
+      ['CERT-1', null, null, 1],
+    ]);
+    expect(certificates[0]).toMatchObject({
+      attachment: { file: file.toHexString(), fileType: 'pdf' },
+      certificate: {
+        issuedAt: '2024-03-15T00:00:00.000Z',
+        deadlineAt: '2025-03-14T00:00:00.000Z',
+        inspectionItems: [{ code: 19, typeOfFSI: 'Fire Extinguisher', location: 'Lobby', commentOnCondition: 'OK' }],
+      },
+    });
+    expect((await api.fetch(`/api/v1/locations/${unknown}/certificates`)).status).toBe(404);
+  });
+
   it('requires a login, not a role', async () => {
     const contract = await createContract('SC-LOC-VIEWER');
     const { _id } = await addContractualLocation(contract, 'F1', 'Fort');
@@ -364,9 +467,11 @@ describe('locations', () => {
       expect((await api.fetch(`/api/v1/contractual-locations/-/groups?contract=${contract}`)).status).toBe(200);
       expect((await api.fetch(`/api/v1/locations?contract=${contract}`)).status).toBe(200);
       expect((await api.fetch(`/api/v1/locations/-/count?contract=${contract}`)).status).toBe(200);
+      expect((await api.fetch(`/api/v1/contractual-locations/${_id}`)).status).toBe(200);
       expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { region: 'X' })).status).toBe(200);
       api.token = undefined;
       expect((await api.fetch(`/api/v1/locations?contract=${contract}`)).status).toBe(401);
+      expect((await api.fetch(`/api/v1/contractual-locations/${_id}`)).status).toBe(401);
       expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { region: 'Y' })).status).toBe(401);
       const site = await send('POST', '/api/v1/locations', {
         contract,

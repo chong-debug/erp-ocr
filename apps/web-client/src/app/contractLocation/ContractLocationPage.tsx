@@ -1,12 +1,13 @@
 import type { ContractualLocation, ContractualLocationWithLocations, Location } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, type MouseEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass } from '../../components/buttonStyles';
 import { DataTable, type DataTableSort } from '../../components/DataTable';
 import { TextField } from '../../components/Field';
+import { LinkCell } from '../../components/LinkCell';
 import { Card, PageShell } from '../../components/PageShell';
 import { AdvancedSearchActions, KeywordSearch, SearchArea } from '../../components/SearchArea';
 import { StatusPill } from '../../components/StatusPill';
@@ -14,6 +15,7 @@ import { useContractualLocationActions } from '../../hooks/actions/use-contractu
 import { useContractualLocations } from '../../hooks/fetch/use-contractual-locations';
 import { useAllLocations } from '../../hooks/fetch/use-locations';
 import { useServiceContract } from '../../hooks/fetch/use-service-contracts';
+import { useNavigateForLinkEvent } from '../../hooks/use-navigate-for-link-event';
 import { useLocationGroupColumns } from './columns';
 import { AddContractualLocationDialog } from './components/AddContractualLocationDialog';
 import { AddSublocationDialog } from './components/AddSublocationDialog';
@@ -103,7 +105,17 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
   );
   const totalGroups = matching.length;
   const groups = contractual.locations && matching.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const columns = useLocationGroupColumns(setAddLocationTo);
+  const { navigateForLinkEvent } = useNavigateForLinkEvent();
+  // Left click: this tab; right click: a new tab, as in the dashboard.
+  const columns = useLocationGroupColumns(setAddLocationTo, (contractualLocation, e) =>
+    navigateForLinkEvent(
+      {
+        to: '/contracts/$contractId/contractual-locations/group/$contractualLocationId',
+        params: { contractId, contractualLocationId: contractualLocation._id.toHexString() },
+      },
+      e,
+    ),
+  );
   const confirmed = !!serviceContract?.locationsConfirmedAt;
 
   const applySearch = (next: Search) => {
@@ -205,7 +217,20 @@ export function ContractLocationPage({ contractId }: { contractId: string }) {
                 )}
               </>
             }
-            renderSubRow={(group) => <GroupLocations group={group} />}
+            renderSubRow={(group) => (
+              <GroupLocations
+                group={group}
+                onNavigateToLocation={(location, e) =>
+                  navigateForLinkEvent(
+                    {
+                      to: '/contracts/$contractId/contractual-locations/$locationId',
+                      params: { contractId, locationId: location._id.toHexString() },
+                    },
+                    e,
+                  )
+                }
+              />
+            )}
             canExpand={(group) => group.locations.length > 0}
           />
         )}
@@ -266,8 +291,14 @@ function AdvancedSearch({
   );
 }
 
-/** The sites filed under one contractual location, shown when its row is expanded. */
-function GroupLocations({ group }: { group: ContractualLocationWithLocations }) {
+/** The sites filed under one contractual location, shown when its row is expanded; a site's code opens it. */
+function GroupLocations({
+  group,
+  onNavigateToLocation,
+}: {
+  group: ContractualLocationWithLocations;
+  onNavigateToLocation: (location: Location, e: MouseEvent<HTMLButtonElement>) => void;
+}) {
   const { t } = useLingui();
   if (group.locations.length === 0) {
     return (
@@ -296,7 +327,9 @@ function GroupLocations({ group }: { group: ContractualLocationWithLocations }) 
         <tbody>
           {group.locations.map((location) => (
             <tr key={location._id.toHexString()}>
-              <td className="border-b border-border px-3 py-2">{location.name || '—'}</td>
+              <td className="border-b border-border px-3 py-2">
+                <LinkCell value={location.name} onClick={(e) => onNavigateToLocation(location, e)} />
+              </td>
               <td className="border-b border-border px-3 py-2">{location.address.address1 || '—'}</td>
               <td className="border-b border-border px-3 py-2">{location.address.chiAddress1 || '—'}</td>
               <td className="border-b border-border px-3 py-2 font-500">{location.type || '—'}</td>

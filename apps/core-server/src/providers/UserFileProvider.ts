@@ -49,7 +49,7 @@ export interface CheckedUpload {
   sha256: string;
 }
 
-/** Uploaded documents: metadata in `userFiles`, bytes in the `userFiles.bucket` GridFS bucket. */
+/** Uploaded documents: metadata in `userFile`, bytes in the `userFile.bucket` GridFS bucket, as saferp stores them. */
 export class UserFileProvider {
   @Inject() declare private userFileRepository: UserFileRepository;
 

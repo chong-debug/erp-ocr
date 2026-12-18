@@ -2,6 +2,7 @@ import type { ContractualLocationWithLocationsQuery } from '@erp-ocr/contract/co
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
+import { retryUnlessNotFound } from '../../api/errors';
 import { coreServerClient, unwrap } from '../../lib/core-server/client';
 
 export const contractualLocationKeys = {
@@ -9,6 +10,7 @@ export const contractualLocationKeys = {
   contract: (contractId: string) => [...contractualLocationKeys.all, contractId] as const,
   groups: (contractId: string, query: object) =>
     [...contractualLocationKeys.contract(contractId), 'groups', query] as const,
+  one: (id: string) => [...contractualLocationKeys.all, 'one', id] as const,
 };
 
 export type LocationGroupsQuery = Omit<ContractualLocationWithLocationsQuery, 'contract'>;
@@ -45,4 +47,15 @@ export function useContractualLocations(contractId: string) {
       ),
   });
   return { locations: result.data, loading: result.isPending, error: result.error, refetch: result.refetch };
+}
+
+/** One contractual location, for its detail page; saferp `useContractualLocationActions().fetchContractualLocation`. */
+export function useContractualLocation(id: string) {
+  const result = useQuery({
+    queryKey: contractualLocationKeys.one(id),
+    queryFn: () => unwrap(coreServerClient.contractualLocation.actions.getContractualLocation(new ObjectId(id))),
+    enabled: ObjectId.isValid(id),
+    retry: retryUnlessNotFound,
+  });
+  return { location: result.data, loading: result.isPending, error: result.error, refetch: result.refetch };
 }

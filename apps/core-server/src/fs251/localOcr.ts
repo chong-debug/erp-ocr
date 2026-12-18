@@ -1,11 +1,42 @@
 import { mkdir } from 'node:fs/promises';
 
-import type { Fs251CriticalOcr, PageOrientation } from '@erp-ocr/schema';
+import type { Fs251CertificateOcr, Fs251CriticalOcr, PageOrientation } from '@erp-ocr/schema';
 import sharp from 'sharp';
-import { createWorker, type Worker } from 'tesseract.js';
+import { createWorker, type Page, PSM, type Worker, type WorkerParams } from 'tesseract.js';
 
+import { type CellKind, layoutTables, type ReadCell, readTables } from './certificateTable';
 import { type FormValue, type OcrBox, type OcrLine, readFormFields } from './formFields';
 import { chooseOrientation, type OrientationProbe, type QuarterTurn } from './orientation';
+import { registrationNumbers, type SigningField, signingAreas } from './signingBlock';
+import { clearBorders, estimateSkew, type GrayImage } from './tableGrid';
+
+/** The method and version of the certificate reading, stored with it. */
+export const CERTIFICATE_OCR_METHOD = 'tesseract-table-v1';
+
+/** Codes and dates are one line of digits; other cells are blocks of text. */
+const CELL_SETTINGS: Record<CellKind, Partial<WorkerParams>> = {
+  code: { tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789' },
+  date: { tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/' },
+  text: { tessedit_pageseg_mode: PSM.SINGLE_BLOCK, tessedit_char_whitelist: '' },
+};
+
+/** The OCR engine's lines of words, with each word's text, confidence and box. */
+const linesOf = (page: Page): OcrLine[] =>
+  (page.blocks ?? [])
+    .flatMap((block) => block.paragraphs)
+    .flatMap((paragraph) => paragraph.lines)
+    .map((line) => ({ words: line.words.map(({ text, confidence, bbox }) => ({ text, confidence, bbox })) }));
+
+/** What a code or date cell's single-line read must give to be kept without a second read. */
+const DIGITS_READ: Record<Exclude<CellKind, 'text'>, RegExp> = {
+  code: /\d/,
+  date: /^\d{1,2}\/\d{1,2}\/\d{4}$/,
+};
+
+async function grayOf(image: Buffer): Promise<GrayImage> {
+  const { data, info } = await sharp(image).greyscale().raw().toBuffer({ resolveWithObject: true });
+  return { data: new Uint8Array(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height };
+}
 
 /** An upright page image and how it was turned. */
 export interface PreparedPage {
@@ -25,6 +56,7 @@ const QUARTER_TURNS: readonly QuarterTurn[] = [0, 90, 180, 270];
 export class LocalOcr {
   private pageWorker?: Promise<Worker>;
   private fieldWorker?: Promise<Worker>;
+  private cellWorker?: Promise<Worker>;
 
   constructor(private readonly cachePath: string) {}
 
@@ -82,10 +114,7 @@ export class LocalOcr {
     const read = async (area?: OcrBox): Promise<OcrLine[]> => {
       const rectangle = area && { left: area.x0, top: area.y0, width: area.x1 - area.x0, height: area.y1 - area.y0 };
       const { data } = await worker.recognize(image, { ...(rectangle && { rectangle }) }, { blocks: true });
-      return (data.blocks ?? [])
-        .flatMap((block) => block.paragraphs)
-        .flatMap((paragraph) => paragraph.lines)
-        .map((line) => ({ words: line.words.map(({ text, confidence, bbox }) => ({ text, confidence, bbox })) }));
+      return linesOf(data);
     };
     const fields = readFormFields(await read(), width);
     // The page's segmentation can merge the serial into a neighbouring block; reading its area alone recovers it.
@@ -128,9 +157,102 @@ export class LocalOcr {
     };
   }
 
+  /** English only, one cell at a time, set for the kind of cell it reads. */
+  private cell(): Promise<Worker> {
+    return (this.cellWorker ??= this.start(['eng']));
+  }
+
+  /**
+   * Read the Part 1–3 tables and the contractor and signing boxes of an upright certificate page rendered for OCR
+   * (about 300 dpi). The page is first turned level by its ruled lines; the English engine then reads the whole page
+   * once to find the printed titles and headings, and each cell on its own, as cells read alone are read best.
+   */
+  async certificate(image: Buffer): Promise<Fs251CertificateOcr> {
+    const skewDegrees = estimateSkew(await grayOf(image));
+    const level = skewDegrees
+      ? await sharp(image).rotate(-skewDegrees, { background: 'white' }).png().toBuffer()
+      : image;
+    const gray = await grayOf(level);
+    const { data } = await (await this.field()).recognize(level, {}, { blocks: true });
+    const lines = linesOf(data);
+
+    const worker = await this.cell();
+    let current: CellKind | null = null;
+    const readCell: ReadCell = async (area, kind) => {
+      if (kind !== current) {
+        await worker.setParameters(CELL_SETTINGS[kind]);
+        current = kind;
+      }
+      const left = Math.max(0, Math.round(area.x0));
+      const top = Math.max(0, Math.round(area.y0));
+      const width = Math.min(gray.width, Math.round(area.x1)) - left;
+      const height = Math.min(gray.height, Math.round(area.y1)) - top;
+      if (width < 4 || height < 4) return { text: '', confidence: 0 };
+      const cut = await sharp(gray.data, { raw: { width: gray.width, height: gray.height, channels: 1 } })
+        .extract({ left, top, width, height })
+        .toColourspace('b-w')
+        .raw()
+        .toBuffer();
+      if (cut.length !== width * height) throw new Error('A cell was not cut out as one greyscale channel.');
+      const crop = await sharp(clearBorders(new Uint8Array(cut), width, height), {
+        raw: { width, height, channels: 1 },
+      })
+        .extend({ top: 12, bottom: 12, left: 12, right: 12, background: 'white' })
+        .png()
+        .toBuffer();
+      const { data: cell } = await worker.recognize(crop);
+      if (kind === 'text' || DIGITS_READ[kind].test(cell.text.replace(/\s+/g, ''))) {
+        return { text: cell.text, confidence: cell.confidence };
+      }
+      // A code or date the single-line read missed, as a number set apart in a tall cell, is read again as a block.
+      await worker.setParameters({ ...CELL_SETTINGS[kind], tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+      current = null;
+      const { data: again } = await worker.recognize(crop);
+      return again.text.replace(/\D/g, '').length > cell.text.replace(/\D/g, '').length
+        ? { text: again.text, confidence: again.confidence }
+        : { text: cell.text, confidence: cell.confidence };
+    };
+
+    const layouts = layoutTables(lines, gray);
+    const { parts, warnings } = await readTables(layouts, gray, readCell);
+    const tablesEnd = Math.max(0, ...layouts.flatMap((layout) => layout.rows.map((row) => row.y1)));
+    const below = Math.round(tablesEnd || gray.height * 0.6);
+    // The signing block mixes Chinese labels, boxes and stamps; read alone as sparse text, its labels are found.
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, tessedit_char_whitelist: '' });
+    current = null;
+    const block = await sharp(gray.data, { raw: { width: gray.width, height: gray.height, channels: 1 } })
+      .extract({ left: 0, top: below, width: gray.width, height: gray.height - below })
+      .png()
+      .toBuffer();
+    const { data: signingText } = await worker.recognize(block, {}, { blocks: true });
+    const signingLines = linesOf(signingText).map((line) => ({
+      words: line.words.map((w) => ({ ...w, bbox: { ...w.bbox, y0: w.bbox.y0 + below, y1: w.bbox.y1 + below } })),
+    }));
+    const signing: Partial<Record<SigningField, string>> = {};
+    for (const { field, area, kind } of signingAreas(signingLines, gray, below)) {
+      // Box borders and signature strokes leave marks at the ends of a value.
+      const text = (await readCell(area, kind)).text
+        .replace(/\s+/g, ' ')
+        .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)]+$/gu, '')
+        .trim();
+      if (text) signing[field] = kind === 'date' ? text.replace(/\s+/g, '') : text;
+    }
+    return {
+      method: CERTIFICATE_OCR_METHOD,
+      skewDegrees,
+      parts,
+      contractor: {
+        name: signing.contractor ?? null,
+        registrationNumbers: registrationNumbers(signing.registration ?? ''),
+      },
+      signing: { signatoryName: signing.signatory ?? null, date: signing.date ?? null },
+      warnings,
+    };
+  }
+
   async close(): Promise<void> {
-    const workers = [this.pageWorker, this.fieldWorker];
-    this.pageWorker = this.fieldWorker = undefined;
+    const workers = [this.pageWorker, this.fieldWorker, this.cellWorker];
+    this.pageWorker = this.fieldWorker = this.cellWorker = undefined;
     await Promise.all(workers.map(async (worker) => (await worker?.catch(() => undefined))?.terminate()));
   }
 }

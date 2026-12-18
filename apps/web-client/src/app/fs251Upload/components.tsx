@@ -14,6 +14,7 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert';
 import { buttonClass } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
 import { inputClass } from '../../components/Field';
+import { InspectionItems } from '../../components/InspectionItems';
 import { Muted } from '../../components/Section';
 import { StatusPill } from '../../components/StatusPill';
 import type { Fs251Correction, Fs251Decision } from '../../hooks/actions/use-fs251-actions';
@@ -419,6 +420,7 @@ export function RecordReviewDialog({
             <span>{t`Approving files its address as a sublocation of the chosen contractual location.`}</span>
           )}
         </div>
+        <InspectionItems key={recordId} certificate={record} />
         {record.warnings.length > 0 && (
           <ul className="m-0 flex flex-col gap-1 pl-5 text-sm text-warning">
             {record.warnings.map((warning) => (

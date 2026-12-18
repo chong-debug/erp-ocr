@@ -1,6 +1,7 @@
 import { objectId } from '@jig-software/zod-bson';
 import { z } from 'zod';
 
+import { DefectItem, InspectionItem, InstallationWorkItem } from './Certificate';
 import { Fs251VisionResponse } from './Fs251VisionResponse';
 import { LocationType } from './Location';
 
@@ -177,6 +178,13 @@ export const Fs251Record = z.object({
   criticalOcrStatus: z.enum(['available', 'failed', 'not_candidate']),
   pageOrientation: PageOrientation.nullable(),
   vision: Fs251Vision.nullable(),
+  /**
+   * saferp `Certificate` Parts 1–3 as tesseract read them from this page's tables, the rows 地點詳情 shows for the
+   * filed certificate. Optional: records read before tables were read are stored without them.
+   */
+  inspectionItems: z.array(InspectionItem).optional(),
+  installationWorks: z.array(InstallationWorkItem).optional(),
+  defects: z.array(DefectItem).optional(),
   geography: z.array(GeoEvidence).default([]),
   match: Fs251Match.nullable(),
   /** Every review decision, oldest first; the last one counts. */

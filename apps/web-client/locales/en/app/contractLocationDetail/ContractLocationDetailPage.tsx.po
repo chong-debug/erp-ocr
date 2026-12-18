@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location details"
+msgstr "Contractual location details"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location Name"
+msgstr "Location Name"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Unnamed contractual location"
+msgstr "Unnamed contractual location"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contract Name"
+msgstr "Contract Name"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Longitude"
+msgstr "Longitude"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Further information"
+msgstr "Further information"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location information"
+msgstr "Contractual location information"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Address information"
+msgstr "Address information"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contract Code"
+msgstr "Contract Code"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Contractual location not found"
+msgstr "Contractual location not found"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Basic information"
+msgstr "Basic information"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Latitude"
+msgstr "Latitude"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Division"
+msgstr "Division"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location information"
+msgstr "Location information"
+
+#: src/app/contractLocationDetail/ContractLocationDetailPage.tsx
+msgid "Location Name (Chinese)"
+msgstr "Location Name (Chinese)"

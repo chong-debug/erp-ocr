@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/components/InspectionItems.tsx
+msgid "Part I Annual inspection"
+msgstr "第一部 年檢事項"
+
+#: src/components/InspectionItems.tsx
+msgid "Installation type"
+msgstr "裝置類型"
+
+#: src/components/InspectionItems.tsx
+msgid "Next due date"
+msgstr "下次到期日"
+
+#: src/components/InspectionItems.tsx
+msgid "Part III Defects"
+msgstr "第三部 損壞事項"
+
+#: src/components/InspectionItems.tsx
+msgid "Code"
+msgstr "編碼"
+
+#: src/components/InspectionItems.tsx
+msgid "Nature of work completed"
+msgstr "完成之工作內容"
+
+#: src/components/InspectionItems.tsx
+msgid "Comment on condition"
+msgstr "狀況評述"
+
+#: src/components/InspectionItems.tsx
+msgid "Completion date"
+msgstr "完成日期"
+
+#: src/components/InspectionItems.tsx
+msgid "No data"
+msgstr "尚無資料"
+
+#: src/components/InspectionItems.tsx
+msgid "Comment on defects"
+msgstr "缺點評述"
+
+#: src/components/InspectionItems.tsx
+msgid "Outstanding defects"
+msgstr "未修缺點"
+
+#: src/components/InspectionItems.tsx
+msgid "Inspection items"
+msgstr "檢查項目"
+
+#: src/components/InspectionItems.tsx
+msgid "Location"
+msgstr "位置"
+
+#: src/components/InspectionItems.tsx
+msgid "Part II Installation, modification, repair and inspection works"
+msgstr "第二部 裝置/改裝/修理/檢查工作"

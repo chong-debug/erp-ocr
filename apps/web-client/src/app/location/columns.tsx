@@ -1,8 +1,10 @@
 import type { LocationResponse } from '@erp-ocr/contract/core';
 import type { InspectionFrequency, OpeningPeriod } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
+import type { MouseEvent } from 'react';
 
 import type { DataTableColumn } from '../../components/DataTable';
+import { LinkCell } from '../../components/LinkCell';
 import { useLocale } from '../../i18n';
 
 const DAY = 86_400_000;
@@ -101,7 +103,9 @@ function formatOpeningPeriods(periods: readonly OpeningPeriod[], weekdays: reado
  * under the site; report copies, service requests and organizations have no data in erp-ocr yet, so their columns
  * stay empty.
  */
-export function useLocationColumns(): DataTableColumn<LocationResponse>[] {
+export function useLocationColumns(
+  onNavigate?: (location: LocationResponse, e: MouseEvent<HTMLButtonElement>) => void,
+): DataTableColumn<LocationResponse>[] {
   const labels = useLocationFieldLabels();
   const weekdays = useWeekdayNames();
   const frequencies: Record<InspectionFrequency, string> = {
@@ -111,7 +115,12 @@ export function useLocationColumns(): DataTableColumn<LocationResponse>[] {
   const text = (value: string | null | undefined) => value || '—';
   const notAvailable = () => <span className="text-fg-muted">—</span>;
   return [
-    { id: 'name', header: labels.name, cell: (l) => text(l.name), className: 'font-500', sortable: true },
+    {
+      id: 'name',
+      header: labels.name,
+      cell: (l) => <LinkCell value={l.name} onClick={onNavigate && ((e) => onNavigate(l, e))} />,
+      sortable: true,
+    },
     { id: 'address1', header: labels.address1, cell: (l) => text(l.address.address1) },
     { id: 'address2', header: labels.address2, cell: (l) => text(l.address.address2) },
     { id: 'address3', header: labels.address3, cell: (l) => text(l.address.address3) },

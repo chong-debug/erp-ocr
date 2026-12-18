@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Updated"
+msgstr "更新時間"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Revision"
+msgstr "修訂版本"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 expiry date"
+msgstr "FS251 到期日期"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 information"
+msgstr "FS251 資訊"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "{count} in total"
+msgstr "共 {count} 份"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Issued on the earliest Part 1 completion date, expiring a year less a day later."
+msgstr "發證日期為第一部分最早的完成日期，到期日為其一年減一日後。"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 certificates appear here once an upload is filed under this location or one is added."
+msgstr "上載的 FS251 歸入此地點或新增 FS251 後，會在此顯示。"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Choose an FS251"
+msgstr "請選擇 FS251"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Attachment code"
+msgstr "附件編號"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Not set"
+msgstr "未設定"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 file"
+msgstr "FS251 文件"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Loading data…"
+msgstr "載入資料中…"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "File type"
+msgstr "檔案類型"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "No FS251 uploaded yet"
+msgstr "尚未上傳 FS251"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Add FS251"
+msgstr "新增 FS251"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Issue date"
+msgstr "發證日期"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Enlarge"
+msgstr "放大"

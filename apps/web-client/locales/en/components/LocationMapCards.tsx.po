@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/LocationMapCards.tsx
+msgid "Map location"
+msgstr "Map location"
+
+#: src/components/LocationMapCards.tsx
+msgid "Coordinates"
+msgstr "Coordinates"
+
+#: src/components/LocationMapCards.tsx
+msgid "Longitude"
+msgstr "Longitude"
+
+#: src/components/LocationMapCards.tsx
+msgid "Location map"
+msgstr "Location map"
+
+#: src/components/LocationMapCards.tsx
+msgid "Latitude"
+msgstr "Latitude"
+
+#: src/components/LocationMapCards.tsx
+msgid "Open in Google Maps"
+msgstr "Open in Google Maps"

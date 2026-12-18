@@ -32,6 +32,33 @@ const fakeReader = {
         pages,
         prepare: async () => ({ image: Buffer.from('png'), orientation: UPRIGHT }),
         ocrText: async (page) => pages[page - 1]!.text,
+        // A page's `ROWS=` marker lists the codes of its Part 1 rows, completed on 15/03/2024.
+        certificate: async (page) => {
+          const codes = pages[page - 1]!.text.match(/ROWS=([\d,]+)/)?.[1]?.split(',') ?? [];
+          const none = { status: 'not_on_form' as const, rows: [] };
+          return {
+            method: 'fake',
+            skewDegrees: 0,
+            parts: {
+              part1AnnualInspection: {
+                status: 'complete' as const,
+                rows: codes.map((code) => ({
+                  code,
+                  type: `FSI ${code}`,
+                  installationLocation: 'G/F',
+                  condition: 'OK',
+                  completionDate: '15/03/2024',
+                  dueDate: '14/03/2025',
+                })),
+              },
+              part2Works: none,
+              part3Defects: none,
+            },
+            contractor: { name: null, registrationNumbers: [] },
+            signing: { signatoryName: null, date: null },
+            warnings: codes.length ? ['Part 1 row 1 location not confidently read; review'] : [],
+          };
+        },
         criticalFields: async (page) => {
           const text = pages[page - 1]!.text;
           if (!text.includes('LOCAL')) throw new Error('Not a certificate in these tests.');
@@ -302,6 +329,64 @@ describe('FS251 local extraction', () => {
     expect(source.status).toBe(200);
   });
 
+  it("stores each page's Part 1–3 rows read by tesseract, and adds them to a reviewed record", async () => {
+    const contract = await createContract('FS-ROWS');
+    const bytes = fs251File('cover ROWS=19,24', 'schedule');
+    const { jobId } = await submitJob(contract, [{ bytes, name: 'rows.pdf' }]);
+    await runJob(jobId!);
+    const stored = await api.db
+      .collection('fs251Records')
+      .find({ contract: new ObjectId(contract) })
+      .sort({ page: 1 })
+      .toArray();
+    expect(stored.map((record) => record.inspectionItems?.map((row: { code: number }) => row.code))).toEqual([
+      [19, 24],
+      [],
+    ]);
+    expect(stored[0]).toMatchObject({
+      inspectionItems: [
+        {
+          code: 19,
+          typeOfFSI: 'FSI 19',
+          location: 'G/F',
+          commentOnCondition: 'OK',
+          completionDate: new Date('2024-03-15T00:00:00.000Z'),
+          dueDate: new Date('2025-03-14T00:00:00.000Z'),
+        },
+        { code: 24 },
+      ],
+      installationWorks: [],
+      defects: [],
+      warnings: expect.arrayContaining(['Part 1 row 1 location not confidently read; review']),
+    });
+
+    // The review dialog lists them from the record list.
+    const listed = await api.fetch(`/api/v1/fs251/records?contractId=${contract}`);
+    const results = (await listed.json()) as { page: number; inspectionItems: { code: number }[] }[];
+    expect(results.find((row) => row.page === 1)?.inspectionItems.map((row) => row.code)).toEqual([19, 24]);
+
+    // A reviewed record read before tables were read gets its rows from the next upload; its review is kept.
+    const decision = {
+      action: 'reject',
+      contractualLocation: null,
+      note: 'kept',
+      decidedBy: new ObjectId(),
+      decidedAt: new Date(),
+      locationsConfirmedAt: null,
+    };
+    await api.db
+      .collection('fs251Records')
+      .updateOne(
+        { _id: stored[0]!._id },
+        { $unset: { inspectionItems: '', installationWorks: '', defects: '' }, $set: { decisions: [decision] } },
+      );
+    const again = await submitJob(contract, [{ bytes, name: 'rows.pdf' }]);
+    await runJob(again.jobId!);
+    const refreshed = await api.db.collection('fs251Records').findOne({ _id: stored[0]!._id });
+    expect(refreshed?.inspectionItems.map((row: { code: number }) => row.code)).toEqual([19, 24]);
+    expect(refreshed?.decisions).toHaveLength(1);
+  });
+
   it('reads a re-uploaded file again, skips earlier versions and supersedes replaced files', async () => {
     const contract = await createContract('FS-VERSIONS');
     const first = fs251File('version one');
@@ -564,7 +649,7 @@ describe('FS251 vision extraction and review', () => {
     const clinic = await addLocation(contract, 'A1', 'Kwai Chung Clinic');
     const other = await addLocation(contract, 'A2', 'Tsuen Wan Hospital');
     await api.db
-      .collection('contractualLocations')
+      .collection('contractualLocation')
       .updateOne({ contractualCode: 'A1' }, { $set: { geometry: { type: 'Point', coordinates: [114.13, 22.36] } } });
     expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
 
@@ -726,15 +811,50 @@ describe('FS251 vision extraction and review', () => {
       attachments: [{ _id: filed[2]!._id, type: 'certificate', code: '10030811159' }],
     });
 
-    // Rejecting unfiles the record but keeps the site; approving again files it there.
+    // As saferp's merge, each filed certificate is stored as its site's `attachment` and `certificate`: coded by its
+    // serial, numbered in its site, issued on the earliest Part 1 completion date.
+    const stored = () =>
+      api.db
+        .collection('attachment')
+        .find({ _id: { $in: filed.map((row) => new ObjectId(row._id)) } }, { sort: { code: 1 } })
+        .toArray();
+    expect((await stored()).map((item) => [item.code, item.links[0].location.toHexString(), item.revision])).toEqual([
+      ['10030810941', filed[0]!.location, 0],
+      ['10030811158', filed[1]!.location, 1],
+      ['10030811159', filed[2]!.location, 0],
+    ]);
+    expect(await api.db.collection('attachment').findOne({ _id: new ObjectId(filed[2]!._id) })).toMatchObject({
+      type: 'certificate',
+      file: new ObjectId(filed[2]!.file),
+      fileType: 'pdf',
+      groupId: 'testGroupId',
+      contract: new ObjectId(contract),
+      remark: null,
+    });
+    expect(await api.db.collection('certificate').findOne({ attachment: new ObjectId(filed[2]!._id) })).toMatchObject({
+      issuedAt: new Date('2024-03-15T00:00:00.000Z'),
+      deadlineAt: new Date('2025-03-14T00:00:00.000Z'),
+      issueBy: null,
+      signedBy: null,
+    });
+    const certificates = await api.fetch(`/api/v1/locations/${filed[2]!.location}/certificates`);
+    expect(
+      ((await certificates.json()) as { attachment: { code: string; page: number } }[]).map((item) => item.attachment),
+    ).toMatchObject([{ code: '10030811159', page: 3 }]);
+
+    // Rejecting unfiles the record and removes its certificate but keeps the site; approving again files it there.
     const rejected = await post(`/api/v1/fs251/records/${filed[2]!._id}/decision`, { action: 'reject' });
     expect(await rejected.json()).toMatchObject({ status: 'rejected', location: null });
     expect((await groups())[0]!.locations).toHaveLength(2);
+    expect((await stored()).map((item) => item.code)).toEqual(['10030810941', '10030811158']);
+    expect(await api.db.collection('certificate').countDocuments({ attachment: new ObjectId(filed[2]!._id) })).toBe(0);
     expect((await approve(filed[2]!._id)).location).toBe(filed[2]!.location);
+    expect((await stored()).map((item) => item.code)).toHaveLength(3);
 
     // Confirming the list again makes the decisions stale, so the records are unfiled until reviewed.
     expect((await post('/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
     expect((await records(contract)).map((row) => row.location)).toEqual([null, null, null]);
+    expect(await stored()).toEqual([]);
   });
 
   it('keeps the local reading of a page whose vision reply contradicts itself, and reads the rest', async () => {
@@ -772,7 +892,7 @@ describe('FS251 vision extraction and review', () => {
     expect((await approve(rows[0]!._id)).status).toBe(400);
 
     // An earlier sublocation at the address without a 類別 is reused and takes the chosen one.
-    await api.db.collection('locations').insertOne({
+    await api.db.collection('location').insertOne({
       _id: new ObjectId(),
       contract: new ObjectId(contract),
       ...newLocationDefaults(),

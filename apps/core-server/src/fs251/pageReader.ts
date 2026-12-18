@@ -1,4 +1,4 @@
-import type { Fs251CriticalOcr } from '@erp-ocr/schema';
+import type { Fs251CertificateOcr, Fs251CriticalOcr } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import sharp from 'sharp';
 
@@ -15,6 +15,8 @@ export interface Fs251OpenFile {
   ocrText(page: number): Promise<string>;
   /** Local OCR of the serial, client and premises by their printed labels, from a 300 dpi rendering. */
   criticalFields(page: number): Promise<Fs251CriticalOcr>;
+  /** Local OCR of the Part 1–3 tables and the contractor and signing boxes, from the same rendering. */
+  certificate(page: number): Promise<Fs251CertificateOcr>;
   close(): Promise<void>;
 }
 
@@ -42,19 +44,30 @@ export class Fs251PageReader {
           }
           return pending;
         };
+        // The page at the OCR resolution, turned as the prepared page was; both readings of a page share it.
+        const uprightForOcr = new Map<number, Promise<Buffer>>();
+        const forOcr = (page: number) => {
+          let pending = uprightForOcr.get(page);
+          if (!pending) {
+            pending = (async () => {
+              const { orientation } = await prepare(page);
+              const rendered = await source.render(page, 'ocr');
+              return orientation.correction
+                ? sharp(rendered).rotate(orientation.correction, { background: 'white' }).png().toBuffer()
+                : rendered;
+            })();
+            uprightForOcr.set(page, pending);
+            // Only the page being read is kept: pages are read in order.
+            for (const other of uprightForOcr.keys()) if (other !== page) uprightForOcr.delete(other);
+          }
+          return pending;
+        };
         return {
           pages: source.pages,
           prepare,
           ocrText: async (page) => ocr.text((await prepare(page)).image),
-          criticalFields: async (page) => {
-            // Read at the OCR resolution, turned as the prepared page was.
-            const { orientation } = await prepare(page);
-            const rendered = await source.render(page, 'ocr');
-            const upright = orientation.correction
-              ? await sharp(rendered).rotate(orientation.correction, { background: 'white' }).png().toBuffer()
-              : rendered;
-            return ocr.criticalFields(upright);
-          },
+          criticalFields: async (page) => ocr.criticalFields(await forOcr(page)),
+          certificate: async (page) => ocr.certificate(await forOcr(page)),
           close: () => source.close(),
         };
       },

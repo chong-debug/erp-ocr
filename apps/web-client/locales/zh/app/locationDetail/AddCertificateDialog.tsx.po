@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "FS251 added."
+msgstr "已新增 FS251。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Reading every page of the file. This takes up to a minute a page."
+msgstr "正在讀取文件的每一頁，每頁約需一分鐘。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Mark as a legacy FS251"
+msgstr "設為舊有(Legacy) FS251"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "FS251 expiry date"
+msgstr "FS251 到期日期"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Issued by"
+msgstr "發證機構"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Attachment code"
+msgstr "附件編號"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "The FS251 serial number when it was read."
+msgstr "如能讀取，即為 FS251 序號。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "A year less a day after the issue date."
+msgstr "發證日期一年減一日後。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "The file could not be read; enter the details by hand."
+msgstr "無法讀取文件，請手動輸入資料。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Signed by"
+msgstr "簽署人"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "FS251 file"
+msgstr "FS251 文件"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Also update the location's FS251 expiry date"
+msgstr "同時更新地點 FS251 到期日"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "This field is required."
+msgstr "此欄位為必填"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Signing date"
+msgstr "簽署日期"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Add FS251"
+msgstr "新增 FS251"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Issue date"
+msgstr "發證日期"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "This only adds an FS251 certificate. To update a task's certificate, use the task list."
+msgstr "此處僅用於新增 FS251 憑證，若需更新任務憑證，請至任務列表頁面操作。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "The earliest Part 1 completion date."
+msgstr "第一部分最早的完成日期。"
+
+#: src/app/locationDetail/AddCertificateDialog.tsx
+msgid "Adding…"
+msgstr "新增中…"

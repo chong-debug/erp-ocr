@@ -16,11 +16,14 @@ import { Route as OcrRouteImport } from './routes/ocr';
 import { Route as ContractsIndexRouteImport } from './routes/contracts.index';
 import { Route as ContractsContractIdRouteImport } from './routes/contracts.$contractId';
 import { Route as ContractsContractIdIndexRouteImport } from './routes/contracts.$contractId.index';
-import { Route as ContractsContractIdContractualLocationsRouteImport } from './routes/contracts.$contractId.contractual-locations';
 import { Route as ContractsContractIdFs251RouteImport } from './routes/contracts.$contractId.fs251';
-import { Route as ContractsContractIdLocationsRouteImport } from './routes/contracts.$contractId.locations';
 import { Route as ContractsContractIdTenderRouteImport } from './routes/contracts.$contractId.tender';
+import { Route as ContractsContractIdContractualLocationsIndexRouteImport } from './routes/contracts.$contractId.contractual-locations.index';
+import { Route as ContractsContractIdContractualLocationsLocationIdRouteImport } from './routes/contracts.$contractId.contractual-locations.$locationId';
 import { Route as ContractsContractIdDocumentsFs251RouteImport } from './routes/contracts.$contractId.documents.fs251';
+import { Route as ContractsContractIdLocationsIndexRouteImport } from './routes/contracts.$contractId.locations.index';
+import { Route as ContractsContractIdLocationsLocationIdRouteImport } from './routes/contracts.$contractId.locations.$locationId';
+import { Route as ContractsContractIdContractualLocationsGroupContractualLocationIdRouteImport } from './routes/contracts.$contractId.contractual-locations.group.$contractualLocationId';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,22 +61,10 @@ const ContractsContractIdIndexRoute =
     path: '/',
     getParentRoute: () => ContractsContractIdRoute,
   } as any);
-const ContractsContractIdContractualLocationsRoute =
-  ContractsContractIdContractualLocationsRouteImport.update({
-    id: '/contractual-locations',
-    path: '/contractual-locations',
-    getParentRoute: () => ContractsContractIdRoute,
-  } as any);
 const ContractsContractIdFs251Route =
   ContractsContractIdFs251RouteImport.update({
     id: '/fs251',
     path: '/fs251',
-    getParentRoute: () => ContractsContractIdRoute,
-  } as any);
-const ContractsContractIdLocationsRoute =
-  ContractsContractIdLocationsRouteImport.update({
-    id: '/locations',
-    path: '/locations',
     getParentRoute: () => ContractsContractIdRoute,
   } as any);
 const ContractsContractIdTenderRoute =
@@ -82,12 +73,44 @@ const ContractsContractIdTenderRoute =
     path: '/tender',
     getParentRoute: () => ContractsContractIdRoute,
   } as any);
+const ContractsContractIdContractualLocationsIndexRoute =
+  ContractsContractIdContractualLocationsIndexRouteImport.update({
+    id: '/contractual-locations/',
+    path: '/contractual-locations/',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdContractualLocationsLocationIdRoute =
+  ContractsContractIdContractualLocationsLocationIdRouteImport.update({
+    id: '/contractual-locations/$locationId',
+    path: '/contractual-locations/$locationId',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
 const ContractsContractIdDocumentsFs251Route =
   ContractsContractIdDocumentsFs251RouteImport.update({
     id: '/documents/fs251',
     path: '/documents/fs251',
     getParentRoute: () => ContractsContractIdRoute,
   } as any);
+const ContractsContractIdLocationsIndexRoute =
+  ContractsContractIdLocationsIndexRouteImport.update({
+    id: '/locations/',
+    path: '/locations/',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdLocationsLocationIdRoute =
+  ContractsContractIdLocationsLocationIdRouteImport.update({
+    id: '/locations/$locationId',
+    path: '/locations/$locationId',
+    getParentRoute: () => ContractsContractIdRoute,
+  } as any);
+const ContractsContractIdContractualLocationsGroupContractualLocationIdRoute =
+  ContractsContractIdContractualLocationsGroupContractualLocationIdRouteImport.update(
+    {
+      id: '/contractual-locations/group/$contractualLocationId',
+      path: '/contractual-locations/group/$contractualLocationId',
+      getParentRoute: () => ContractsContractIdRoute,
+    } as any,
+  );
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -96,24 +119,30 @@ export interface FileRoutesByFullPath {
   '/ocr': typeof OcrRoute;
   '/contracts/$contractId': typeof ContractsContractIdRouteWithChildren;
   '/contracts/': typeof ContractsIndexRoute;
-  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
   '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
-  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
   '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
   '/contracts/$contractId/': typeof ContractsContractIdIndexRoute;
+  '/contracts/$contractId/contractual-locations/$locationId': typeof ContractsContractIdContractualLocationsLocationIdRoute;
   '/contracts/$contractId/documents/fs251': typeof ContractsContractIdDocumentsFs251Route;
+  '/contracts/$contractId/locations/$locationId': typeof ContractsContractIdLocationsLocationIdRoute;
+  '/contracts/$contractId/contractual-locations/': typeof ContractsContractIdContractualLocationsIndexRoute;
+  '/contracts/$contractId/locations/': typeof ContractsContractIdLocationsIndexRoute;
+  '/contracts/$contractId/contractual-locations/group/$contractualLocationId': typeof ContractsContractIdContractualLocationsGroupContractualLocationIdRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/login': typeof LoginRoute;
   '/ocr': typeof OcrRoute;
   '/contracts': typeof ContractsIndexRoute;
-  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
   '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
-  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
   '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
   '/contracts/$contractId': typeof ContractsContractIdIndexRoute;
+  '/contracts/$contractId/contractual-locations/$locationId': typeof ContractsContractIdContractualLocationsLocationIdRoute;
   '/contracts/$contractId/documents/fs251': typeof ContractsContractIdDocumentsFs251Route;
+  '/contracts/$contractId/locations/$locationId': typeof ContractsContractIdLocationsLocationIdRoute;
+  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsIndexRoute;
+  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsIndexRoute;
+  '/contracts/$contractId/contractual-locations/group/$contractualLocationId': typeof ContractsContractIdContractualLocationsGroupContractualLocationIdRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -123,12 +152,15 @@ export interface FileRoutesById {
   '/ocr': typeof OcrRoute;
   '/contracts/$contractId': typeof ContractsContractIdRouteWithChildren;
   '/contracts/': typeof ContractsIndexRoute;
-  '/contracts/$contractId/contractual-locations': typeof ContractsContractIdContractualLocationsRoute;
   '/contracts/$contractId/fs251': typeof ContractsContractIdFs251Route;
-  '/contracts/$contractId/locations': typeof ContractsContractIdLocationsRoute;
   '/contracts/$contractId/tender': typeof ContractsContractIdTenderRoute;
   '/contracts/$contractId/': typeof ContractsContractIdIndexRoute;
+  '/contracts/$contractId/contractual-locations/$locationId': typeof ContractsContractIdContractualLocationsLocationIdRoute;
   '/contracts/$contractId/documents/fs251': typeof ContractsContractIdDocumentsFs251Route;
+  '/contracts/$contractId/locations/$locationId': typeof ContractsContractIdLocationsLocationIdRoute;
+  '/contracts/$contractId/contractual-locations/': typeof ContractsContractIdContractualLocationsIndexRoute;
+  '/contracts/$contractId/locations/': typeof ContractsContractIdLocationsIndexRoute;
+  '/contracts/$contractId/contractual-locations/group/$contractualLocationId': typeof ContractsContractIdContractualLocationsGroupContractualLocationIdRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -139,24 +171,30 @@ export interface FileRouteTypes {
     | '/ocr'
     | '/contracts/$contractId'
     | '/contracts/'
-    | '/contracts/$contractId/contractual-locations'
     | '/contracts/$contractId/fs251'
-    | '/contracts/$contractId/locations'
     | '/contracts/$contractId/tender'
     | '/contracts/$contractId/'
-    | '/contracts/$contractId/documents/fs251';
+    | '/contracts/$contractId/contractual-locations/$locationId'
+    | '/contracts/$contractId/documents/fs251'
+    | '/contracts/$contractId/locations/$locationId'
+    | '/contracts/$contractId/contractual-locations/'
+    | '/contracts/$contractId/locations/'
+    | '/contracts/$contractId/contractual-locations/group/$contractualLocationId';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
     | '/login'
     | '/ocr'
     | '/contracts'
-    | '/contracts/$contractId/contractual-locations'
     | '/contracts/$contractId/fs251'
-    | '/contracts/$contractId/locations'
     | '/contracts/$contractId/tender'
     | '/contracts/$contractId'
-    | '/contracts/$contractId/documents/fs251';
+    | '/contracts/$contractId/contractual-locations/$locationId'
+    | '/contracts/$contractId/documents/fs251'
+    | '/contracts/$contractId/locations/$locationId'
+    | '/contracts/$contractId/contractual-locations'
+    | '/contracts/$contractId/locations'
+    | '/contracts/$contractId/contractual-locations/group/$contractualLocationId';
   id:
     | '__root__'
     | '/'
@@ -165,12 +203,15 @@ export interface FileRouteTypes {
     | '/ocr'
     | '/contracts/$contractId'
     | '/contracts/'
-    | '/contracts/$contractId/contractual-locations'
     | '/contracts/$contractId/fs251'
-    | '/contracts/$contractId/locations'
     | '/contracts/$contractId/tender'
     | '/contracts/$contractId/'
-    | '/contracts/$contractId/documents/fs251';
+    | '/contracts/$contractId/contractual-locations/$locationId'
+    | '/contracts/$contractId/documents/fs251'
+    | '/contracts/$contractId/locations/$locationId'
+    | '/contracts/$contractId/contractual-locations/'
+    | '/contracts/$contractId/locations/'
+    | '/contracts/$contractId/contractual-locations/group/$contractualLocationId';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -231,25 +272,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContractsContractIdIndexRouteImport;
       parentRoute: typeof ContractsContractIdRoute;
     };
-    '/contracts/$contractId/contractual-locations': {
-      id: '/contracts/$contractId/contractual-locations';
-      path: '/contractual-locations';
-      fullPath: '/contracts/$contractId/contractual-locations';
-      preLoaderRoute: typeof ContractsContractIdContractualLocationsRouteImport;
-      parentRoute: typeof ContractsContractIdRoute;
-    };
     '/contracts/$contractId/fs251': {
       id: '/contracts/$contractId/fs251';
       path: '/fs251';
       fullPath: '/contracts/$contractId/fs251';
       preLoaderRoute: typeof ContractsContractIdFs251RouteImport;
-      parentRoute: typeof ContractsContractIdRoute;
-    };
-    '/contracts/$contractId/locations': {
-      id: '/contracts/$contractId/locations';
-      path: '/locations';
-      fullPath: '/contracts/$contractId/locations';
-      preLoaderRoute: typeof ContractsContractIdLocationsRouteImport;
       parentRoute: typeof ContractsContractIdRoute;
     };
     '/contracts/$contractId/tender': {
@@ -259,6 +286,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContractsContractIdTenderRouteImport;
       parentRoute: typeof ContractsContractIdRoute;
     };
+    '/contracts/$contractId/contractual-locations/': {
+      id: '/contracts/$contractId/contractual-locations/';
+      path: '/contractual-locations';
+      fullPath: '/contracts/$contractId/contractual-locations/';
+      preLoaderRoute: typeof ContractsContractIdContractualLocationsIndexRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/contractual-locations/$locationId': {
+      id: '/contracts/$contractId/contractual-locations/$locationId';
+      path: '/contractual-locations/$locationId';
+      fullPath: '/contracts/$contractId/contractual-locations/$locationId';
+      preLoaderRoute: typeof ContractsContractIdContractualLocationsLocationIdRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
     '/contracts/$contractId/documents/fs251': {
       id: '/contracts/$contractId/documents/fs251';
       path: '/documents/fs251';
@@ -266,27 +307,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContractsContractIdDocumentsFs251RouteImport;
       parentRoute: typeof ContractsContractIdRoute;
     };
+    '/contracts/$contractId/locations/': {
+      id: '/contracts/$contractId/locations/';
+      path: '/locations';
+      fullPath: '/contracts/$contractId/locations/';
+      preLoaderRoute: typeof ContractsContractIdLocationsIndexRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/locations/$locationId': {
+      id: '/contracts/$contractId/locations/$locationId';
+      path: '/locations/$locationId';
+      fullPath: '/contracts/$contractId/locations/$locationId';
+      preLoaderRoute: typeof ContractsContractIdLocationsLocationIdRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
+    '/contracts/$contractId/contractual-locations/group/$contractualLocationId': {
+      id: '/contracts/$contractId/contractual-locations/group/$contractualLocationId';
+      path: '/contractual-locations/group/$contractualLocationId';
+      fullPath: '/contracts/$contractId/contractual-locations/group/$contractualLocationId';
+      preLoaderRoute: typeof ContractsContractIdContractualLocationsGroupContractualLocationIdRouteImport;
+      parentRoute: typeof ContractsContractIdRoute;
+    };
   }
 }
 
 interface ContractsContractIdRouteChildren {
-  ContractsContractIdContractualLocationsRoute: typeof ContractsContractIdContractualLocationsRoute;
   ContractsContractIdFs251Route: typeof ContractsContractIdFs251Route;
-  ContractsContractIdLocationsRoute: typeof ContractsContractIdLocationsRoute;
   ContractsContractIdTenderRoute: typeof ContractsContractIdTenderRoute;
   ContractsContractIdIndexRoute: typeof ContractsContractIdIndexRoute;
+  ContractsContractIdContractualLocationsLocationIdRoute: typeof ContractsContractIdContractualLocationsLocationIdRoute;
   ContractsContractIdDocumentsFs251Route: typeof ContractsContractIdDocumentsFs251Route;
+  ContractsContractIdLocationsLocationIdRoute: typeof ContractsContractIdLocationsLocationIdRoute;
+  ContractsContractIdContractualLocationsIndexRoute: typeof ContractsContractIdContractualLocationsIndexRoute;
+  ContractsContractIdLocationsIndexRoute: typeof ContractsContractIdLocationsIndexRoute;
+  ContractsContractIdContractualLocationsGroupContractualLocationIdRoute: typeof ContractsContractIdContractualLocationsGroupContractualLocationIdRoute;
 }
 
 const ContractsContractIdRouteChildren: ContractsContractIdRouteChildren = {
-  ContractsContractIdContractualLocationsRoute:
-    ContractsContractIdContractualLocationsRoute,
   ContractsContractIdFs251Route: ContractsContractIdFs251Route,
-  ContractsContractIdLocationsRoute: ContractsContractIdLocationsRoute,
   ContractsContractIdTenderRoute: ContractsContractIdTenderRoute,
   ContractsContractIdIndexRoute: ContractsContractIdIndexRoute,
+  ContractsContractIdContractualLocationsLocationIdRoute:
+    ContractsContractIdContractualLocationsLocationIdRoute,
   ContractsContractIdDocumentsFs251Route:
     ContractsContractIdDocumentsFs251Route,
+  ContractsContractIdLocationsLocationIdRoute:
+    ContractsContractIdLocationsLocationIdRoute,
+  ContractsContractIdContractualLocationsIndexRoute:
+    ContractsContractIdContractualLocationsIndexRoute,
+  ContractsContractIdLocationsIndexRoute:
+    ContractsContractIdLocationsIndexRoute,
+  ContractsContractIdContractualLocationsGroupContractualLocationIdRoute:
+    ContractsContractIdContractualLocationsGroupContractualLocationIdRoute,
 };
 
 const ContractsContractIdRouteWithChildren =

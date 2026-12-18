@@ -21,6 +21,9 @@ export class ContractualLocationController extends Controller {
         getLocationGroups: {
           handler: (query) => this.contractualLocationProvider.getLocationGroups(query),
         },
+        getContractualLocation: {
+          handler: (_id) => this.contractualLocationProvider.findOneOrFail(_id),
+        },
         updateContractualLocation: {
           handler: (_id, patch) => this.contractualLocationProvider.update(_id, patch),
         },

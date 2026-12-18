@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/InspectionItems.tsx
+msgid "Part I Annual inspection"
+msgstr "Part I Annual inspection"
+
+#: src/components/InspectionItems.tsx
+msgid "Installation type"
+msgstr "Installation type"
+
+#: src/components/InspectionItems.tsx
+msgid "Next due date"
+msgstr "Next due date"
+
+#: src/components/InspectionItems.tsx
+msgid "Part III Defects"
+msgstr "Part III Defects"
+
+#: src/components/InspectionItems.tsx
+msgid "Code"
+msgstr "Code"
+
+#: src/components/InspectionItems.tsx
+msgid "Nature of work completed"
+msgstr "Nature of work completed"
+
+#: src/components/InspectionItems.tsx
+msgid "Comment on condition"
+msgstr "Comment on condition"
+
+#: src/components/InspectionItems.tsx
+msgid "Completion date"
+msgstr "Completion date"
+
+#: src/components/InspectionItems.tsx
+msgid "No data"
+msgstr "No data"
+
+#: src/components/InspectionItems.tsx
+msgid "Comment on defects"
+msgstr "Comment on defects"
+
+#: src/components/InspectionItems.tsx
+msgid "Outstanding defects"
+msgstr "Outstanding defects"
+
+#: src/components/InspectionItems.tsx
+msgid "Inspection items"
+msgstr "Inspection items"
+
+#: src/components/InspectionItems.tsx
+msgid "Location"
+msgstr "Location"
+
+#: src/components/InspectionItems.tsx
+msgid "Part II Installation, modification, repair and inspection works"
+msgstr "Part II Installation, modification, repair and inspection works"

@@ -11,3 +11,4 @@ export * from './userFileContract';
 export * from './locationContract';
 export * from './fs251Contract';
 export * from './openRouter';
+export * from './certificateContract';

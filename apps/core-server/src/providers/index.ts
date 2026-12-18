@@ -13,6 +13,7 @@ export * from './TenderAiService';
 export * from './TenderKeywordService';
 export * from './TenderTemplateService';
 export * from './LocationProvider';
+export * from './CertificateProvider';
 export * from './Fs251RecordProvider';
 export * from './Fs251JobProgressService';
 export * from './Fs251VisionService';

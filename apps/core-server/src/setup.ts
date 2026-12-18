@@ -8,6 +8,7 @@ import { PrincipalResolver } from './auth/PrincipalResolver';
 import { WinstonLoggerParamsFactory } from './config';
 import { loadControllers } from './controllers';
 import { OpenRouterService } from './fs251/openRouter';
+import { Fs251PageReader } from './fs251/pageReader';
 import {
   DbServices,
   UserService,
@@ -16,6 +17,7 @@ import {
   RuntimeSettingsService,
   ContractualLocationProvider,
   LocationProvider,
+  CertificateProvider,
   ServiceContractProvider,
   UserFileProvider,
   TenderJobProgressService,
@@ -57,6 +59,9 @@ export async function createApp({ config, providers = [] }: SetupOptions): Promi
     ServiceContractProvider,
     ContractualLocationProvider,
     LocationProvider,
+    // The 新增 FS251 dialog reads its file with local OCR while the request waits.
+    Fs251PageReader,
+    CertificateProvider,
     TenderJobProgressService,
     TenderAiService,
     TenderKeywordService,

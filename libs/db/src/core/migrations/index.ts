@@ -6,6 +6,7 @@ import m0001 from './0001-2026-12-17';
 import m0002 from './0002-2026-12-17';
 import m0003 from './0003-2026-12-17';
 import m0004 from './0004-2026-12-17';
+import m0005 from './0005-2026-12-18';
 
 // Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
 const MIGRATIONS = migrationsOf({
@@ -13,6 +14,7 @@ const MIGRATIONS = migrationsOf({
   '0002-2026-12-17': m0002,
   '0003-2026-12-17': m0003,
   '0004-2026-12-17': m0004,
+  '0005-2026-12-18': m0005,
 });
 
 /** The core database's migration set. */

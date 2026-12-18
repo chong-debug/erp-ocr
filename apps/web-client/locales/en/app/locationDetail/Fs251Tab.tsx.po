@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Updated"
+msgstr "Updated"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Revision"
+msgstr "Revision"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 expiry date"
+msgstr "FS251 expiry date"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 information"
+msgstr "FS251 information"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "{count} in total"
+msgstr "{count} in total"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Issued on the earliest Part 1 completion date, expiring a year less a day later."
+msgstr "Issued on the earliest Part 1 completion date, expiring a year less a day later."
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 certificates appear here once an upload is filed under this location or one is added."
+msgstr "FS251 certificates appear here once an upload is filed under this location or one is added."
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Choose an FS251"
+msgstr "Choose an FS251"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Attachment code"
+msgstr "Attachment code"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Not set"
+msgstr "Not set"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "FS251 file"
+msgstr "FS251 file"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Loading data…"
+msgstr "Loading data…"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "File type"
+msgstr "File type"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "No FS251 uploaded yet"
+msgstr "No FS251 uploaded yet"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Add FS251"
+msgstr "Add FS251"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Issue date"
+msgstr "Issue date"
+
+#: src/app/locationDetail/Fs251Tab.tsx
+msgid "Enlarge"
+msgstr "Enlarge"

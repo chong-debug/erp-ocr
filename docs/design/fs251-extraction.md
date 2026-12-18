@@ -50,11 +50,25 @@ client and premises confidence of at least 60 with enough letters. A vision job 
 the model read something else; otherwise it takes the model's value with a "read by the vision model" warning. A serial
 that differs from the digits in the file name, or between pages of one file, is flagged for review and never replaced.
 
+## Part 1–3 rows
+
+Every page's Part 1–3 tables are read with tesseract ([localOcr](../../apps/core-server/src/fs251/localOcr.ts)
+`certificate`: the ruled grid is found and each cell read on its own) and stored on the page's record in saferp's
+`Certificate` fields: `inspectionItems`, `installationWorks` and `defects`. Codes are numbers and dates are read day
+first; a cell read unsurely is a warning on the record. Every page is read, not only pages recognised as forms,
+because rows run onto later pages and OCR can garble the printed titles.
+
+These rows are what 地點詳情 shows for a filed certificate, and what the site's FS251 expiry date, its 檢查系統編號
+and the 類別 suggestion come from ([recordRows](../../apps/core-server/src/fs251/recordRows.ts)). A record without
+stored rows falls back to the rows a vision job read.
+
 ## Reading again
 
 Uploading the same file again reads its pages again, so a local job can later be followed by a vision job. A page is
 skipped when a person has already decided or corrected its record, or when the record was already read by the same model and
-extraction version. A local job also skips a page already read by vision or by the current local extraction version.
+extraction version. A local job also skips a page already read by vision or by the current local extraction version. A skipped page whose
+record has no Part 1–3 rows still gets the rows just read, without changing anything else, so re-uploading a file adds
+rows to certificates already reviewed.
 
 ## Matching and standing
 
@@ -104,8 +118,8 @@ records erp-ocr does not have (organization, contacts, teams) are null.
 - **類別 suggestion**: the review dialog pre-selects the 類別 the certificate's Part 1 codes suggest
   ([siteType](../../apps/core-server/src/fs251/siteType.ts)). The rule comes from saferp's sublocations, whose
   `inspectionSystemCode` holds these codes, and matches their 類別 for 688 of 724 with usable codes: for example
-  19, 24 or 25 (portable extinguishers, sand buckets) suggest FE, and 1, 13, 15, 16, 28 or 30 suggest FS System. Only
-  the vision reading has Part 1 rows, so a locally read record has no suggestion. An automatic match is filed only
+  19, 24 or 25 (portable extinguishers, sand buckets) suggest FE, and 1, 13, 15, 16, 28 or 30 suggest FS System. The
+  codes come from the record's Part 1 rows (see [Part 1–3 rows](#part-13-rows)). An automatic match is filed only
   with a suggested 類別; otherwise it waits for a person.
 - **Same site**: one address and one 類別, as saferp keeps an FE and an FS System sublocation at one venue apart. A
   site of that contractual location and 類別 whose three address lines together have a wording similarity of at
@@ -131,15 +145,40 @@ records erp-ocr does not have (organization, contacts, teams) are null.
     lines.
   - 檢查系統編號 (`inspectionSystemCode`): the Part 1 codes of its certificates, where saferp keeps them.
   - FS251 expiry date (`fs251DeadlineAt`): by saferp's certificate rule, one year less a day after the earliest Part 1
-    completion date, read day first. The site takes its newest certificate's date. Only vision readings have Part 1
-    rows.
-- **Certificates**: the site list (`GET /locations`) returns each site's filed records as saferp `attachments` of type
-  `certificate`, with the serial number as `code` (file name and page when no serial was read). The overview's
-  certificates column shows them.
+    completion date, read day first. The site takes its newest certificate's date.
+- **Certificates**: each filed record with a serial number is stored as saferp's `mergeFs251WithContractualLocation`
+  stores it: an `attachment` of type `certificate` linked to the site (code: the serial; revision: one more than the
+  site's latest) and a `certificate` with the record's Part 1–3 rows, issued on the earliest Part 1 completion date
+  and expiring a year less a day later. The attachment's `_id` is the record's, so each filing run keeps them in step
+  with the record and removes them when it is unfiled. A record without a serial files its site but stores no
+  certificate, as in saferp; a serial already coding another attachment of the group is not stored and is warned on
+  the record. The site list, its certificates column and the 地點詳情 FS251 tab read only these records.
 
 [Fs251RecordProvider](../../apps/core-server/src/providers/Fs251RecordProvider.ts) files the contract's records after
 each job, decision, address choice and rematch. A record that is no longer accepted is unfiled, but its site is kept,
 as saferp keeps merged locations. Naming and similarity are in [sublocation](../../apps/core-server/src/fs251/sublocation.ts).
+
+## Adding a certificate by hand
+
+A site's FS251 tab (地點詳情) has saferp's 新增 FS251 dialog. It adds one certificate with its file, as saferp's
+`createCertificate` does, without a job or a record.
+
+- **Reading**: choosing the file sends it to `POST /certificates/-/read`, which reads it with tesseract only, no
+  AI model, while the dialog waits ([certificateReading](../../apps/core-server/src/fs251/certificateReading.ts)).
+  Every page is read, up to `FS251_MAX_FILE_PAGES`, about 30–70 seconds each: a form's rows can run onto later
+  pages, and a scan's printed titles can be too garbled to pick out the form pages first. Each page's Part 1–3
+  tables are read and their rows joined in page order. The serial is the first read confidently by its label; the
+  contractor and signing block are the first read. The issue date is the earliest Part 1 completion date. What is
+  missing or read unsurely is a warning naming its page. The reading only fills the form: a person checks the code
+  and dates before saving. This endpoint is erp-ocr only.
+- **Saving**: `POST /certificates` stores the file and, in one transaction, saferp's `attachment` record (type
+  `certificate`, linked to the site, code unique in the group, revision one more than the site's latest) and its
+  `certificate` record. Without an expiry date it is a year less a day after the issue date. With "also update the
+  location's FS251 expiry date" ticked, the site takes that date.
+- **Listing**: the site's attachments and FS251 tab list added and filed certificates together, oldest first. An
+  added certificate is its whole file, so its `page` is null.
+- **Not carried over**: saferp's issuing organization, signatory contact and signature image; erp-ocr has none of
+  these records, so the dialog shows the printed contractor and signatory and stores null.
 
 ## Decisions
 

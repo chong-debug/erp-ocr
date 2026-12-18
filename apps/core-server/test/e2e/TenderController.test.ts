@@ -119,7 +119,7 @@ describe('tender extraction', () => {
       documentName: 'cover.pdf, schedule.pdf',
     });
     expect(await api.db.collection(OUTBOX_COLLECTION).countDocuments()).toBe(1);
-    expect(await api.db.collection('userFiles.bucket.files').countDocuments()).toBe(2);
+    expect(await api.db.collection('userFile.bucket.files').countDocuments()).toBe(2);
     const inProgress = await api.fetch(`/api/v1/tender/jobs?type=in-progress&contractId=${contract}`);
     expect(((await inProgress.json()) as unknown[]).length).toBe(1);
 
@@ -150,7 +150,7 @@ describe('tender extraction', () => {
 
     // Running the job again leaves its finished drafts unchanged.
     await runJob(jobId);
-    expect(await api.db.collection('draftContractualLocations').countDocuments({ ocrJobId: jobId })).toBe(4);
+    expect(await api.db.collection('draftContractualLocation').countDocuments({ ocrJobId: jobId })).toBe(4);
 
     // Drafts start without an address; corrections change editable fields only.
     expect(rows[0]).toMatchObject({ address: { address1: '', chiAddress1: '' }, geometry: null, geoScore: null });
@@ -201,23 +201,23 @@ describe('tender extraction', () => {
     const confirmed = await post('/api/v1/contractual-locations/-/confirm', { contract });
     expect(confirmed.status).toBe(200);
     expect(await confirmed.json()).toEqual({ success: true });
-    const [confirmedContract] = await api.db.collection('serviceContracts').find({ jobNumber: 'SC-TENDER' }).toArray();
+    const [confirmedContract] = await api.db.collection('serviceContract').find({ jobNumber: 'SC-TENDER' }).toArray();
     expect(confirmedContract.locationsConfirmedAt).not.toBeNull();
 
     // Adopting again replaces the list and clears the confirmation.
     await post(`/api/v1/tender/jobs/${jobId}/adopt`);
     const locations = await api.fetch(`/api/v1/contractual-locations?contract=${contract}`);
     expect(((await locations.json()) as unknown[]).length).toBe(4);
-    const [stored] = await api.db.collection('serviceContracts').find({ jobNumber: 'SC-TENDER' }).toArray();
+    const [stored] = await api.db.collection('serviceContract').find({ jobNumber: 'SC-TENDER' }).toArray();
     expect(stored.locationsConfirmedAt).toBeNull();
 
     // Deleting the job removes its drafts and uploads but keeps the adopted locations.
     const deleted = await api.fetch(`/api/v1/tender/jobs/${jobId}/progress`, { method: 'DELETE' });
     expect(await deleted.json()).toEqual({ success: true });
     expect((await api.fetch(`/api/v1/tender/jobs/${jobId}/progress`)).status).toBe(404);
-    expect(await api.db.collection('draftContractualLocations').countDocuments({ ocrJobId: jobId })).toBe(0);
-    expect(await api.db.collection('userFiles.bucket.files').countDocuments()).toBe(0);
-    expect(await api.db.collection('contractualLocations').countDocuments()).toBe(4);
+    expect(await api.db.collection('draftContractualLocation').countDocuments({ ocrJobId: jobId })).toBe(0);
+    expect(await api.db.collection('userFile.bucket.files').countDocuments()).toBe(0);
+    expect(await api.db.collection('contractualLocation').countDocuments()).toBe(4);
   });
 
   it('finishes without drafts when no schedule is found, and refuses to adopt it', async () => {

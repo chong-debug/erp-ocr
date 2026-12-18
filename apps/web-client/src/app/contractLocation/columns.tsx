@@ -5,6 +5,7 @@ import type { MouseEvent } from 'react';
 
 import { buttonClass } from '../../components/buttonStyles';
 import type { DataTableColumn } from '../../components/DataTable';
+import { LinkCell } from '../../components/LinkCell';
 
 /** The dashboard's `TruncateTextCell`: the value, or `-` when blank, with the full value as its tooltip. */
 function TextCell({
@@ -20,23 +21,6 @@ function TextCell({
     <div className={`w-full min-w-0 ${className ?? ''}`} title={tooltip && value ? value : undefined}>
       {value?.trim() ? value : '-'}
     </div>
-  );
-}
-
-/** The dashboard's `LinkCell`: a link-styled button, disabled when there is nowhere to go. */
-function LinkCell({ value, onClick }: { value?: string | null; onClick?: (e: MouseEvent<HTMLButtonElement>) => void }) {
-  return (
-    <button
-      type="button"
-      className="w-full max-w-full min-w-0 cursor-pointer border-0 bg-transparent p-0 text-left font-500 text-accent hover:underline disabled:cursor-default disabled:text-fg disabled:no-underline"
-      onClick={onClick}
-      onContextMenu={onClick}
-      disabled={!onClick}
-    >
-      <div className="w-full min-w-0 truncate font-500" title={value ?? undefined}>
-        {value?.trim() ? value : '-'}
-      </div>
-    </button>
   );
 }
 

@@ -99,6 +99,14 @@ export const contractualLocationContract = buildContract((c) =>
           .prepare((p) => p.query(ContractualLocationWithLocationsQuery).annotate<[query: A]>())
           .parse((p) => p.success.object(200, ContractualLocationGroupsResult)),
 
+      getContractualLocation: (e) =>
+        e
+          .method('GET')
+          .summary('Get a contractual location')
+          .path('/:_id')
+          .prepare((p) => p.param('_id', objectId()).annotate<[id: A]>())
+          .parse((p) => p.success.object(200, ContractualLocation)),
+
       updateContractualLocation: (e) =>
         e
           .method('PATCH')

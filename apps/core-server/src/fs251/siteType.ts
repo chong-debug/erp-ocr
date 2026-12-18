@@ -1,12 +1,15 @@
-import type { Fs251Record, LocationType } from '@erp-ocr/schema';
+import type { LocationType } from '@erp-ocr/schema';
+
+import { type RecordWithRows, recordRows } from './recordRows';
 
 /** Part 1 codes of the fire service systems a building installs, rather than portable equipment. */
 const SYSTEM_CODES = [1, 4, 13, 15, 16, 28, 30];
 
-/** The numeric codes of the certificate's Part 1 rows, as the vision model read them. */
-export function part1Codes(record: Pick<Fs251Record, 'vision'>): number[] {
-  const rows = record.vision?.response.certificate?.parts.part1AnnualInspection.rows ?? [];
-  return rows.map((row) => Number(row.code?.trim())).filter((code) => Number.isInteger(code) && code > 0);
+/** The numeric codes of the certificate's Part 1 rows, as tesseract or the vision model read them. */
+export function part1Codes(record: RecordWithRows): number[] {
+  return recordRows(record)
+    .inspectionItems.map((row) => row.code)
+    .filter((code): code is number => Number.isInteger(code) && code! > 0);
 }
 
 /**
@@ -32,4 +35,4 @@ export function suggestSiteType(codes: readonly number[]): LocationType | null {
 }
 
 /** The 類別 suggested for a record's sublocation. */
-export const suggestedType = (record: Pick<Fs251Record, 'vision'>) => suggestSiteType(part1Codes(record));
+export const suggestedType = (record: RecordWithRows) => suggestSiteType(part1Codes(record));

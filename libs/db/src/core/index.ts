@@ -7,6 +7,8 @@ export * from './TenderJobProgressRepository';
 export * from './DraftContractualLocationRepository';
 export * from './ContractualLocationRepository';
 export * from './LocationRepository';
+export * from './AttachmentRepository';
+export * from './CertificateRepository';
 export * from './Fs251JobProgressRepository';
 export * from './Fs251RecordRepository';
 export * from './OpenRouterChargeRepository';

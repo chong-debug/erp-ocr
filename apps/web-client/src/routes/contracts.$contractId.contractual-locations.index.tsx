@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { ContractLocationPage } from '../app/contractLocation/ContractLocationPage';
 
-export const Route = createFileRoute('/contracts/$contractId/contractual-locations')({
+export const Route = createFileRoute('/contracts/$contractId/contractual-locations/')({
   component: ContractLocationRoute,
 });
 

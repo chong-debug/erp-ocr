@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "System information"
+msgstr "System information"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Updated"
+msgstr "Updated"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Location not found"
+msgstr "Location not found"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Inspection information"
+msgstr "Inspection information"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "FS251 information"
+msgstr "FS251 information"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Created"
+msgstr "Created"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Location information and its FS251 certificates"
+msgstr "Location information and its FS251 certificates"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Unnamed location"
+msgstr "Unnamed location"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Address information"
+msgstr "Address information"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Organization information"
+msgstr "Organization information"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Inspection system codes"
+msgstr "Inspection system codes"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Not set"
+msgstr "Not set"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Location details"
+msgstr "Location details"
+
+#: src/app/locationDetail/LocationDetailPage.tsx
+msgid "Location information"
+msgstr "Location information"

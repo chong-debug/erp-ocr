@@ -1,5 +1,7 @@
 import type { Fs251CorrectionBody } from '@erp-ocr/contract/core';
 import {
+  AttachmentRepository,
+  CertificateRepository,
   ContractualLocationRepository,
   Fs251JobProgressRepository,
   Fs251RecordRepository,
@@ -21,11 +23,12 @@ import type {
   UserFile,
 } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
-import { ObjectId } from 'bson';
+import { EJSON, ObjectId } from 'bson';
 
 import { authorizedSignatory, companyName } from '../fs251/contractor';
 import { resolvedPoints } from '../fs251/geography';
 import { matchRecord } from '../fs251/matching';
+import { recordDeadline, recordIssuedAt, recordRows } from '../fs251/recordRows';
 import { filledSite, siteAddressLines, WHOLE_BUILDING } from '../fs251/siteFields';
 import { suggestedType } from '../fs251/siteType';
 import { findSameSite, joinedAddress, nextSiteCode, siteAddress } from '../fs251/sublocation';
@@ -44,6 +47,12 @@ const FIELD_WARNINGS: Record<Fs251CorrectedField, RegExp | null> = {
 
 /** Files with the same name, ignoring case and Unicode width, are versions of one document. */
 export const fileNameKey = (name: string) => name.normalize('NFKC').toLowerCase();
+
+/** Whether a stored document already holds these values, so an unchanged one is not written again. */
+const sameFields = (stored: object, fields: object) =>
+  Object.entries(fields).every(
+    ([key, value]) => EJSON.stringify(value) === EJSON.stringify((stored as Record<string, unknown>)[key] ?? null),
+  );
 
 /**
  * Where a record stands, by the PoC's export rule. A person's decision counts without a confirmed location list. A
@@ -107,6 +116,8 @@ export class Fs251RecordProvider {
   @Inject() declare private fs251JobProgressRepository: Fs251JobProgressRepository;
   @Inject() declare private contractualLocationRepository: ContractualLocationRepository;
   @Inject() declare private locationRepository: LocationRepository;
+  @Inject() declare private attachmentRepository: AttachmentRepository;
+  @Inject() declare private certificateRepository: CertificateRepository;
 
   /** Every FS251 file uploaded to the contract, oldest first. */
   async contractFiles(contract: ObjectId): Promise<UserFile[]> {
@@ -310,6 +321,7 @@ export class Fs251RecordProvider {
       this.locationRepository.find({ contract }),
     ]);
     const filed = new Map<string, Fs251Record[]>();
+    const placed: Fs251Record[] = [];
     for (const record of records) {
       const standing = recordStanding(record, superseded.has(record.file.toHexString()), serviceContract);
       const { acceptedLocationId } = standing;
@@ -341,10 +353,87 @@ export class Fs251RecordProvider {
       if (location?.toHexString() !== record.location?.toHexString()) {
         await this.fs251RecordRepository.persist({ ...record, location });
       }
+      placed.push({ ...record, location });
     }
+    await this.storeCertificates(contract, placed, sites);
     for (const site of sites) {
       const filled = filledSite(site, filed.get(site._id.toHexString()) ?? [], parentOf(site, parents));
       if (filled) await this.locationRepository.persist(storedLocation(filled));
+    }
+  }
+
+  /**
+   * saferp `mergeFs251WithContractualLocation`'s certificate: each filed record with a serial number is stored as its
+   * site's certificate `attachment` (code: the serial; revision: one more than the site's latest) and `certificate`
+   * (Parts 1–3 rows, issued on the earliest Part 1 completion date, expiring a year less a day later). The attachment's
+   * `_id` is the record's, so each run keeps them in step with the record, and removes them once it is unfiled or has
+   * no serial. A serial already coding another attachment of the group is not stored, with a warning on the record.
+   */
+  private async storeCertificates(contract: ObjectId, records: readonly Fs251Record[], sites: readonly Location[]) {
+    const files = await this.contractFiles(contract);
+    const stored = await this.attachmentRepository.find({ _id: { $in: records.map((record) => record._id) } });
+    const wanted = new Set<string>();
+    for (const record of records) {
+      const site = record.location && sites.find((item) => item._id.equals(record.location!));
+      if (!site || !record.serial) continue;
+      const current = stored.find((item) => item._id.equals(record._id));
+      const taken = await this.attachmentRepository.findOne(
+        { groupId: site.groupId, code: record.serial, _id: { $ne: record._id } },
+        { projection: { _id: 1 } },
+      );
+      if (taken) {
+        const warning = `Certificate not stored: serial ${record.serial} already codes another certificate attachment`;
+        if (!record.warnings.includes(warning)) {
+          await this.fs251RecordRepository.persist({ ...record, warnings: [...record.warnings, warning] });
+        }
+        continue;
+      }
+      wanted.add(record._id.toHexString());
+      const file = files.find((item) => item._id.equals(record.file));
+      const linked = current?.links.some((link) => link.location.equals(site._id));
+      const [latest] = linked
+        ? []
+        : await this.attachmentRepository.find(
+            { groupId: site.groupId, 'links.location': site._id },
+            { sort: { revision: -1 }, limit: 1 },
+          );
+      const attachment = {
+        type: 'certificate' as const,
+        links: [{ location: site._id }],
+        file: record.file,
+        fileType: file?.contentType === 'application/pdf' ? ('pdf' as const) : ('image' as const),
+        groupId: site.groupId,
+        contract: site.contract,
+        code: record.serial,
+        revision: linked ? current!.revision : (latest?.revision ?? -1) + 1,
+      };
+      if (!current) {
+        await this.attachmentRepository.create({ _id: record._id, ...attachment, remark: null });
+      } else if (!sameFields(current, attachment)) {
+        await this.attachmentRepository.persist({ ...current, ...attachment });
+      }
+      const content = {
+        ...recordRows(record),
+        issuedAt: recordIssuedAt(record),
+        deadlineAt: recordDeadline(record),
+      };
+      const certificate = await this.certificateRepository.findOne({ attachment: record._id });
+      if (!certificate) {
+        await this.certificateRepository.create({
+          attachment: record._id,
+          ...content,
+          signatureImageId: null,
+          issueBy: null,
+          signedBy: null,
+        });
+      } else if (!sameFields(certificate, content)) {
+        await this.certificateRepository.persist({ ...certificate, ...content });
+      }
+    }
+    const unfiled = stored.filter((item) => !wanted.has(item._id.toHexString())).map((item) => item._id);
+    if (unfiled.length) {
+      await this.certificateRepository.deleteMany({ attachment: { $in: unfiled } });
+      await this.attachmentRepository.deleteMany({ _id: { $in: unfiled } });
     }
   }
 
@@ -436,6 +525,8 @@ export class Fs251RecordProvider {
       : null;
     return {
       ...rest,
+      // saferp's Parts 1–3 rows, as 地點詳情 shows them: tesseract's, else the vision model's.
+      ...recordRows(record),
       visionModel: vision?.model ?? null,
       corrections: record.corrections ?? [],
       superseded: isSuperseded,

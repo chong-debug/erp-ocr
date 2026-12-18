@@ -25,6 +25,7 @@ Choose a section by what you need to do. Documents are organized by reader and p
 - [API error handling](design/error-handling.md): response policy and stable application codes.
 - [Tender location extraction](design/tender-extraction.md): from tender upload to a confirmed contract location list.
 - [FS251 certificate extraction](design/fs251-extraction.md): from FS251 upload to records matched and reviewed against that list.
+- [Porting to saferp](design/saferp-porting.md): every difference from saferp's stored data, endpoints and processes.
 - [Shared authentication interface](design/shared-auth-interface.md): proposed upstream protocol; not an agreed or implemented integration.
 
 ## Operations

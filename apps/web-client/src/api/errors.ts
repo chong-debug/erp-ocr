@@ -112,3 +112,13 @@ export function apiErrorFields(error: unknown) {
 export function hasApiErrorFields(error: unknown): boolean {
   return apiErrorFields(error).length > 0;
 }
+
+/** Whether the API answered that the requested record does not exist. */
+export function isNotFound(error: unknown): boolean {
+  const view = apiErrorView(error);
+  return 'status' in view && view.status === 404;
+}
+
+/** Query retry for a record looked up by ID: an unknown ID stays unknown, other failures retry as by default. */
+export const retryUnlessNotFound = (failures: number, error: unknown) =>
+  !isNotFound(error) && !isNonRetryableClientError(error) && failures < 3;

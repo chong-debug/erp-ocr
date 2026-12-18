@@ -45,6 +45,10 @@ erp-ocr's OCR work will move into saferp (`saferp-server`). Keep every change po
   `groupId` and its references by ID (contacts, teams, organizations), not printed text.
 - Put OCR-only data in optional fields added to saferp's shape, so each app can read the other's records.
 - Read saferp's databases only to check shapes and relations; never write to them.
+- Store data as saferp does: the same MongoDB collection names, field names and types. A different name or field is a
+  porting issue even when the shape is otherwise the same.
+- Record every difference from saferp, in stored data, endpoints or processes, in
+  [Porting to saferp](docs/design/saferp-porting.md) in the same change, and tell the user in the report for the unit.
 - When a change adds something saferp lacks (a dependency major, collection, process or auth rule), say so in the plan
   for the unit so the port cost is reviewed.
 
