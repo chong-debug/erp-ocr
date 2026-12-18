@@ -13,13 +13,15 @@ import {
 import { ApiErrorAlert } from '../../../components/ApiErrorAlert';
 import { buttonClass } from '../../../components/buttonStyles';
 import { Dialog } from '../../../components/Dialog';
-import { EmailListField, parseEmails } from '../../../components/EmailListField';
 import { TextField } from '../../../components/Field';
 import { useContractualLocationActions } from '../../../hooks/actions/use-contractual-location-actions';
 
-const EMPTY = { contractualCode: '', contractualName: '', region: '', department: '', mailTo: '', mailCc: '' };
+const EMPTY = { contractualCode: '', contractualName: '', region: '', department: '' };
 
-/** The dashboard's "add contractual location" dialog. Adding one clears the list's confirmation. */
+/**
+ * The dashboard's "add contractual location" dialog. Adding one clears the list's confirmation. Recipients and teams
+ * are saferp contact and team IDs, which erp-ocr does not have yet, so they are not asked for.
+ */
 export function AddContractualLocationDialog({
   open,
   onClose,
@@ -37,8 +39,6 @@ export function AddContractualLocationDialog({
   const [submitted, setSubmitted] = useState(false);
 
   const required = t`This field is required.`;
-  const mailTo = parseEmails(form.mailTo);
-  const mailCc = parseEmails(form.mailCc);
   const errors = submitted
     ? {
         ...(!form.contractualCode.trim() && { contractualCode: required }),
@@ -63,8 +63,6 @@ export function AddContractualLocationDialog({
       !form.contractualCode.trim() ||
       !form.contractualName.trim() ||
       !form.region.trim() ||
-      mailTo.invalid.length > 0 ||
-      mailCc.invalid.length > 0 ||
       Object.keys(addressErrors(address)).length > 0;
     if (invalid) return;
     createContractualLocation({
@@ -74,8 +72,6 @@ export function AddContractualLocationDialog({
       region: form.region.trim(),
       department: form.department.trim() || null,
       address: toAddress(address),
-      mailTo: mailTo.emails,
-      mailCc: mailCc.emails,
     }).then(
       () => {
         toast.success(t`Contractual location added.`);
@@ -122,8 +118,6 @@ export function AddContractualLocationDialog({
           />
           <TextField label={t`Region`} required value={form.region} error={errors.region} onChange={set('region')} />
           <TextField label={t`Department`} value={form.department} onChange={set('department')} />
-          <EmailListField label={t`Mail to`} value={form.mailTo} onChange={set('mailTo')} showErrors={submitted} />
-          <EmailListField label={t`Mail cc`} value={form.mailCc} onChange={set('mailCc')} showErrors={submitted} />
         </div>
         <AddressFields value={address} onChange={setAddress} errors={lineErrors} />
         <ApiErrorAlert error={createError} />

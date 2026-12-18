@@ -36,6 +36,18 @@ including its writing checklist before finishing.
 - Run applicable checks in `docs/development/development.md` and the affected app's instructions. Read lint output: no warnings are allowed.
 - Keep edited files formatted. Run `pnpm format` when needed; do not assume an agent-specific formatter hook is installed.
 
+## Portability to saferp
+
+erp-ocr's OCR work will move into saferp (`saferp-server`). Keep every change portable:
+
+- Before adding or changing a record, contract or endpoint that saferp also has, compare it with saferp-server's
+  `src/shared/schemas` and `src/shared/contracts`. Use saferp's collection, field and route names and types, including
+  `groupId` and its references by ID (contacts, teams, organizations), not printed text.
+- Put OCR-only data in optional fields added to saferp's shape, so each app can read the other's records.
+- Read saferp's databases only to check shapes and relations; never write to them.
+- When a change adds something saferp lacks (a dependency major, collection, process or auth rule), say so in the plan
+  for the unit so the port cost is reviewed.
+
 ## Concurrent work
 
 - Use separate worktrees and branches when multiple sessions work concurrently.

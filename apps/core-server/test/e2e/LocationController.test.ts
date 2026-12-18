@@ -1,3 +1,4 @@
+import { newLocationDefaults } from '@erp-ocr/schema';
 import { ObjectId } from 'bson';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -36,7 +37,7 @@ const addContractualLocation = async (
     address: { address1: `${contractualName} Road`, chiAddress1: `${contractualName}道` },
   });
   expect(response.status).toBe(201);
-  return (await response.json()) as { _id: string };
+  return (await response.json()) as { _id: string; [field: string]: unknown };
 };
 
 const addLocation = async (
@@ -77,14 +78,28 @@ describe('contractual locations', () => {
   it('adds locations by hand, clears confirmation and refuses a duplicate code', async () => {
     const contract = await createContract('SC-CL-ADD');
     const created = await addContractualLocation(contract, 'A1', 'Clinic');
-    expect(created).toMatchObject({
-      contractualCode: 'A1',
-      ocrJobId: null,
-      sourcePage: null,
-      warnings: [],
-      mailTo: [],
-      mailCc: [],
-    });
+    expect(created).toMatchObject({ contractualCode: 'A1', groupId: 'testGroupId', mailTo: [], mailCc: [] });
+    // Stored as saferp stores a contractual location, with no tender provenance.
+    const raw = (await api.db.collection('contractualLocations').findOne({ _id: new ObjectId(created._id) }))!;
+    expect(Object.keys(raw)).toEqual([
+      '_id',
+      'groupId',
+      'contract',
+      'serviceReport',
+      'contractualCode',
+      'contractualName',
+      'department',
+      'address',
+      'addressRecord',
+      'region',
+      'geometry',
+      'mailTo',
+      'mailCc',
+      'defaultEmergencyCallTeam',
+      'defaultInspectionTeam',
+      'createdAt',
+      'updatedAt',
+    ]);
     expect((await send('POST', '/api/v1/contractual-locations/-/confirm', { contract })).status).toBe(200);
 
     await addContractualLocation(contract, 'A2', 'Library');
@@ -116,21 +131,18 @@ describe('contractual locations', () => {
       region: 'KLN',
       department: 'LCSD',
       address: { address1: '2 Pool Road', chiAddress1: '泳池道2號' },
+      // Recipients are saferp contact IDs, which erp-ocr does not have: printed emails are not taken.
       mailTo: ['manager@example.com'],
-      mailCc: ['office@example.com', 'site@example.com'],
     });
     expect(patched.status).toBe(200);
     expect(await patched.json()).toMatchObject({
       contractualCode: 'B1',
       region: 'KLN',
       department: 'LCSD',
-      address: { address1: '2 Pool Road' },
-      mailTo: ['manager@example.com'],
-      mailCc: ['office@example.com', 'site@example.com'],
+      address: { address1: '2 Pool Road', address2: null },
+      mailTo: [],
+      mailCc: [],
     });
-    expect((await send('PATCH', `/api/v1/contractual-locations/${_id}`, { mailTo: ['not-an-email'] })).status).toBe(
-      400,
-    );
     expect((await send('PATCH', `/api/v1/contractual-locations/${new ObjectId().toHexString()}`, {})).status).toBe(404);
   });
 
@@ -181,7 +193,6 @@ describe('locations', () => {
     await addContractualLocation(contract, 'D1', 'Depot', 'NTW');
     const site = await addLocation(contract, 'D1', 'Depot Store', {
       remarks: 'Back door',
-      organization: 'Housing Department',
       division: 'Estate Management',
       inspectionFrequency: 'Annually',
       normalOpeningPeriods: [{ dayOfWeek: 1, from: 540, to: 1080 }],
@@ -191,7 +202,6 @@ describe('locations', () => {
       contractualName: 'Depot',
       region: 'NTW',
       remarks: 'Back door',
-      organization: 'Housing Department',
       division: 'Estate Management',
       inspectionFrequency: 'Annually',
       normalOpeningPeriods: [{ dayOfWeek: 1, from: 540, to: 1080 }],
@@ -217,6 +227,101 @@ describe('locations', () => {
       address: { address1: '', chiAddress1: '' },
     });
     expect(orphan.status).toBe(404);
+  });
+
+  it('fills what a site lacks from its contractual location', async () => {
+    const contract = await createContract('SC-LOC-INHERIT');
+    await addContractualLocation(contract, 'G1', 'Garden', 'KLN');
+    // A new site takes the division (部門) and Chinese address it was not given.
+    const created = await addLocation(contract, 'G1', 'Garden Shed', {
+      address: { address1: 'Garden Shed', chiAddress1: '' },
+    });
+    expect(created).toMatchObject({ region: 'KLN', division: 'DH', address: { chiAddress1: 'Garden道' } });
+    // Stored as saferp stores a location: its fields in its order, empty ones as null.
+    const raw = (await api.db.collection('locations').findOne({ _id: new ObjectId(created['_id'] as string) }))!;
+    expect(Object.keys(raw)).toEqual([
+      '_id',
+      'contract',
+      'groupId',
+      'name',
+      'type',
+      'contractualName',
+      'contractualCode',
+      'description',
+      'remarks',
+      'organization',
+      'division',
+      'region',
+      'address',
+      'addressRecord',
+      'geometry',
+      'inspectionFrequency',
+      'inspectionSystemCode',
+      'normalOpeningPeriods',
+      'closingPeriods',
+      'inspectionOpeningPeriods',
+      'contacts',
+      'defaultInspectionTeam',
+      'defaultEmergencyCallTeam',
+      'extraFields',
+      'assignedAt',
+      'fs251DeadlineAt',
+      'createdAt',
+      'updatedAt',
+    ]);
+    expect(raw).toMatchObject({ groupId: 'testGroupId', organization: null, contacts: null, assignedAt: null });
+    expect(Object.keys(raw['address'] as object)).toEqual([
+      'address1',
+      'address2',
+      'address3',
+      'chiAddress1',
+      'chiAddress2',
+      'chiAddress3',
+    ]);
+
+    // A site stored without them, as filed before this rule, is listed with them; its own values win.
+    const now = new Date();
+    const stored = (name: string, fields: object) => ({
+      ...newLocationDefaults(),
+      _id: new ObjectId(),
+      contract: new ObjectId(contract),
+      name,
+      type: null,
+      contractualCode: 'G1',
+      contractualName: 'Garden',
+      address: { address1: name, chiAddress1: '' },
+      normalOpeningPeriods: [],
+      remarks: '',
+      createdAt: now,
+      updatedAt: now,
+      ...fields,
+    });
+    await api.db
+      .collection('locations')
+      .insertMany([
+        stored('Garden Pond', {}),
+        stored('Garden Gate', { region: 'NTW', division: 'Parks', address: { address1: 'Gate', chiAddress1: '閘' } }),
+      ]);
+    const listed = await read<{ name: string; region: string; division: string; address: { chiAddress1: string } }[]>(
+      `/api/v1/locations?contract=${contract}&sort=name`,
+    );
+    const fields = (rows: typeof listed) =>
+      rows.map((site) => [site.name, site.region, site.division, site.address.chiAddress1]);
+    expect(fields(listed)).toEqual([
+      ['Garden Gate', 'NTW', 'Parks', '閘'],
+      ['Garden Pond', 'KLN', 'DH', 'Garden道'],
+      ['Garden Shed', 'KLN', 'DH', 'Garden道'],
+    ]);
+    const { groups } = await read<{ groups: { locations: typeof listed }[] }>(
+      `/api/v1/contractual-locations/-/groups?contract=${contract}`,
+    );
+    expect(fields(groups[0]!.locations)).toEqual(fields(listed));
+
+    // Saving the contractual location stores what its sites lack on the sites themselves.
+    const [parent] = await read<{ _id: string }[]>(`/api/v1/contractual-locations?contract=${contract}`);
+    expect((await send('PATCH', `/api/v1/contractual-locations/${parent!._id}`, { region: 'KLN' })).status).toBe(200);
+    const pond = (await api.db.collection('locations').findOne({ name: 'Garden Pond' }))!;
+    expect(pond).toMatchObject({ region: 'KLN', division: 'DH', address: { chiAddress1: 'Garden道' } });
   });
 
   it('lists and counts sites with filters, sort and paging', async () => {

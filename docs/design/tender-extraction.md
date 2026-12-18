@@ -37,6 +37,11 @@ outcome and cost are reviewed. The [job inventory](../inventory/job-inventory.md
 - **Drafts carry what adoption needs.** Unlike saferp, a draft's code, name, address and coordinates can be corrected,
   because adoption copies the stored drafts into the contract. The source page and geocoding score stay as extracted.
   Any finished job can be adopted; a review warning does not block it.
+- **An adopted location is saferp's record.** Adoption writes saferp's `ContractualLocation`, field for field and in
+  its order, and nothing from the tender's reading: the job, source page and warnings stay on the draft until the job
+  is deleted. Recipients and teams are saferp contact and team IDs; erp-ocr has no contact or team records yet, so an
+  adopted location has none, and the printed emails and team names stay in the draft's raw data. A review warning is
+  seen when adopting, so it no longer holds back an FS251 match to the location.
 - **Sites hang off contractual locations.** A `Location` is a site under a contractual location, matched by contract
   and contractual code as in saferp. People can add contractual locations and sites by hand. The pages show all of the
   dashboard's columns, but certificates, report copies and service requests are not stored yet, so those columns

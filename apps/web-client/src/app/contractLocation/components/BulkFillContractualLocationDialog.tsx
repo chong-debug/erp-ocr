@@ -4,14 +4,13 @@ import { type FormEvent, useState } from 'react';
 
 import { buttonClass } from '../../../components/buttonStyles';
 import { Dialog } from '../../../components/Dialog';
-import { EmailListField, parseEmails } from '../../../components/EmailListField';
 import { TextField } from '../../../components/Field';
 
-const EMPTY = { region: '', department: '', mailTo: '', mailCc: '' };
+const EMPTY = { region: '', department: '' };
 
 /**
- * The dashboard's bulk fill: filled fields are applied to every selected contractual location, and mail recipients
- * replace the existing ones. erp-ocr has no teams, so the team fields are left out.
+ * The dashboard's bulk fill: filled fields are applied to every selected contractual location. Recipients and teams
+ * are saferp contact and team IDs; erp-ocr has no contact or team records yet, so those fields are left out.
  */
 export function BulkFillContractualLocationDialog({
   open,
@@ -29,26 +28,18 @@ export function BulkFillContractualLocationDialog({
   const { t } = useLingui();
   const [form, setForm] = useState(EMPTY);
   const [empty, setEmpty] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const mailTo = parseEmails(form.mailTo);
-  const mailCc = parseEmails(form.mailCc);
 
   const close = () => {
     setForm(EMPTY);
     setEmpty(false);
-    setSubmitted(false);
     onClose();
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setSubmitted(true);
-    if (mailTo.invalid.length || mailCc.invalid.length) return;
     const patch: ContractualLocationPatch = {
       ...(form.region.trim() && { region: form.region.trim() }),
       ...(form.department.trim() && { department: form.department.trim() }),
-      ...(mailTo.emails.length && { mailTo: mailTo.emails }),
-      ...(mailCc.emails.length && { mailCc: mailCc.emails }),
     };
     if (Object.keys(patch).length === 0) {
       setEmpty(true);
@@ -78,8 +69,6 @@ export function BulkFillContractualLocationDialog({
       <form id="bulk-fill-contractual-locations" onSubmit={submit} noValidate className="flex flex-col gap-3">
         <TextField label={t`Region`} value={form.region} onChange={set('region')} />
         <TextField label={t`Department`} value={form.department} onChange={set('department')} />
-        <EmailListField label={t`Mail to`} value={form.mailTo} onChange={set('mailTo')} showErrors={submitted} />
-        <EmailListField label={t`Mail cc`} value={form.mailCc} onChange={set('mailCc')} showErrors={submitted} />
         {empty && <p className="m-0 text-sm text-danger">{t`Fill in at least one field.`}</p>}
       </form>
     </Dialog>

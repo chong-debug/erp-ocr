@@ -8,101 +8,215 @@ msgstr ""
 "Language: en\n"
 
 #: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "FS251 Deadline"
+msgstr "FS251 Deadline"
+
+#: src/app/location/columns.tsx
 msgid "Thu"
 msgstr "Thu"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Certificates"
+msgstr "Certificates"
 
 #: src/app/location/columns.tsx
 msgid "Wed"
 msgstr "Wed"
 
 #: src/app/location/columns.tsx
-msgid "Opening hours"
-msgstr "Opening hours"
+msgctxt "location overview"
+msgid "Location Code"
+msgstr "Location Code"
 
 #: src/app/location/columns.tsx
-msgid "Location type"
-msgstr "Location type"
+#~ msgid "Opening hours"
+#~ msgstr "Opening hours"
 
 #: src/app/location/columns.tsx
-msgid "Remarks"
-msgstr "Remarks"
+#~ msgid "Location type"
+#~ msgstr "Location type"
 
 #: src/app/location/columns.tsx
-msgid "Certificates"
-msgstr "Certificates"
+msgctxt "location overview"
+msgid "Quarterly Inspection"
+msgstr "Quarterly Inspection"
 
 #: src/app/location/columns.tsx
-msgid "FS251 expiry date"
-msgstr "FS251 expiry date"
+msgctxt "location overview"
+msgid "Next Quarter Inspection"
+msgstr "Next Quarter Inspection"
+
+#: src/app/location/columns.tsx
+msgid "+{more} more"
+msgstr "+{more} more"
+
+#: src/app/location/columns.tsx
+#~ msgid "Remarks"
+#~ msgstr "Remarks"
+
+#: src/app/location/columns.tsx
+#~ msgid "Certificates"
+#~ msgstr "Certificates"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Organization"
+msgstr "Organization"
+
+#: src/app/location/columns.tsx
+#~ msgid "FS251 expiry date"
+#~ msgstr "FS251 expiry date"
 
 #: src/app/location/columns.tsx
 msgid "Sun"
 msgstr "Sun"
 
 #: src/app/location/columns.tsx
-msgid "Contractual name"
-msgstr "Contractual name"
+msgctxt "location overview"
+msgid "Report Copies"
+msgstr "Report Copies"
 
 #: src/app/location/columns.tsx
-msgid "Location name"
-msgstr "Location name"
+#~ msgid "Contractual name"
+#~ msgstr "Contractual name"
+
+#: src/app/location/columns.tsx
+#~ msgid "Location name"
+#~ msgstr "Location name"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Location Name (Chinese)"
+msgstr "Location Name (Chinese)"
 
 #: src/app/location/columns.tsx
 msgid "Mon"
 msgstr "Mon"
 
 #: src/app/location/columns.tsx
-msgid "Next quarter inspection"
-msgstr "Next quarter inspection"
+#~ msgid "Next quarter inspection"
+#~ msgstr "Next quarter inspection"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Region"
+msgstr "Region"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Type"
+msgstr "Type"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Inspection Frequency"
+msgstr "Inspection Frequency"
 
 #: src/app/location/columns.tsx
 msgid "Quarterly inspection"
 msgstr "Quarterly inspection"
 
 #: src/app/location/columns.tsx
-msgid "Previous quarter inspection"
-msgstr "Previous quarter inspection"
+#~ msgid "Previous quarter inspection"
+#~ msgstr "Previous quarter inspection"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Previous Quarter Inspection"
+msgstr "Previous Quarter Inspection"
 
 #: src/app/location/columns.tsx
 msgid "Annual inspection"
 msgstr "Annual inspection"
 
 #: src/app/location/columns.tsx
-msgid "Current quarter inspection"
-msgstr "Current quarter inspection"
+msgctxt "location overview"
+msgid "Floor"
+msgstr "Floor"
 
 #: src/app/location/columns.tsx
-msgid "Report copies"
-msgstr "Report copies"
+#~ msgid "Current quarter inspection"
+#~ msgstr "Current quarter inspection"
+
+#: src/app/location/columns.tsx
+#~ msgid "Report copies"
+#~ msgstr "Report copies"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Annual Inspection"
+msgstr "Annual Inspection"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Opening Hours"
+msgstr "Opening Hours"
 
 #: src/app/location/columns.tsx
 msgid "Sat"
 msgstr "Sat"
 
 #: src/app/location/columns.tsx
-msgid "Division"
-msgstr "Division"
+msgctxt "location overview"
+msgid "Contract Name"
+msgstr "Contract Name"
 
 #: src/app/location/columns.tsx
-msgid "Organization"
-msgstr "Organization"
+#~ msgid "Division"
+#~ msgstr "Division"
 
 #: src/app/location/columns.tsx
-msgid "Region"
-msgstr "Region"
+#~ msgid "Organization"
+#~ msgstr "Organization"
+
+#: src/app/location/columns.tsx
+#~ msgid "Region"
+#~ msgstr "Region"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Current Quarter Inspection"
+msgstr "Current Quarter Inspection"
 
 #: src/app/location/columns.tsx
 msgid "Tue"
 msgstr "Tue"
 
 #: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Division"
+msgstr "Division"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Contract Code"
+msgstr "Contract Code"
+
+#: src/app/location/columns.tsx
 msgid "Fri"
 msgstr "Fri"
 
 #: src/app/location/columns.tsx
-msgid "Inspection frequency"
-msgstr "Inspection frequency"
+msgctxt "location overview"
+msgid "Remarks"
+msgstr "Remarks"
 
 #: src/app/location/columns.tsx
-msgid "Contractual code"
-msgstr "Contractual code"
+msgctxt "location overview"
+msgid "Location Name"
+msgstr "Location Name"
+
+#: src/app/location/columns.tsx
+#~ msgid "Inspection frequency"
+#~ msgstr "Inspection frequency"
+
+#: src/app/location/columns.tsx
+#~ msgid "Contractual code"
+#~ msgstr "Contractual code"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Sub-location"
+msgstr "Sub-location"

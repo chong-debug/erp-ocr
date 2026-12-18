@@ -36,12 +36,12 @@ msgid "Updates {selectedCount} contractual location(s). Only filled fields chang
 msgstr "Updates {selectedCount} contractual location(s). Only filled fields change."
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
-msgid "Mail cc"
-msgstr "Mail cc"
+#~ msgid "Mail cc"
+#~ msgstr "Mail cc"
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
-msgid "Mail to"
-msgstr "Mail to"
+#~ msgid "Mail to"
+#~ msgstr "Mail to"
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
 msgid "Region"

@@ -92,7 +92,6 @@ export function AddSublocationDialog({
   const [type, setType] = useState<LocationType | ''>('');
   const [address, setAddress] = useState<AddressForm>(toAddressForm(contractualLocation.address));
   const [deadline, setDeadline] = useState('');
-  const [organization, setOrganization] = useState('');
   const [division, setDivision] = useState('');
   const [frequency, setFrequency] = useState<InspectionFrequency>('Quarterly');
   const [openDays, setOpenDays] = useState<number[]>([]);
@@ -121,7 +120,6 @@ export function AddSublocationDialog({
       contractualCode: contractualLocation.contractualCode,
       name: name.trim(),
       type,
-      organization: organization.trim() || null,
       division: division.trim() || null,
       address: toAddress(address),
       inspectionFrequency: frequency,
@@ -189,7 +187,6 @@ export function AddSublocationDialog({
             onChange={setFrequency}
             options={InspectionFrequency.options.map((option) => ({ value: option, label: frequencies[option] }))}
           />
-          <TextField label={t`Organization`} value={organization} onChange={setOrganization} />
           <TextField label={t`Division`} value={division} onChange={setDivision} />
           <TextField label={t`Remarks`} value={remarks} onChange={setRemarks} />
         </div>

@@ -16,8 +16,8 @@ msgid "Within 3 months"
 msgstr "Within 3 months"
 
 #: src/app/location/LocationPage.tsx
-msgid "Location type"
-msgstr "Location type"
+#~ msgid "Location type"
+#~ msgstr "Location type"
 
 #: src/app/location/LocationPage.tsx
 msgid "Overview"
@@ -33,12 +33,12 @@ msgid "All"
 msgstr "All"
 
 #: src/app/location/LocationPage.tsx
-msgid "Contractual name"
-msgstr "Contractual name"
+#~ msgid "Contractual name"
+#~ msgstr "Contractual name"
 
 #: src/app/location/LocationPage.tsx
-msgid "Location name"
-msgstr "Location name"
+#~ msgid "Location name"
+#~ msgstr "Location name"
 
 #: src/app/location/LocationPage.tsx
 msgid "{totalItems} location(s)"
@@ -82,8 +82,8 @@ msgid "FS251 expiry to"
 msgstr "FS251 expiry to"
 
 #: src/app/location/LocationPage.tsx
-msgid "Contractual code"
-msgstr "Contractual code"
+#~ msgid "Contractual code"
+#~ msgstr "Contractual code"
 
 #: src/app/location/LocationPage.tsx
 msgid "FS251 expiry from"

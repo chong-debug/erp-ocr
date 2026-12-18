@@ -1,5 +1,5 @@
 import { JobTimeoutError, OUTBOX_COLLECTION } from '@erp-ocr/jobs';
-import type { Fs251VisionResponse } from '@erp-ocr/schema';
+import { type Fs251VisionResponse, newLocationDefaults } from '@erp-ocr/schema';
 import { container, Provider } from '@jig-software/mini-di';
 import { ObjectId } from 'bson';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -83,7 +83,10 @@ const fakeAls = {
 
 const empty = { status: 'complete' as const, rows: [] };
 
-/** The fake vision model reads `PREMISES=`, `BUILDING=`, `SERIAL=` and `CONTRADICTS` from the page text it was given. */
+/**
+ * The fake vision model reads `PREMISES=`, `BUILDING=`, `SERIAL=`, `COMPLETION=` (a Part 1 completion date) and
+ * `CONTRADICTS` from the page text it was given.
+ */
 const visionCalls: string[] = [];
 const fakeOpenRouter = {
   configured: true,
@@ -121,7 +124,21 @@ const fakeOpenRouter = {
           territory: null,
         },
         classification: { buildingTypes: [], licensedPremisesTypes: [] },
-        parts: { part1AnnualInspection: empty, part2Works: empty, part3Defects: empty },
+        parts: {
+          part1AnnualInspection: {
+            status: 'complete',
+            rows: [...page.matchAll(/COMPLETION=([^;]+)/g)].map(([, completionDate]) => ({
+              code: '1',
+              type: null,
+              installationLocation: null,
+              condition: null,
+              completionDate: completionDate ?? null,
+              dueDate: null,
+            })),
+          },
+          part2Works: empty,
+          part3Defects: empty,
+        },
         contractor: { name: null, registrationNumbers: [], telephone: null, email: null, address: null },
         signing: { signatoryName: null, date: null, signaturePresent: null, stampPresent: null, stampText: null },
         remarks: null,
@@ -162,10 +179,22 @@ interface RecordRow {
   locationType: string | null;
 }
 
+interface SiteRow {
+  _id: string;
+  region: string | null;
+  fs251DeadlineAt: string | null;
+  attachments?: { _id: string; type: string; code: string }[];
+}
+
 interface Groups {
   groups: {
     contractualLocation: { contractualCode: string };
-    locations: { _id: string; name: string | null; type: string | null; address: { address1: string } }[];
+    locations: {
+      _id: string;
+      name: string | null;
+      type: string | null;
+      address: { address1: string; address2?: string | null; address3?: string | null };
+    }[];
   }[];
 }
 
@@ -621,7 +650,7 @@ describe('FS251 vision extraction and review', () => {
     const pages = [
       'PREMISES=Pok Oi Hospital, Tin Ka Ping Infirmary, Siu Sheung Road, Au Tau, Yuen Long, NT;BUILDING=Pok Oi Hospital, Tin Ka Ping Infirmary;SERIAL=10030810941',
       'PREMISES=Pok Oi Hospital, Tin Ka Ping Infirmary, Yau Shin Street, Au Tau, Yuen Long, NT;BUILDING=Pok Oi Hospital, Tin Ka Ping Infirmary;SERIAL=10030811158',
-      'PREMISES=Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT;BUILDING=Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room;SERIAL=10030811159',
+      'PREMISES=Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT;BUILDING=Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room;SERIAL=10030811159;COMPLETION=20/03/2024;COMPLETION=15/03/2024',
     ];
     pagesForVision = [...pages];
     const { jobId } = await submitJob(contract, [{ bytes: fs251File(...pages), name: 'pok-oi.pdf' }], 'vision');
@@ -646,14 +675,15 @@ describe('FS251 vision extraction and review', () => {
     const filed: RecordRow[] = [];
     for (const row of rows) filed.push(await approve(row._id));
     expect(filed.every((row) => row.location)).toBe(true);
-    // The address is the site: the same infirmary printed with different streets makes two sites.
-    expect(new Set(filed.map((row) => row.location)).size).toBe(3);
+    // saferp's address lines name the site: building, floor, room. The infirmary printed with two streets is one site
+    // (a whole building); its gas store is another.
+    expect(filed[0]!.location).toBe(filed[1]!.location);
+    expect(new Set(filed.map((row) => row.location)).size).toBe(2);
     // As saferp's certificate list: the site's code and address, and its contractual location. Sites are coded in the
-    // order they are filed: A2.19.1, A2.19.2, A2.19.3.
+    // order they are filed: A2.19.1, A2.19.2.
     expect(filed[2]).toMatchObject({
-      locationCode: 'A2.19.3',
-      locationName:
-        'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
+      locationCode: 'A2.19.2',
+      locationName: 'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room',
       locationContractualCode: 'A2.19',
       locationContractualName: 'Pok Oi Hospital - Tin Ka Ping Infirmary',
     });
@@ -666,15 +696,11 @@ describe('FS251 vision extraction and review', () => {
     expect(a220!.locations).toEqual([]);
     expect(
       a219!.locations
-        .map((site) => [site.name, site.address.address1])
+        .map((site) => [site.name, site.address.address1, site.address.address2, site.address.address3])
         .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '')),
     ).toEqual([
-      ['A2.19.1', expect.any(String)],
-      ['A2.19.2', expect.any(String)],
-      [
-        'A2.19.3',
-        'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
-      ],
+      ['A2.19.1', 'Pok Oi Hospital, Tin Ka Ping Infirmary', 'Whole Building', null],
+      ['A2.19.2', 'Pok Oi Hospital, Tin Ka Ping Infirmary', null, 'D.G. Store, Liquid Oxygen Medical Gas Room'],
     ]);
     const store = a219!.locations.find((site) => site._id === filed[2]!.location)!;
     expect(store).toMatchObject({
@@ -682,16 +708,28 @@ describe('FS251 vision extraction and review', () => {
       contractualCode: 'A2.19',
       contractualName: 'Pok Oi Hospital - Tin Ka Ping Infirmary',
       inspectionFrequency: 'Annually',
+      groupId: 'testGroupId',
+      inspectionSystemCode: [1],
       address: {
-        address1:
-          'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
+        address1: 'Pok Oi Hospital, Tin Ka Ping Infirmary',
+        address3: 'D.G. Store, Liquid Oxygen Medical Gas Room',
       },
+    });
+
+    // The overview row has what the certificate and its contractual location give: region, expiry (a year less a
+    // day after the earliest Part 1 completion date) and the certificate's serial number.
+    const overview = await api.fetch(`/api/v1/locations?contract=${contract}&limit=100`);
+    const listed = ((await overview.json()) as SiteRow[]).find((site) => site._id === filed[2]!.location)!;
+    expect(listed).toMatchObject({
+      region: 'NTW',
+      fs251DeadlineAt: '2025-03-14T00:00:00.000Z',
+      attachments: [{ _id: filed[2]!._id, type: 'certificate', code: '10030811159' }],
     });
 
     // Rejecting unfiles the record but keeps the site; approving again files it there.
     const rejected = await post(`/api/v1/fs251/records/${filed[2]!._id}/decision`, { action: 'reject' });
     expect(await rejected.json()).toMatchObject({ status: 'rejected', location: null });
-    expect((await groups())[0]!.locations).toHaveLength(3);
+    expect((await groups())[0]!.locations).toHaveLength(2);
     expect((await approve(filed[2]!._id)).location).toBe(filed[2]!.location);
 
     // Confirming the list again makes the decisions stale, so the records are unfiled until reviewed.
@@ -737,6 +775,7 @@ describe('FS251 vision extraction and review', () => {
     await api.db.collection('locations').insertOne({
       _id: new ObjectId(),
       contract: new ObjectId(contract),
+      ...newLocationDefaults(),
       name: 'A3.1',
       type: null,
       contractualCode: 'A3',
@@ -761,10 +800,20 @@ describe('FS251 vision extraction and review', () => {
 
     const response = await api.fetch(`/api/v1/contractual-locations/-/groups?contract=${contract}`);
     const [group] = ((await response.json()) as Groups).groups;
-    expect(group!.locations.map((site) => [site.name, site.type, site.address.address1])).toEqual([
-      ['A3.1', 'FE', address],
-      ['A3.2', 'FS System', address],
-      ['A3.3', 'Emergency Generator', address],
+    // saferp's lines: the building and the store; the earlier site's whole address is rewritten into them.
+    const lines = ['Tuen Mun Eye Centre', null, 'G03 Class 2.2 D.G. Store No. 1'];
+    expect(
+      group!.locations.map((site) => [
+        site.name,
+        site.type,
+        site.address.address1,
+        site.address.address2,
+        site.address.address3,
+      ]),
+    ).toEqual([
+      ['A3.1', 'FE', ...lines],
+      ['A3.2', 'FS System', ...lines],
+      ['A3.3', 'Emergency Generator', ...lines],
     ]);
   });
 

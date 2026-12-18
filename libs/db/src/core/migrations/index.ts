@@ -1,11 +1,19 @@
 import { migrationsOf, type MigrationSet } from '@erp-ocr/migrate';
 
 import { isDatabaseEmpty } from '../../shared/isDatabaseEmpty';
+// Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
+import m0001 from './0001-2026-12-17';
+import m0002 from './0002-2026-12-17';
+import m0003 from './0003-2026-12-17';
+import m0004 from './0004-2026-12-17';
 
 // Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
-
-// Managed by new-migration.sh and remove-migration.sh: do not edit by hand.
-const MIGRATIONS = migrationsOf({});
+const MIGRATIONS = migrationsOf({
+  '0001-2026-12-17': m0001,
+  '0002-2026-12-17': m0002,
+  '0003-2026-12-17': m0003,
+  '0004-2026-12-17': m0004,
+});
 
 /** The core database's migration set. */
 export const CORE_MIGRATIONS: MigrationSet = { name: 'core', migrations: MIGRATIONS, isEmpty: isDatabaseEmpty };

@@ -36,12 +36,12 @@ msgid "Updates {selectedCount} contractual location(s). Only filled fields chang
 msgstr "將更新 {selectedCount} 個合約地點。只會套用已填寫的欄位。"
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
-msgid "Mail cc"
-msgstr "郵件抄送"
+#~ msgid "Mail cc"
+#~ msgstr "郵件抄送"
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
-msgid "Mail to"
-msgstr "收件人"
+#~ msgid "Mail to"
+#~ msgstr "收件人"
 
 #: src/app/contractLocation/components/BulkFillContractualLocationDialog.tsx
 msgid "Region"

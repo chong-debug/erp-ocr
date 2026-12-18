@@ -6,16 +6,23 @@ import type {
 } from '@erp-ocr/contract/core';
 import { ContractualLocationRepository, LocationRepository, ServiceContractRepository } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
-import type { ContractualLocation, ContractualLocationWithLocations, DraftContractualLocation } from '@erp-ocr/schema';
+import {
+  type ContractualLocation,
+  type ContractualLocationWithLocations,
+  DEFAULT_GROUP_ID,
+  type DraftContractualLocation,
+  storedContractualLocation,
+  storedLocation,
+} from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import { objectId } from '@jig-software/zod-bson';
 import { ObjectId } from 'bson';
 import type { ClientSession, Document, Filter } from 'mongodb';
 import { z } from 'zod';
 
-import { emailsIn } from '../tender/emails';
 import { containsText } from './containsText';
 import { Fs251RecordProvider } from './Fs251RecordProvider';
+import { inheritFromContractualLocation, parentOf } from './inheritLocation';
 import { ServiceContractProvider } from './ServiceContractProvider';
 
 const DEFAULT_GROUP_SORT = [['contractualCode', 1]] as const;
@@ -116,7 +123,9 @@ export class ContractualLocationProvider {
     const groups = page.flatMap(({ _id, locationCount }): ContractualLocationWithLocations[] => {
       const contractualLocation = byId.get(_id.toHexString());
       if (!contractualLocation) return [];
-      const locations = sites.filter((site) => site.contractualCode === contractualLocation.contractualCode);
+      const locations = sites
+        .filter((site) => site.contractualCode === contractualLocation.contractualCode)
+        .map((site) => inheritFromContractualLocation(site, contractualLocation));
       return [{ contractualLocation, locationCount, locations }];
     });
     return { totalGroups, groups };
@@ -133,15 +142,16 @@ export class ContractualLocationProvider {
     ) {
       throw conflict(`Contractual location ${init.contractualCode} already exists.`);
     }
-    const location = await this.contractualLocationRepository.create({
-      _id: new ObjectId(),
-      contract,
-      ...init,
-      geometry: null,
-      ocrJobId: null,
-      sourcePage: null,
-      warnings: [],
-    });
+    const location = await this.contractualLocationRepository.create(
+      storedContractualLocation({
+        _id: new ObjectId(),
+        groupId: DEFAULT_GROUP_ID,
+        contract,
+        ...init,
+        addressRecord: [],
+        geometry: null,
+      }),
+    );
     await this.serviceContractRepository.persist({ ...serviceContract, locationsConfirmedAt: null });
     return location;
   }
@@ -149,7 +159,9 @@ export class ContractualLocationProvider {
   /** A changed name or code can change FS251 matches, so the contract's records are matched again. */
   async update(_id: ObjectId, patch: ContractualLocationPatch) {
     const location = await this.findOneOrFail(_id);
-    const updated = await this.contractualLocationRepository.persist({ ...location, ...patch });
+    const updated = await this.contractualLocationRepository.persist(
+      storedContractualLocation({ ...location, ...patch }),
+    );
     await this.fs251RecordProvider.rematch(location.contract);
     return updated;
   }
@@ -158,29 +170,39 @@ export class ContractualLocationProvider {
   async replaceWithDrafts(contract: ObjectId, drafts: readonly DraftContractualLocation[], session: ClientSession) {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
     const now = new Date();
-    const locations: ContractualLocation[] = drafts.map((draft) => ({
-      _id: new ObjectId(),
-      contract,
-      contractualCode: draft.contractualCode ?? draft.rawData.itemNumber ?? '',
-      contractualName: draft.contractualName,
-      department: draft.department,
-      address: draft.address,
-      region: draft.region,
-      geometry: draft.geometry,
-      // OCR supplies what the tender printed; the contractual location stores it in its own shape.
-      mailTo: emailsIn(draft.rawData.mailTo ?? undefined, 'Recipients').emails,
-      mailCc: emailsIn(draft.rawData.mailCc ?? undefined, 'CC').emails,
-      defaultInspectionTeam: draft.rawData.defaultInspectionTeam ?? null,
-      defaultEmergencyCallTeam: draft.rawData.defaultEmergencyCallTeam ?? null,
-      ocrJobId: draft.ocrJobId ?? null,
-      sourcePage: draft.sourcePage,
-      warnings: draft.warnings ?? [],
-      createdAt: now,
-      updatedAt: now,
-    }));
+    // The accepted location is saferp's record. What the tender printed (emails, team names, page, warnings) stays on
+    // the draft; recipients and teams are saferp contact and team IDs, which erp-ocr does not have yet.
+    const locations: ContractualLocation[] = drafts.map((draft) =>
+      storedContractualLocation({
+        _id: new ObjectId(),
+        groupId: draft.groupId || DEFAULT_GROUP_ID,
+        contract,
+        contractualCode: draft.contractualCode ?? draft.rawData.itemNumber ?? '',
+        contractualName: draft.contractualName,
+        department: draft.department,
+        address: draft.address,
+        addressRecord: [],
+        region: draft.region,
+        geometry: draft.geometry,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
     await this.contractualLocationRepository.deleteMany({ contract }, { session });
     await this.contractualLocationRepository.insertMany(locations, { session });
+    await this.inheritIntoSites(contract, locations, session);
     await this.serviceContractRepository.persist({ ...serviceContract, locationsConfirmedAt: null }, { session });
+  }
+
+  /**
+   * Store on each site of the contract what it lacks from its contractual location
+   * (`inheritFromContractualLocation`), so the site's own record has it, as saferp reads it.
+   */
+  private async inheritIntoSites(contract: ObjectId, parents: readonly ContractualLocation[], session?: ClientSession) {
+    for (const site of await this.locationRepository.find({ contract }, { session })) {
+      const inherited = inheritFromContractualLocation(site, parentOf(site, parents));
+      if (inherited !== site) await this.locationRepository.persist(storedLocation(inherited), { session });
+    }
   }
 
   async confirm(contract: ObjectId) {

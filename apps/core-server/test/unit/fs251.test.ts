@@ -1,4 +1,5 @@
-import type { Fs251Record, Fs251VisionResponse, GeoEvidence } from '@erp-ocr/schema';
+import { newLocationDefaults } from '@erp-ocr/schema';
+import type { Fs251Record, Fs251VisionResponse, GeoEvidence, Location } from '@erp-ocr/schema';
 import { ObjectId } from 'bson';
 import { describe, expect, it } from 'vitest';
 
@@ -15,8 +16,15 @@ import {
   resolveReasoningEffort,
 } from '../../src/fs251/openRouter';
 import { chooseOrientation, type OrientationProbe } from '../../src/fs251/orientation';
+import {
+  certificateDeadline,
+  filledSite,
+  parsePrintedDate,
+  siteAddressLines,
+  siteChineseAddress,
+} from '../../src/fs251/siteFields';
 import { part1Codes, suggestSiteType, suggestedType } from '../../src/fs251/siteType';
-import { findSameSite, nextSiteCode, siteAddress, siteSimilarity } from '../../src/fs251/sublocation';
+import { findSameSite, joinedAddress, nextSiteCode, siteAddress, siteSimilarity } from '../../src/fs251/sublocation';
 import { applyVision } from '../../src/fs251/vision';
 import { inverseFrequencies, normalize, terms, weightedWording } from '../../src/fs251/wording';
 import { acceptedType, recordStanding } from '../../src/providers/Fs251RecordProvider';
@@ -25,7 +33,6 @@ const location = (overrides: Partial<MatchLocation> = {}): MatchLocation => ({
   _id: new ObjectId(),
   contractualCode: 'A1.2',
   contractualName: 'Prince of Wales Hospital – Special Blk',
-  warnings: [],
   geometry: null,
   ...overrides,
 });
@@ -84,14 +91,6 @@ describe('FS251 matching', () => {
   it('treats a historical contract number as context, not a conflict', () => {
     const warnings = ['Historical/different stated contract: 2823EM21T'];
     expect(matchRecord(input(pwh.contractualName, { warnings }), [pwh], true).status).toBe('accepted_auto');
-  });
-
-  it('does not accept a location with a conflicting tender identifier', () => {
-    const footbridge = location({
-      contractualName: 'KF169 Footbridge',
-      warnings: ['Conflicting structure identifier in tender columns'],
-    });
-    expect(matchRecord(input('KF169 Footbridge'), [footbridge], true).status).toBe('awaiting_review');
   });
 
   it('normalizes structure identifiers but keeps their suffixes', () => {
@@ -652,5 +651,172 @@ describe('FS251 sites', () => {
     const sites = [`${infirmary}, D.G. Store`, infirmary, ''].map((address1) => ({ address: { address1 } }));
     expect(findSameSite('Pok Oi Hospital - Tin Ka Ping Infirmary', sites)).toBe(sites[1]);
     expect(findSameSite('Butterfly Beach Laundry', sites)).toBeUndefined();
+  });
+
+  type Premises = NonNullable<Fs251VisionResponse['certificate']>['premises'];
+  const read = (premises: Partial<Premises>, completionDates: (string | null)[] = []) => ({
+    model: 'qwen/vl',
+    raw: null,
+    extractedAt: new Date(),
+    response: {
+      ...response,
+      certificate: {
+        ...response.certificate!,
+        premises: { ...response.certificate!.premises, addressText: null, ...premises },
+        parts: {
+          ...response.certificate!.parts,
+          part1AnnualInspection: {
+            status: 'complete' as const,
+            rows: completionDates.map((completionDate) => ({
+              code: '1',
+              type: null,
+              installationLocation: null,
+              condition: null,
+              completionDate,
+              dueDate: null,
+            })),
+          },
+        },
+      },
+    },
+  });
+  const laundry = {
+    building: 'Butterfly Beach Laundry',
+    streetOrLot: 'Ho Suen Street',
+    district: 'Tuen Mun',
+    territory: 'NT' as const,
+  };
+  const premises = 'Butterfly Beach Laundry, Ho Suen Street, Tuen Mun, NT';
+
+  it("splits the premises into saferp's building, floor and room lines by text rules", () => {
+    const lines = (text: string, contractualName: string, vision: ReturnType<typeof read> | null = null) =>
+      siteAddressLines({ premises: text, vision }, contractualName);
+    // The supplied 2202EM24T certificates against their contractual locations.
+    expect(lines(premises, 'Butterfly Beach Laundry')).toEqual({
+      address1: 'Butterfly Beach Laundry',
+      address2: 'Whole Building',
+      address3: null,
+    });
+    expect(
+      lines(
+        'Pok Oi Hospital, Tin Ka Ping Infirmary, D.G. Store, Liquid Oxygen Medical Gas Room, Yau Shin Street, Yuen Long, NT',
+        'Pok Oi Hospital – Tin Ka Ping Infirmary',
+      ),
+    ).toEqual({
+      address1: 'Pok Oi Hospital, Tin Ka Ping Infirmary',
+      address2: null,
+      address3: 'D.G. Store, Liquid Oxygen Medical Gas Room',
+    });
+    // An owner printed first is not the building; streets differ but the site is the same infirmary.
+    expect(
+      lines('Hospital Authority - Pok Oi Hospital, Tin Ka Ping Infirmary', 'Pok Oi Hospital – Tin Ka Ping Infirmary'),
+    ).toEqual({
+      address1: 'Pok Oi Hospital, Tin Ka Ping Infirmary',
+      address2: 'Whole Building',
+      address3: null,
+    });
+    expect(
+      lines(
+        '1/F, Yuen Long Government Office, Dental Clinic, No. 2 Kiu Lok Square, Yuen Long, NT',
+        'Yuen Long Government Office, 1/F Dental Clinic',
+      ),
+    ).toEqual({ address1: 'Yuen Long Government Office, Dental Clinic', address2: '1/F', address3: null });
+    expect(
+      lines(
+        'Yuen Long Government Office, 1/F Dental Clinic / 2 Kiu Lok Square, Yuen Long, N.T.',
+        'Yuen Long Government Office, 1/F Dental Clinic',
+      ),
+    ).toEqual({ address1: 'Yuen Long Government Office, Dental Clinic', address2: '1/F', address3: null });
+    // Local OCR of the boxed form, with its box label and misread street; the district the model read is dropped.
+    expect(
+      lines(
+        'Tuen Mun Eye Centre - GO3 Class 2.2 D.G. Store No. 1 (Lic. No. L006158) Name of, No. 4 Tuen Street Tuen Mun Istric',
+        'Tuen Mun Eye Centre',
+      ),
+    ).toEqual({
+      address1: 'Tuen Mun Eye Centre',
+      address2: null,
+      address3: 'GO3 Class 2.2 D.G. Store No. 1 (Lic. No. L006158)',
+    });
+    expect(
+      lines(
+        'Tuen Mun Eye Centre, Class 2.2 DG Store No.1, Tuen Mun, NT',
+        'Tuen Mun Eye Centre',
+        read({ district: 'Tuen Mun' }),
+      ),
+    ).toEqual({ address1: 'Tuen Mun Eye Centre', address2: null, address3: 'Class 2.2 DG Store No.1' });
+    expect(lines('G/F, Main Block, DG Store 00A41', 'Prince of Wales Hospital')).toEqual({
+      address1: 'Main Block',
+      address2: 'G/F',
+      address3: 'DG Store 00A41',
+    });
+    // Sites are compared by these lines, so one building printed with another street is the same site.
+    const site = { address: lines(premises, 'Butterfly Beach Laundry') };
+    expect(
+      findSameSite(joinedAddress(lines('Butterfly Beach Laundry, Ho Suen Road, NT', 'Butterfly Beach Laundry')), [
+        site,
+      ]),
+    ).toBe(site);
+  });
+
+  it('reads printed completion dates day first and expires a certificate a year less a day after the earliest', () => {
+    expect(parsePrintedDate('15/03/2024')).toEqual(new Date(Date.UTC(2024, 2, 15)));
+    expect(parsePrintedDate('5-3-24')).toEqual(new Date(Date.UTC(2024, 2, 5)));
+    expect(parsePrintedDate('31/02/2024')).toBeNull();
+    expect(parsePrintedDate('March 2024')).toBeNull();
+    expect(certificateDeadline({ vision: read(laundry, ['20/03/2024', '15/03/2024', null, 'n/a']) })).toEqual(
+      new Date(Date.UTC(2025, 2, 14)),
+    );
+    expect(certificateDeadline({ vision: read(laundry, []) })).toBeNull();
+    expect(certificateDeadline({ vision: null })).toBeNull();
+  });
+
+  it('fills what a site is missing from its certificates and contractual location, keeping what a person entered', () => {
+    const site: Location = {
+      _id: new ObjectId(),
+      contract: new ObjectId(),
+      ...newLocationDefaults(),
+      name: 'A2.38.1',
+      type: 'FE',
+      contractualCode: 'A2.38',
+      contractualName: 'Butterfly Beach Laundry',
+      address: { address1: premises, chiAddress1: '' },
+      geometry: null,
+      remarks: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const geography = [makeEvidence(premises, 'Butterfly Beach Laundry', als('Butterfly Beach Laundry'))];
+    const older = { premises, geography, vision: read(laundry, ['15/03/2023']) };
+    const newer = { premises, geography, vision: read(laundry, ['10/04/2024']) };
+    const parent = {
+      contractualName: 'Butterfly Beach Laundry',
+      region: 'NTW',
+      department: 'Laundry Services',
+      address: { address1: '', chiAddress1: '' },
+      geometry: null,
+    };
+    const filled = filledSite(site, [older, newer], parent);
+    expect(filled).toMatchObject({
+      region: 'NTW',
+      division: 'Laundry Services',
+      address: {
+        address1: 'Butterfly Beach Laundry',
+        address2: 'Whole Building',
+        address3: null,
+        chiAddress1: '甲地點',
+      },
+      inspectionSystemCode: [1],
+      geometry: { type: 'Point', coordinates: [114.1, 22.3] },
+      fs251DeadlineAt: new Date(Date.UTC(2025, 3, 9)),
+    });
+    expect(siteChineseAddress(older)).toBe('甲地點');
+    // A second run changes nothing; values a person entered stay.
+    expect(filledSite(filled!, [older, newer], parent)).toBeNull();
+    const edited = { ...site, region: 'Kowloon', address: { address1: 'Laundry', chiAddress1: '洗衣房' } };
+    expect(filledSite(edited, [older], parent)).toMatchObject({
+      region: 'Kowloon',
+      address: { address1: 'Laundry', chiAddress1: '洗衣房' },
+    });
   });
 });

@@ -81,14 +81,25 @@ Only `accepted_manual` and `accepted_auto` records are filed under a contractual
 
 An accepted record is filed under a site of its contractual location, so the site appears when the contractual
 location's row is expanded. The record's `location` names the site. An FS251 has no sublocation of its own: its address
-is the sublocation, as in saferp.
+is the sublocation, as in saferp. A site is a saferp `Location` field for field (`libs/schema` `Location`); fields for
+records erp-ocr does not have (organization, contacts, teams) are null.
 
-- **Fields**: the four saferp shows for a sublocation in its 總覽 (location overview).
+- **Fields**: the ones saferp shows for a sublocation in its 總覽 (location overview).
   - 地點代碼 (`name`): the contractual location's code and the next number among the sites filed there; the first
     under `A1.1` is `A1.1.1`.
-  - 地點名稱 (`address.address1`): the record's whole address. The block and building the vision model splits from
-    it do not name the site.
-  - 地點名稱（中文） (`address.chiAddress1`): the contractual location's Chinese address.
+  - 地點名稱, 樓層, 子位置 (`address.address1`–`address3`): the building, the floor and the room or store, as saferp's
+    sublocations hold them; no street or district. Split from the printed premises by text rules
+    ([siteFields](../../apps/core-server/src/fs251/siteFields.ts) `siteAddressLines`), because the vision model's
+    address parts are not reliable (it has returned a building as the block and a store as the street):
+    1. Parts at commas, slashes and dashes; form box labels read by local OCR removed.
+    2. The street or lot and what follows, and trailing territory and district (the district and estate the model
+       read, when it ran) dropped.
+    3. The floor (`1/F`, `G/F`, `B/F-2/F`, `Ground Floor`) taken out as 樓層.
+    4. The building: the run of parts sharing more than half their words with the contractual location's name;
+       parts before it (an owner) are dropped, parts after it are 子位置. Without such a part, the first part.
+    5. With neither floor nor room, 樓層 is saferp's `Whole Building`.
+  - 地點名稱（中文） (`address.chiAddress1`): the contractual location's Chinese address, else the Chinese address of
+    the ALS address chosen for the record.
   - 類別 (`type`): chosen when approving. Each approval carries one; approving without it is refused.
 - **類別 suggestion**: the review dialog pre-selects the 類別 the certificate's Part 1 codes suggest
   ([siteType](../../apps/core-server/src/fs251/siteType.ts)). The rule comes from saferp's sublocations, whose
@@ -97,12 +108,34 @@ is the sublocation, as in saferp.
   the vision reading has Part 1 rows, so a locally read record has no suggestion. An automatic match is filed only
   with a suggested 類別; otherwise it waits for a person.
 - **Same site**: one address and one 類別, as saferp keeps an FE and an FS System sublocation at one venue apart. A
-  site of that contractual location and 類別 whose address has a wording similarity of at least 0.85 in both
-  directions, with the same numbered terms (floors, block, room and store numbers). Next year's certificate for the
-  same store and 類別 shares the site; one that prints another street or adds a store gets its own. A site filed
-  before 類別 was asked has none: it is reused for a similar address and takes the chosen 類別.
-- **New site**: made as saferp's merge makes it, with the code and 類別 above: the contractual location's code, name,
-  Chinese address and position (else the record's resolved address) and annual inspection.
+  site of that contractual location and 類別 whose three address lines together have a wording similarity of at
+  least 0.85 in both directions with the record's, with the same numbered terms (floors, block, room and store
+  numbers). Next year's certificate for the same store and 類別 shares the site, and so does one printing another
+  street for the same building; one that adds a store gets its own. A site filed earlier with the whole premises on
+  line 1 is still the record's site. A site filed before 類別 was asked has none: it is reused for a similar
+  address and takes the chosen 類別.
+- **New site**: made as saferp's merge makes it, with the code, lines and 類別 above: group `testGroupId`, the
+  contractual location's code, name, Chinese address and position (else the record's resolved address), empty lists
+  and annual inspection.
+- **Overview fields**: after each filing, every site is given what it lacks from its filed records and contractual
+  location ([siteFields](../../apps/core-server/src/fs251/siteFields.ts)). Values a person entered are kept. saferp's
+  merge fills none of these, so they are erp-ocr additions.
+  - Contractual name, region, division (the contractual location's department; saferp labels both 部門), Chinese
+    address, position and the default inspection and emergency call teams: inherited from the contractual location
+    when the site has none ([inheritLocation](../../apps/core-server/src/providers/inheritLocation.ts)). The Chinese
+    address and position then fall back to the ALS address chosen for the record. They are stored on the site when
+    it is created, at each filing, when its contractual location is saved and when a tender's locations are
+    adopted; migration `0004-2026-12-17` stored them on existing sites. Lists of sites (`GET /locations` and the
+    contractual location groups) also show them for a site stored without them.
+  - Address lines: a site whose line 1 is still the whole premises earlier filing wrote is rewritten into saferp's
+    lines.
+  - 檢查系統編號 (`inspectionSystemCode`): the Part 1 codes of its certificates, where saferp keeps them.
+  - FS251 expiry date (`fs251DeadlineAt`): by saferp's certificate rule, one year less a day after the earliest Part 1
+    completion date, read day first. The site takes its newest certificate's date. Only vision readings have Part 1
+    rows.
+- **Certificates**: the site list (`GET /locations`) returns each site's filed records as saferp `attachments` of type
+  `certificate`, with the serial number as `code` (file name and page when no serial was read). The overview's
+  certificates column shows them.
 
 [Fs251RecordProvider](../../apps/core-server/src/providers/Fs251RecordProvider.ts) files the contract's records after
 each job, decision, address choice and rematch. A record that is no longer accepted is unfiled, but its site is kept,

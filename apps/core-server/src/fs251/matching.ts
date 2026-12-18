@@ -10,11 +10,11 @@ export interface MatchInput {
   geography: readonly GeoEvidence[];
 }
 
-/** What matching reads from a contractual location. */
-export type MatchLocation = Pick<
-  ContractualLocation,
-  '_id' | 'contractualCode' | 'contractualName' | 'warnings' | 'geometry'
->;
+/**
+ * What matching reads from a contractual location. Tender extraction warnings stay on the draft, so an accepted
+ * location brings none into a match's conflicts.
+ */
+export type MatchLocation = Pick<ContractualLocation, '_id' | 'contractualCode' | 'contractualName' | 'geometry'>;
 
 /** Warnings that keep a record from being accepted automatically. */
 const BLOCKING_WARNING =
@@ -85,7 +85,6 @@ export function matchRecord(record: MatchInput, locations: readonly MatchLocatio
         score = Math.min(score, 0.35);
         conflicts.push('Different block identifiers');
       }
-      conflicts.push(...location.warnings);
       return {
         contractualLocation: location._id,
         contractualCode: location.contractualCode,

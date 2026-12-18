@@ -36,12 +36,12 @@ msgid "Add"
 msgstr "新增"
 
 #: src/app/contractLocation/components/AddContractualLocationDialog.tsx
-msgid "Mail cc"
-msgstr "郵件抄送"
+#~ msgid "Mail cc"
+#~ msgstr "郵件抄送"
 
 #: src/app/contractLocation/components/AddContractualLocationDialog.tsx
-msgid "Mail to"
-msgstr "收件人"
+#~ msgid "Mail to"
+#~ msgstr "收件人"
 
 #: src/app/contractLocation/components/AddContractualLocationDialog.tsx
 msgid "Region"

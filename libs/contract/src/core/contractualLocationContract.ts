@@ -13,7 +13,10 @@ export type ContractualLocationQuery = z.infer<typeof ContractualLocationQuery>;
 export const ConfirmContractualLocationsData = z.object({ contract: objectId() });
 export type ConfirmContractualLocationsData = z.infer<typeof ConfirmContractualLocationsData>;
 
-/** A contractual location added by hand; tender-specific fields are left empty. */
+/**
+ * A contractual location added by hand. Recipients and teams are saferp contact and team IDs, which erp-ocr does not
+ * have yet, so a new location has none.
+ */
 export const ContractualLocationInit = ContractualLocation.pick({
   contract: true,
   contractualCode: true,
@@ -21,8 +24,6 @@ export const ContractualLocationInit = ContractualLocation.pick({
   department: true,
   region: true,
   address: true,
-  mailTo: true,
-  mailCc: true,
 }).extend({
   contractualCode: z.string().trim().min(1),
   contractualName: z.string().trim().min(1),
@@ -37,8 +38,6 @@ export const ContractualLocationPatch = ContractualLocation.pick({
   region: true,
   address: true,
   geometry: true,
-  mailTo: true,
-  mailCc: true,
 }).partial();
 export type ContractualLocationPatch = z.infer<typeof ContractualLocationPatch>;
 

@@ -1,5 +1,6 @@
 import type { ContractualLocation, ContractualLocationWithLocations } from '@erp-ocr/schema';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { ObjectId } from 'bson';
 import type { MouseEvent } from 'react';
 
 import { buttonClass } from '../../components/buttonStyles';
@@ -52,8 +53,10 @@ export function useLocationGroupColumns(
   ) => void,
 ): DataTableColumn<ContractualLocationWithLocations>[] {
   const { t } = useLingui();
-  const getContactEmails = (emails: readonly string[]) => emails.join(', ') || '-';
-  const getTeamName = (team: string | null | undefined) => team || '-';
+  // saferp shows contact and team names; erp-ocr holds their IDs but has no contact or team records yet.
+  const getContactEmails = (contacts: readonly ObjectId[] | undefined) =>
+    contacts?.length ? t`${contacts.length} contact(s)` : '-';
+  const getTeamName = (team: ObjectId | null | undefined) => (team ? team.toHexString() : '-');
 
   return [
     {

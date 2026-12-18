@@ -6,7 +6,7 @@ import {
   LocationRepository,
 } from '@erp-ocr/db/core';
 import { badRequest, conflict, notFound } from '@erp-ocr/http';
-import { Fs251CorrectedField } from '@erp-ocr/schema';
+import { Fs251CorrectedField, newLocationDefaults, storedLocation } from '@erp-ocr/schema';
 import type {
   ContractualLocation,
   Fs251Correction,
@@ -26,8 +26,11 @@ import { ObjectId } from 'bson';
 import { authorizedSignatory, companyName } from '../fs251/contractor';
 import { resolvedPoints } from '../fs251/geography';
 import { matchRecord } from '../fs251/matching';
+import { filledSite, siteAddressLines, WHOLE_BUILDING } from '../fs251/siteFields';
 import { suggestedType } from '../fs251/siteType';
-import { findSameSite, nextSiteCode, siteAddress } from '../fs251/sublocation';
+import { findSameSite, joinedAddress, nextSiteCode, siteAddress } from '../fs251/sublocation';
+import { normalize } from '../fs251/wording';
+import { parentOf } from './inheritLocation';
 import { ServiceContractProvider } from './ServiceContractProvider';
 import { UserFileProvider } from './UserFileProvider';
 
@@ -71,6 +74,13 @@ export function recordStanding(
         ? (record.match?.acceptedLocationId ?? null)
         : null;
   return { status, acceptedLocationId, decisionStale };
+}
+
+/** The saferp address lines of a record's site; a record without premises is the contractual location's building. */
+function recordSiteLines(record: Fs251Record, parent: Pick<ContractualLocation, 'contractualName'>) {
+  return siteAddress(record)
+    ? siteAddressLines(record, parent.contractualName)
+    : { address1: parent.contractualName, address2: WHOLE_BUILDING, address3: null };
 }
 
 /**
@@ -289,6 +299,7 @@ export class Fs251RecordProvider {
    * address is similar, else a new one made as saferp's `mergeFs251WithContractualLocation` makes it. An automatic
    * match without a suggested 類別 waits for a person.
    * Sites are never deleted here: an unfiled record leaves its site in place, as saferp keeps merged locations.
+   * Every run then fills what each filed site is missing from its records and contractual location (`filledSite`).
    */
   async fileSublocations(contract: ObjectId): Promise<void> {
     const serviceContract = await this.serviceContractProvider.findOneOrFail(contract);
@@ -298,6 +309,7 @@ export class Fs251RecordProvider {
       this.contractualLocationRepository.find({ contract }),
       this.locationRepository.find({ contract }),
     ]);
+    const filed = new Map<string, Fs251Record[]>();
     for (const record of records) {
       const standing = recordStanding(record, superseded.has(record.file.toHexString()), serviceContract);
       const { acceptedLocationId } = standing;
@@ -308,11 +320,14 @@ export class Fs251RecordProvider {
         const siblings = sites.filter((s) => s.contractualCode === parent.contractualCode);
         // One sublocation is one address and one 類別; one filed before 類別 was asked takes the chosen one.
         const sameType = siblings.filter((s) => s.type === type || s.type === null);
+        // A site filed earlier with the whole premises on line 1 is still that site; filling rewrites its lines.
+        const whole = normalize(siteAddress(record));
         site =
           sameType.find((s) => record.location?.equals(s._id)) ??
-          findSameSite(siteAddress(record) || parent.contractualName, sameType);
+          sameType.find((s) => !s.address.address2 && !s.address.address3 && normalize(s.address.address1) === whole) ??
+          findSameSite(joinedAddress(recordSiteLines(record, parent)), sameType);
         if (site && site.type !== type) {
-          const typed: Location = await this.locationRepository.persist({ ...site, type });
+          const typed: Location = await this.locationRepository.persist(storedLocation({ ...site, type }));
           sites.splice(sites.indexOf(site), 1, typed);
           site = typed;
         }
@@ -322,16 +337,21 @@ export class Fs251RecordProvider {
         }
       }
       const location = site?._id ?? null;
+      if (location) filed.set(location.toHexString(), [...(filed.get(location.toHexString()) ?? []), record]);
       if (location?.toHexString() !== record.location?.toHexString()) {
         await this.fs251RecordRepository.persist({ ...record, location });
       }
     }
+    for (const site of sites) {
+      const filled = filledSite(site, filed.get(site._id.toHexString()) ?? [], parentOf(site, parents));
+      if (filled) await this.locationRepository.persist(storedLocation(filled));
+    }
   }
 
   /**
-   * saferp `mergeFs251WithContractualLocation`, with saferp's codes: a site at the FS251's address (地點名稱), coded by
-   * the next number under its contractual location (地點代碼 `A1.1` → `A1.1.1`), its Chinese address (地點名稱（中文）)
-   * taken from the contractual location and its 類別 as approved.
+   * saferp `mergeFs251WithContractualLocation`, with saferp's codes and address lines: a site at the FS251's address
+   * (`recordSiteLines`), coded by the next number under its contractual location (地點代碼 `A1.1` → `A1.1.1`), its
+   * Chinese address (地點名稱（中文）) taken from the contractual location and its 類別 as approved.
    */
   private createSite(
     record: Fs251Record,
@@ -342,19 +362,20 @@ export class Fs251RecordProvider {
     const [point] = resolvedPoints(record.premises, record.geography);
     const geometry: Geometry | null =
       parent.geometry ?? (point ? { type: 'Point', coordinates: [point.longitude, point.latitude] } : null);
-    return this.locationRepository.create({
-      _id: new ObjectId(),
-      contract: record.contract,
-      name: nextSiteCode(parent.contractualCode, siblings),
-      type,
-      contractualName: parent.contractualName,
-      contractualCode: parent.contractualCode,
-      address: { address1: siteAddress(record) || parent.contractualName, chiAddress1: parent.address.chiAddress1 },
-      geometry,
-      inspectionFrequency: 'Annually',
-      normalOpeningPeriods: [],
-      remarks: '',
-    });
+    return this.locationRepository.create(
+      storedLocation({
+        _id: new ObjectId(),
+        contract: record.contract,
+        ...newLocationDefaults(),
+        name: nextSiteCode(parent.contractualCode, siblings),
+        type,
+        contractualName: parent.contractualName,
+        contractualCode: parent.contractualCode,
+        address: { ...recordSiteLines(record, parent), chiAddress1: parent.address.chiAddress1 },
+        geometry,
+        remarks: '',
+      }),
+    );
   }
 
   /** The contract's FS251 audit export: files, locations and every record with its standing, as JSON. */

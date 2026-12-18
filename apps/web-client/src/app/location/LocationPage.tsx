@@ -1,5 +1,5 @@
-import { LOCATION_SORT_FIELDS, type LocationFilter } from '@erp-ocr/contract/core';
-import { type Location, LocationType } from '@erp-ocr/schema';
+import { LOCATION_SORT_FIELDS, type LocationFilter, type LocationResponse } from '@erp-ocr/contract/core';
+import { LocationType } from '@erp-ocr/schema';
 import { useLingui } from '@lingui/react/macro';
 import { type FormEvent, useState } from 'react';
 
@@ -10,7 +10,7 @@ import { SelectField, TextField } from '../../components/Field';
 import { Card, PageShell } from '../../components/PageShell';
 import { AdvancedSearchActions, KeywordSearch, SearchArea } from '../../components/SearchArea';
 import { useLocations } from '../../hooks/fetch/use-locations';
-import { useLocationColumns } from './columns';
+import { useLocationColumns, useLocationFieldLabels } from './columns';
 
 const PER_PAGE = 20;
 
@@ -56,8 +56,9 @@ function deadlineRange(
 }
 
 /**
- * A contract's sites, after the dashboard's location overview (總覽). Sites are filed under contractual locations;
- * service requests, certificates, report copies and inspection schedules stay in the ERP.
+ * A contract's sites, after the dashboard's location overview (總覽). Sites are filed under contractual locations
+ * and list the FS251 certificates filed under them; service requests, report copies and inspection schedules stay
+ * in the ERP.
  */
 export function LocationPage({ contractId }: { contractId: string }) {
   const { t } = useLingui();
@@ -100,7 +101,7 @@ export function LocationPage({ contractId }: { contractId: string }) {
             </button>
           </div>
         ) : (
-          <DataTable<Location>
+          <DataTable<LocationResponse>
             maxHeight="max-h-[70vh]"
             columns={columns}
             rows={locations}
@@ -156,6 +157,7 @@ function AdvancedSearch({
   onClear: () => void;
 }) {
   const { t } = useLingui();
+  const labels = useLocationFieldLabels();
   const [form, setForm] = useState(EMPTY_FORM);
   const set =
     <TKey extends keyof SearchForm>(key: TKey) =>
@@ -178,7 +180,7 @@ function AdvancedSearch({
     <form onSubmit={submit}>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         <SelectField
-          label={t`Location type`}
+          label={labels.type}
           value={form.type}
           onChange={set('type')}
           options={[
@@ -186,9 +188,9 @@ function AdvancedSearch({
             ...LocationType.options.map((option) => ({ value: option, label: option })),
           ]}
         />
-        <TextField label={t`Location name`} value={form.name} onChange={set('name')} />
-        <TextField label={t`Contractual name`} value={form.contractualName} onChange={set('contractualName')} />
-        <TextField label={t`Contractual code`} value={form.contractualCode} onChange={set('contractualCode')} />
+        <TextField label={labels.name} value={form.name} onChange={set('name')} />
+        <TextField label={labels.contractualName} value={form.contractualName} onChange={set('contractualName')} />
+        <TextField label={labels.contractualCode} value={form.contractualCode} onChange={set('contractualCode')} />
         <TextField label={t`English address`} value={form.address} onChange={set('address')} />
         <TextField label={t`Chinese address`} value={form.chiAddress} onChange={set('chiAddress')} />
         <SelectField

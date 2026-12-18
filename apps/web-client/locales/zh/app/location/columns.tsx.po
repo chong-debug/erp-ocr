@@ -8,59 +8,123 @@ msgstr ""
 "Language: zh\n"
 
 #: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "FS251 Deadline"
+msgstr "FS251 到期日"
+
+#: src/app/location/columns.tsx
 msgid "Thu"
 msgstr "週四"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Certificates"
+msgstr "證書"
 
 #: src/app/location/columns.tsx
 msgid "Wed"
 msgstr "週三"
 
 #: src/app/location/columns.tsx
-msgid "Opening hours"
-msgstr "營業時段"
+msgctxt "location overview"
+msgid "Location Code"
+msgstr "地點代碼"
 
 #: src/app/location/columns.tsx
-msgid "Location type"
-msgstr "地點類型"
+#~ msgid "Opening hours"
+#~ msgstr "營業時段"
 
 #: src/app/location/columns.tsx
-msgid "Remarks"
-msgstr "備註"
+#~ msgid "Location type"
+#~ msgstr "地點類型"
 
 #: src/app/location/columns.tsx
-msgid "Certificates"
-msgstr "證書"
+msgctxt "location overview"
+msgid "Quarterly Inspection"
+msgstr "季度檢查"
 
 #: src/app/location/columns.tsx
-msgid "FS251 expiry date"
-msgstr "FS251 到期日期"
+msgctxt "location overview"
+msgid "Next Quarter Inspection"
+msgstr "下季檢查"
+
+#: src/app/location/columns.tsx
+msgid "+{more} more"
+msgstr "另 {more} 張"
+
+#: src/app/location/columns.tsx
+#~ msgid "Remarks"
+#~ msgstr "備註"
+
+#: src/app/location/columns.tsx
+#~ msgid "Certificates"
+#~ msgstr "證書"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Organization"
+msgstr "組織"
+
+#: src/app/location/columns.tsx
+#~ msgid "FS251 expiry date"
+#~ msgstr "FS251 到期日期"
 
 #: src/app/location/columns.tsx
 msgid "Sun"
 msgstr "週日"
 
 #: src/app/location/columns.tsx
-msgid "Contractual name"
-msgstr "合約地點名稱"
+msgctxt "location overview"
+msgid "Report Copies"
+msgstr "報告副本"
 
 #: src/app/location/columns.tsx
-msgid "Location name"
-msgstr "地點名稱"
+#~ msgid "Contractual name"
+#~ msgstr "合約地點名稱"
+
+#: src/app/location/columns.tsx
+#~ msgid "Location name"
+#~ msgstr "地點名稱"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Location Name (Chinese)"
+msgstr "地點名稱（中文）"
 
 #: src/app/location/columns.tsx
 msgid "Mon"
 msgstr "週一"
 
 #: src/app/location/columns.tsx
-msgid "Next quarter inspection"
-msgstr "下季檢查"
+#~ msgid "Next quarter inspection"
+#~ msgstr "下季檢查"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Region"
+msgstr "地區"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Type"
+msgstr "類別"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Inspection Frequency"
+msgstr "檢查頻率"
 
 #: src/app/location/columns.tsx
 msgid "Quarterly inspection"
 msgstr "季度檢查"
 
 #: src/app/location/columns.tsx
-msgid "Previous quarter inspection"
+#~ msgid "Previous quarter inspection"
+#~ msgstr "上季檢查"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Previous Quarter Inspection"
 msgstr "上季檢查"
 
 #: src/app/location/columns.tsx
@@ -68,41 +132,91 @@ msgid "Annual inspection"
 msgstr "年度檢查"
 
 #: src/app/location/columns.tsx
-msgid "Current quarter inspection"
-msgstr "當季檢查"
+msgctxt "location overview"
+msgid "Floor"
+msgstr "樓層"
 
 #: src/app/location/columns.tsx
-msgid "Report copies"
-msgstr "報告副本"
+#~ msgid "Current quarter inspection"
+#~ msgstr "當季檢查"
+
+#: src/app/location/columns.tsx
+#~ msgid "Report copies"
+#~ msgstr "報告副本"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Annual Inspection"
+msgstr "年度檢查"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Opening Hours"
+msgstr "營業時段"
 
 #: src/app/location/columns.tsx
 msgid "Sat"
 msgstr "週六"
 
 #: src/app/location/columns.tsx
-msgid "Division"
-msgstr "部門"
+msgctxt "location overview"
+msgid "Contract Name"
+msgstr "合約名稱"
 
 #: src/app/location/columns.tsx
-msgid "Organization"
-msgstr "組織"
+#~ msgid "Division"
+#~ msgstr "部門"
 
 #: src/app/location/columns.tsx
-msgid "Region"
-msgstr "區域"
+#~ msgid "Organization"
+#~ msgstr "組織"
+
+#: src/app/location/columns.tsx
+#~ msgid "Region"
+#~ msgstr "區域"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Current Quarter Inspection"
+msgstr "當季檢查"
 
 #: src/app/location/columns.tsx
 msgid "Tue"
 msgstr "週二"
 
 #: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Division"
+msgstr "部門"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Contract Code"
+msgstr "合約代碼"
+
+#: src/app/location/columns.tsx
 msgid "Fri"
 msgstr "週五"
 
 #: src/app/location/columns.tsx
-msgid "Inspection frequency"
-msgstr "檢查頻率"
+msgctxt "location overview"
+msgid "Remarks"
+msgstr "備註"
 
 #: src/app/location/columns.tsx
-msgid "Contractual code"
-msgstr "合約地點代碼"
+msgctxt "location overview"
+msgid "Location Name"
+msgstr "地點名稱"
+
+#: src/app/location/columns.tsx
+#~ msgid "Inspection frequency"
+#~ msgstr "檢查頻率"
+
+#: src/app/location/columns.tsx
+#~ msgid "Contractual code"
+#~ msgstr "合約地點代碼"
+
+#: src/app/location/columns.tsx
+msgctxt "location overview"
+msgid "Sub-location"
+msgstr "子位置"

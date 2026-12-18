@@ -11,7 +11,6 @@ export const LOCATION_SORT_FIELDS = [
   'type',
   'contractualCode',
   'contractualName',
-  'organization',
   'division',
   'region',
   'inspectionFrequency',
@@ -43,12 +42,14 @@ export const LocationQuery = LocationFilter.extend({
 });
 export type LocationQuery = z.infer<typeof LocationQuery>;
 
-/** A site filed under an existing contractual location; its contractual name and region come from that location. */
+/**
+ * A site filed under an existing contractual location; its contractual name and region come from that location. The
+ * organization is a saferp organization record's ID, which erp-ocr does not have, so a new site has none.
+ */
 export const LocationInit = Location.pick({
   contract: true,
   name: true,
   type: true,
-  organization: true,
   division: true,
   address: true,
   inspectionFrequency: true,
@@ -59,8 +60,26 @@ export const LocationInit = Location.pick({
   name: z.string().trim().min(1),
   contractualCode: z.string().trim().min(1),
   remarks: z.string().default(''),
+  inspectionFrequency: Location.shape.inspectionFrequency.default('Annually'),
+  normalOpeningPeriods: Location.shape.normalOpeningPeriods.default([]),
 });
 export type LocationInit = z.infer<typeof LocationInit>;
+
+/**
+ * saferp `Attachment` of type certificate, as far as erp-ocr has one: an FS251 page filed under the site. `code` is
+ * the certificate serial number (the file name and page when none was read); `_id` is the FS251 record's.
+ */
+export const LocationAttachment = z.object({
+  _id: objectId(),
+  type: z.literal('certificate'),
+  file: objectId().nullish(),
+  code: z.string(),
+});
+export type LocationAttachment = z.infer<typeof LocationAttachment>;
+
+/** saferp `LocationResponse`, with the relations erp-ocr has: the FS251 certificates filed under the site. */
+export const LocationResponse = Location.extend({ attachments: z.array(LocationAttachment).optional() });
+export type LocationResponse = z.infer<typeof LocationResponse>;
 
 /** Sites of a contract; follows saferp `locationContract` with a separate count. */
 export const locationContract = buildContract((c) =>
@@ -94,6 +113,6 @@ export const locationContract = buildContract((c) =>
           .method('GET')
           .summary("List a contract's sites")
           .prepare((p) => p.query(LocationQuery).annotate<[query: A]>())
-          .parse((p) => p.success.object(200, z.array(Location))),
+          .parse((p) => p.success.object(200, z.array(LocationResponse))),
     }),
 );

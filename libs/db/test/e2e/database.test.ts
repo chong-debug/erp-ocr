@@ -33,10 +33,12 @@ const pending: NamedMigration = {
 };
 
 describe('database migration set', () => {
-  it('ships an empty set and its guard creates no application collections', async () => {
-    expect(CORE_MIGRATIONS.migrations).toEqual([]);
-    expect(await checkMigrated(db, CORE_MIGRATIONS)).toEqual({ baseline: [], version: 0 });
-    expect(await db.listCollections().toArray()).toEqual([]);
+  it('baselines a new database to the whole set, and its guard creates no application collections', async () => {
+    const names = CORE_MIGRATIONS.migrations.map((m) => m.name);
+    expect(await checkMigrated(db, CORE_MIGRATIONS)).toEqual({ baseline: names, version: names.length });
+    expect((await db.listCollections().toArray()).map((c) => c.name)).toEqual(
+      names.length ? [MIGRATIONS_COLLECTION] : [],
+    );
   });
 
   it('empty collections and migration bookkeeping do not count as application documents', async () => {

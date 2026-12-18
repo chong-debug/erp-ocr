@@ -15,6 +15,11 @@ msgstr "Default Emergency Call Team"
 msgid "Actions"
 msgstr "Actions"
 
+#. placeholder {0}: contacts.length
+#: src/app/contractLocation/columns.tsx
+msgid "{0} contact(s)"
+msgstr "{0} contact(s)"
+
 #: src/app/contractLocation/columns.tsx
 msgid "Contract Name"
 msgstr "Contract Name"

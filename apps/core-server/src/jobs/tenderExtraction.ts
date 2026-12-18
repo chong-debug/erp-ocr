@@ -8,6 +8,7 @@ import {
 import { type JobWorker, JobTimeoutError, type Task, type TaskContext } from '@erp-ocr/jobs';
 import {
   type Address,
+  DEFAULT_GROUP_ID,
   type DraftContractualLocation,
   EMPTY_ADDRESS,
   type JobProgress,
@@ -59,9 +60,6 @@ export interface PageSource {
  * Map a parsed tender row to saferp's draft shape. Department comes from its column or a section heading, category from
  * a heading, and address, Recipients, CC and the default teams from their columns; Full AI reads none of them.
  */
-/** saferp's single group (`DEFAULT_GROUP_ID` in the saferp dashboard); drafts are filed under it. */
-const DEFAULT_GROUP_ID = 'testGroupId';
-
 export function toDraftLocation(
   job: Pick<JobProgress, 'contractId' | 'jobId'>,
   contractNumber: string,

@@ -16,8 +16,8 @@ msgid "Within 3 months"
 msgstr "三個月內"
 
 #: src/app/location/LocationPage.tsx
-msgid "Location type"
-msgstr "地點類型"
+#~ msgid "Location type"
+#~ msgstr "地點類型"
 
 #: src/app/location/LocationPage.tsx
 msgid "Overview"
@@ -33,12 +33,12 @@ msgid "All"
 msgstr "全部"
 
 #: src/app/location/LocationPage.tsx
-msgid "Contractual name"
-msgstr "合約地點名稱"
+#~ msgid "Contractual name"
+#~ msgstr "合約地點名稱"
 
 #: src/app/location/LocationPage.tsx
-msgid "Location name"
-msgstr "地點名稱"
+#~ msgid "Location name"
+#~ msgstr "地點名稱"
 
 #: src/app/location/LocationPage.tsx
 msgid "{totalItems} location(s)"
@@ -82,8 +82,8 @@ msgid "FS251 expiry to"
 msgstr "FS251 到期日（之前）"
 
 #: src/app/location/LocationPage.tsx
-msgid "Contractual code"
-msgstr "合約地點代碼"
+#~ msgid "Contractual code"
+#~ msgstr "合約地點代碼"
 
 #: src/app/location/LocationPage.tsx
 msgid "FS251 expiry from"

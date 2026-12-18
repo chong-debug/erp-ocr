@@ -1,4 +1,4 @@
-import type { Fs251Record } from '@erp-ocr/schema';
+import type { Address, Fs251Record } from '@erp-ocr/schema';
 
 import { normalize, terms, weightedWording } from './wording';
 
@@ -23,6 +23,10 @@ export function nextSiteCode(contractualCode: string, siblings: readonly { name:
   return `${prefix}${Math.max(0, ...numbers) + 1}`;
 }
 
+/** A site's English lines as one address, for comparing with FS251 premises. */
+export const joinedAddress = (address: Pick<Address, 'address1' | 'address2' | 'address3'>) =>
+  [address.address1, address.address2, address.address3].filter(Boolean).join(', ');
+
 /** A site address counts as the same site at or above this similarity. */
 export const SAME_SITE_SIMILARITY = 0.85;
 
@@ -42,14 +46,14 @@ export function siteSimilarity(a: string, b: string): number {
   return Math.min(weightedWording(a, b, flat), weightedWording(b, a, flat));
 }
 
-/** The site with the most similar address, if any is similar enough to be the same site. */
-export function findSameSite<Site extends { address: { address1: string } }>(
+/** The site whose address lines together are most similar, if any is similar enough to be the same site. */
+export function findSameSite<Site extends { address: Pick<Address, 'address1' | 'address2' | 'address3'> }>(
   address: string,
   sites: readonly Site[],
 ): Site | undefined {
   let best: { site: Site; score: number } | undefined;
   for (const site of sites) {
-    const score = siteSimilarity(address, site.address.address1);
+    const score = siteSimilarity(address, joinedAddress(site.address));
     if (score >= SAME_SITE_SIMILARITY && (!best || score > best.score)) best = { site, score };
   }
   return best?.site;

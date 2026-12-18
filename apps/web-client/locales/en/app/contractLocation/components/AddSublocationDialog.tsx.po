@@ -56,8 +56,8 @@ msgid "Division"
 msgstr "Division"
 
 #: src/app/contractLocation/components/AddSublocationDialog.tsx
-msgid "Organization"
-msgstr "Organization"
+#~ msgid "Organization"
+#~ msgstr "Organization"
 
 #: src/app/contractLocation/components/AddSublocationDialog.tsx
 msgid "This field is required."

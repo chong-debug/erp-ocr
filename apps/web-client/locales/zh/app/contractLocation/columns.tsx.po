@@ -15,6 +15,11 @@ msgstr "預設緊急呼叫團隊"
 msgid "Actions"
 msgstr "操作"
 
+#. placeholder {0}: contacts.length
+#: src/app/contractLocation/columns.tsx
+msgid "{0} contact(s)"
+msgstr "{0} 位聯絡人"
+
 #: src/app/contractLocation/columns.tsx
 msgid "Contract Name"
 msgstr "合約名稱"
