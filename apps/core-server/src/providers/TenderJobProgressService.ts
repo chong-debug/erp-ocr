@@ -99,7 +99,7 @@ export class TenderJobProgressService {
     const config = await this.tenderKeywordService.config(autoExtract && action === 'parse');
     // Check the models before storing anything, so a refused paid upload leaves no files behind.
     const models = await this.tenderAiService.modelsFor(action, overrides, { autoExtract: config.autoExtract });
-    const files = await this.userFileProvider.storePdfs(uploads, 'TenderDocument', submittedBy);
+    const files = await this.userFileProvider.storePdfs(uploads, 'AttachmentFile', submittedBy);
     const jobId = new ObjectId().toHexString();
     await this.transact(async (session) => {
       await this.tenderJobProgressRepository.create(

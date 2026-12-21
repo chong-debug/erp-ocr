@@ -4,7 +4,7 @@ import { open } from 'node:fs/promises';
 
 import { UserFileRepository } from '@erp-ocr/db/core';
 import { badRequest, notFound, payloadTooLarge } from '@erp-ocr/http';
-import type { FileType, UserFile } from '@erp-ocr/schema';
+import { DEFAULT_GROUP_ID, type FileType, UploadedUserFile, type UserFile } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import type { FileInfo } from '@jig-software/trest-core';
 import type { ObjectId } from 'bson';
@@ -80,22 +80,41 @@ export class UserFileProvider {
   }
 
   /** Store checked uploads in order. */
-  async store(uploads: readonly CheckedUpload[], type: FileType, uploadedBy: ObjectId): Promise<UserFile[]> {
-    const stored: UserFile[] = [];
+  async store(uploads: readonly CheckedUpload[], type: FileType, uploadedBy: ObjectId): Promise<UploadedUserFile[]> {
+    const stored: UploadedUserFile[] = [];
     for (const { upload, filename, contentType, sha256: hash } of uploads) {
-      const metadata = { type, filename, contentType, size: upload.size, sha256: hash, uploadedBy };
-      stored.push(await this.userFileRepository.createAndAttach(metadata, createReadStream(upload.path), { filename }));
+      const metadata = {
+        groupId: DEFAULT_GROUP_ID,
+        type,
+        filename,
+        uploadedBy: uploadedBy.toHexString(),
+        contentType,
+        size: upload.size,
+        sha256: hash,
+      };
+      const file = await this.userFileRepository.createAndAttach(metadata, createReadStream(upload.path), { filename });
+      stored.push({ ...file, contentType, size: upload.size, sha256: hash });
     }
     return stored;
   }
 
   /** Check every upload is a PDF of 50 MB or less, then store them in order. */
-  async storePdfs(uploads: readonly FileInfo[], type: FileType, uploadedBy: ObjectId): Promise<UserFile[]> {
+  async storePdfs(uploads: readonly FileInfo[], type: FileType, uploadedBy: ObjectId): Promise<UploadedUserFile[]> {
     return this.store(await this.check(uploads), type, uploadedBy);
   }
 
-  find(ids: readonly ObjectId[]): Promise<UserFile[]> {
-    return this.userFileRepository.find({ _id: { $in: [...ids] } });
+  /**
+   * Files erp-ocr uploaded for its jobs. A file without erp-ocr's content type, size and hash, such as one saferp
+   * stored, is not one of them and fails the call.
+   */
+  async find(ids: readonly ObjectId[]): Promise<UploadedUserFile[]> {
+    const files = await this.userFileRepository.find({ _id: { $in: [...ids] } });
+    return files.map((file) => {
+      const uploaded = UploadedUserFile.safeParse(file);
+      if (!uploaded.success)
+        throw new Error(`User file ${file._id.toHexString()} lacks its content type, size or hash.`);
+      return uploaded.data;
+    });
   }
 
   async findOneOrFail(_id: ObjectId): Promise<UserFile> {

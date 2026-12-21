@@ -1,7 +1,7 @@
 import type { ServiceContractInit } from '@erp-ocr/contract/core';
 import { ServiceContractRepository } from '@erp-ocr/db/core';
 import { conflict, notFound } from '@erp-ocr/http';
-import type { ServiceContract } from '@erp-ocr/schema';
+import { DEFAULT_GROUP_ID, type ServiceContract } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import type { ObjectId } from 'bson';
 
@@ -18,7 +18,12 @@ export class ServiceContractProvider {
     if (await this.serviceContractRepository.findOne({ jobNumber }, { projection: { _id: 1 } })) {
       throw conflict(`Service contract "${jobNumber}" already exists.`);
     }
-    return this.serviceContractRepository.create({ jobNumber, name: init.name.trim(), locationsConfirmedAt: null });
+    return this.serviceContractRepository.create({
+      name: init.name.trim(),
+      groupId: DEFAULT_GROUP_ID,
+      jobNumber,
+      locationsConfirmedAt: null,
+    });
   }
 
   async findOneOrFail(_id: ObjectId): Promise<ServiceContract> {

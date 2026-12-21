@@ -71,7 +71,7 @@ export class CertificateProvider {
     const codeTaken = () => conflict(`The attachment code ${code} is already used; choose another.`);
     if (await this.attachmentRepository.findOne({ groupId: site.groupId, code })) throw codeTaken();
     const [checked] = await this.userFileProvider.check([upload], true);
-    const [file] = await this.userFileProvider.store([checked!], 'Fs251Document', uploadedBy);
+    const [file] = await this.userFileProvider.store([checked!], 'CertificateSignatureImage', uploadedBy);
     const deadlineAt = init.deadlineAt ?? (init.issuedAt ? deadlineFrom(init.issuedAt) : null);
     try {
       return await this.transact(async (session) => {

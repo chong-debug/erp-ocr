@@ -12,16 +12,33 @@ msgid "Part I Annual inspection"
 msgstr "第一部 年檢事項"
 
 #: src/components/InspectionItems.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/components/InspectionItems.tsx
 msgid "Installation type"
 msgstr "裝置類型"
+
+#. placeholder {0}: index + 1
+#: src/components/InspectionItems.tsx
+msgid "Remove row {0}"
+msgstr "刪除第 {0} 行"
 
 #: src/components/InspectionItems.tsx
 msgid "Next due date"
 msgstr "下次到期日"
 
 #: src/components/InspectionItems.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/components/InspectionItems.tsx
 msgid "Part III Defects"
 msgstr "第三部 損壞事項"
+
+#: src/components/InspectionItems.tsx
+msgid "Edit"
+msgstr "編輯"
 
 #: src/components/InspectionItems.tsx
 msgid "Code"
@@ -36,6 +53,10 @@ msgid "Comment on condition"
 msgstr "狀況評述"
 
 #: src/components/InspectionItems.tsx
+msgid "Saving…"
+msgstr "儲存中…"
+
+#: src/components/InspectionItems.tsx
 msgid "Completion date"
 msgstr "完成日期"
 
@@ -46,6 +67,14 @@ msgstr "尚無資料"
 #: src/components/InspectionItems.tsx
 msgid "Comment on defects"
 msgstr "缺點評述"
+
+#: src/components/InspectionItems.tsx
+msgid "Add row"
+msgstr "新增一行"
+
+#: src/components/InspectionItems.tsx
+msgid "Save"
+msgstr "儲存"
 
 #: src/components/InspectionItems.tsx
 msgid "Outstanding defects"

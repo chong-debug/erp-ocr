@@ -1,4 +1,11 @@
-import type { Fs251DecisionAction, Fs251ExtractionMode, LocationType } from '@erp-ocr/schema';
+import type {
+  DefectItem,
+  Fs251DecisionAction,
+  Fs251ExtractionMode,
+  InspectionItem,
+  InstallationWorkItem,
+  LocationType,
+} from '@erp-ocr/schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ObjectId } from 'bson';
 
@@ -18,6 +25,10 @@ export interface Fs251Correction {
   client?: string;
   premises?: string;
   companyName?: string | null;
+  /** Part 1–3 rows; each array given replaces the record's. */
+  inspectionItems?: InspectionItem[];
+  installationWorks?: InstallationWorkItem[];
+  defects?: DefectItem[];
 }
 
 export interface Fs251Decision {

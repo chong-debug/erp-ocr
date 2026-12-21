@@ -264,7 +264,12 @@ describe('certificates', () => {
       revision: 0,
       predecessor: false,
     });
-    expect((await api.db.collection('userFile').findOne({ _id: attachment!.file }))?.type).toBe('Fs251Document');
+    // saferp's type, group and uploader text.
+    expect(await api.db.collection('userFile').findOne({ _id: attachment!.file })).toMatchObject({
+      groupId: 'testGroupId',
+      type: 'CertificateSignatureImage',
+      uploadedBy: expect.stringMatching(/^[0-9a-f]{24}$/),
+    });
     // The site keeps its expiry date unless asked.
     const unchanged = await api.db.collection('location').findOne({ _id: new ObjectId(site._id) });
     expect(unchanged?.fs251DeadlineAt).toEqual(site.fs251DeadlineAt && new Date(site.fs251DeadlineAt));

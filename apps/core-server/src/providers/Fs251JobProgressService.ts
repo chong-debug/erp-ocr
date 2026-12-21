@@ -7,7 +7,7 @@ import type {
   Fs251JobProgressResult,
   Fs251JobSubmitResult,
   Fs251UploadReceipt,
-  UserFile,
+  UploadedUserFile,
 } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import { MONGO_CLIENT } from '@jig-software/mongo-di';
@@ -76,7 +76,7 @@ export class Fs251JobProgressService {
     const known = await this.fs251RecordProvider.contractFiles(contractId);
     const superseded = await this.fs251RecordProvider.supersededFiles(contractId);
     const names = new Set(known.map((file) => fileNameKey(file.filename)));
-    const bySha = new Map<string, UserFile>(known.map((file) => [file.sha256, file]));
+    const bySha = new Map<string, UploadedUserFile>(known.map((file) => [file.sha256, file]));
     const receipts: Fs251UploadReceipt[] = [];
     const files: ObjectId[] = [];
     for (const upload of checked) {
@@ -91,7 +91,7 @@ export class Fs251JobProgressService {
         if (current && !files.some((id) => id.equals(existing._id))) files.push(existing._id);
         continue;
       }
-      const [stored] = await this.userFileProvider.store([upload], 'Fs251Document', submittedBy);
+      const [stored] = await this.userFileProvider.store([upload], 'CertificateSignatureImage', submittedBy);
       if (!stored) continue;
       const key = fileNameKey(stored.filename);
       receipts.push({

@@ -20,7 +20,7 @@ import type {
   Location,
   LocationType,
   ServiceContract,
-  UserFile,
+  UploadedUserFile,
 } from '@erp-ocr/schema';
 import { Inject } from '@jig-software/mini-di';
 import { EJSON, ObjectId } from 'bson';
@@ -43,6 +43,7 @@ const FIELD_WARNINGS: Record<Fs251CorrectedField, RegExp | null> = {
   client: /^Client name/,
   premises: /^(Premises|Missing address)/,
   companyName: null,
+  parts: /^(Page \d+: )?Part [123] row|^Part 1–3 table OCR failed/,
 };
 
 /** Files with the same name, ignoring case and Unicode width, are versions of one document. */
@@ -65,7 +66,7 @@ export function recordStanding(
   contract: Pick<ServiceContract, 'locationsConfirmedAt'>,
 ): Pick<Fs251RecordResult, 'status' | 'acceptedLocationId' | 'decisionStale'> {
   const decision = record.decisions.at(-1);
-  const confirmedAt = contract.locationsConfirmedAt;
+  const confirmedAt = contract.locationsConfirmedAt ?? null;
   const decidedAt = decision?.locationsConfirmedAt ?? null;
   const decisionStale = !!decidedAt && decidedAt.getTime() !== confirmedAt?.getTime();
   let status: Fs251RecordStatus;
@@ -120,7 +121,7 @@ export class Fs251RecordProvider {
   @Inject() declare private certificateRepository: CertificateRepository;
 
   /** Every FS251 file uploaded to the contract, oldest first. */
-  async contractFiles(contract: ObjectId): Promise<UserFile[]> {
+  async contractFiles(contract: ObjectId): Promise<UploadedUserFile[]> {
     // Records outlive their job: a deleted job's files stay known through the records read from them, so uploading
     // one again is a duplicate rather than a second copy whose records cannot be found.
     const jobs = await this.fs251JobProgressRepository.find({ contractId: contract }, { projection: { files: 1 } });
@@ -136,7 +137,7 @@ export class Fs251RecordProvider {
 
   /** IDs of the files a newer upload with the same name replaced. */
   async supersededFiles(contract: ObjectId): Promise<Set<string>> {
-    const latest = new Map<string, UserFile>();
+    const latest = new Map<string, UploadedUserFile>();
     const files = await this.contractFiles(contract);
     for (const file of files) latest.set(fileNameKey(file.filename), file);
     const current = new Set([...latest.values()].map((file) => file._id.toHexString()));
@@ -183,7 +184,7 @@ export class Fs251RecordProvider {
   ): Promise<Fs251RecordResult> {
     const record = await this.findOneOrFail(_id);
     const serviceContract = await this.serviceContractProvider.findOneOrFail(record.contract);
-    const confirmedAt = serviceContract.locationsConfirmedAt;
+    const confirmedAt = serviceContract.locationsConfirmedAt ?? null;
     const superseded = await this.supersededFiles(record.contract);
     if (superseded.has(record.file.toHexString())) {
       throw conflict('This record is from an earlier version of its file; review the current version instead.');
@@ -230,22 +231,34 @@ export class Fs251RecordProvider {
     if (isSuperseded) {
       throw conflict('This record is from an earlier version of its file; correct the current version instead.');
     }
-    const { status } = recordStanding(record, false, serviceContract);
-    if (status === 'accepted_manual' || status === 'accepted_auto' || status === 'rejected') {
-      throw conflict('Reopen the record before correcting it.');
-    }
+    const rows = recordRows(record);
+    const nextRows = {
+      inspectionItems: body.inspectionItems ?? rows.inspectionItems,
+      installationWorks: body.installationWorks ?? rows.installationWorks,
+      defects: body.defects ?? rows.defects,
+    };
     const current: Record<Fs251CorrectedField, string | null> = {
       serial: record.serial,
       client: record.client,
       premises: record.premises,
       companyName: companyName(record),
+      parts: EJSON.stringify(rows),
     };
     const next: Record<Fs251CorrectedField, string | null> = {
       serial: body.serial === undefined ? record.serial : (body.serial ?? '').replace(/\s+/g, '') || null,
       client: body.client ?? record.client,
       premises: body.premises ?? record.premises,
       companyName: body.companyName === undefined ? current.companyName : body.companyName || null,
+      parts: EJSON.stringify(nextRows),
     };
+    // The rows decide neither the match nor the filing, so they can be corrected in any standing.
+    const { status } = recordStanding(record, false, serviceContract);
+    const scannedChanged = Fs251CorrectedField.options.some(
+      (field) => field !== 'parts' && next[field] !== current[field],
+    );
+    if (scannedChanged && (status === 'accepted_manual' || status === 'accepted_auto' || status === 'rejected')) {
+      throw conflict('Reopen the record before correcting its serial number, client or address.');
+    }
     if (next.serial !== null && !/^(?:\d{11}|\d{18})$/.test(next.serial)) {
       throw badRequest('A serial number has 11 or 18 digits.');
     }
@@ -265,6 +278,7 @@ export class Fs251RecordProvider {
       serial: next.serial,
       client: next.client ?? record.client,
       premises: next.premises ?? record.premises,
+      ...(fields.has('parts') && nextRows),
       warnings,
       corrections: [...(record.corrections ?? []), ...corrections],
     };

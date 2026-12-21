@@ -10,7 +10,7 @@ import {
   type Fs251Record,
   Fs251VisionContradiction,
   Fs251VisionResponse,
-  type UserFile,
+  type UploadedUserFile,
 } from '@erp-ocr/schema';
 import { Logger } from '@jig-software/logger';
 import { Inject } from '@jig-software/mini-di';
@@ -146,7 +146,7 @@ export class Fs251ExtractionHandler {
     }
   }
 
-  private async readFile(state: RunState, file: UserFile, open: Fs251OpenFile, label: string) {
+  private async readFile(state: RunState, file: UploadedUserFile, open: Fs251OpenFile, label: string) {
     const { job, signal } = state;
     const { maxFilePages } = this.appConfig.fs251;
     state.totalPages += Math.min(open.pages.length, maxFilePages);
@@ -185,7 +185,9 @@ export class Fs251ExtractionHandler {
         existing.corrections?.length ||
         (job.mode === 'local' && (existing.vision || existing.extractionVersion === REFERENCE_EXTRACTION_VERSION));
       if (kept) {
-        if (hasRows(reference) && !hasRows(existing)) {
+        // Rows a person corrected stay, even when they removed them all.
+        const rowsCorrected = existing.corrections?.some((correction) => correction.field === 'parts');
+        if (hasRows(reference) && !hasRows(existing) && !rowsCorrected) {
           const { inspectionItems, installationWorks, defects } = reference;
           await this.fs251RecordRepository.persist({ ...existing, inspectionItems, installationWorks, defects });
         }

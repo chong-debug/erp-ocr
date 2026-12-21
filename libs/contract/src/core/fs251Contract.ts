@@ -1,9 +1,12 @@
 import {
+  DefectItem,
   Fs251DecisionAction,
   Fs251ExtractionMode,
   Fs251JobProgressResult,
   Fs251JobSubmitResult,
   Fs251RecordResult,
+  InspectionItem,
+  InstallationWorkItem,
   LocationType,
 } from '@erp-ocr/schema';
 import { A, blob, buildContract } from '@jig-software/trest-core';
@@ -40,6 +43,10 @@ export const Fs251CorrectionBody = z
     client: z.string().trim().min(1).max(500).optional(),
     premises: z.string().trim().min(1).max(1000).optional(),
     companyName: z.string().trim().max(300).nullable().optional(),
+    /** saferp's Part 1–3 rows, edited: each array given replaces the record's. */
+    inspectionItems: z.array(InspectionItem).max(200).optional(),
+    installationWorks: z.array(InstallationWorkItem).max(200).optional(),
+    defects: z.array(DefectItem).max(200).optional(),
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), 'Change at least one field.');
 export type Fs251CorrectionBody = z.infer<typeof Fs251CorrectionBody>;
@@ -151,9 +158,9 @@ export const fs251Contract = buildContract((c) =>
       correctRecord: (e) =>
         e
           .method('PATCH')
-          .summary("Correct an FS251 record's scanned serial number, client or address")
+          .summary("Correct an FS251 record's scanned serial number, client, address or Part 1–3 rows")
           .description(
-            'Keeps the scanned values. A record that is accepted or rejected must be reopened first; a new address is matched again.',
+            'Keeps the scanned values. A record that is accepted or rejected must be reopened before its serial number, client or address is corrected; its rows can be corrected in any standing, and its filed certificate follows. A new address is matched again.',
           )
           .path('/records/:_id')
           .prepare((p) => p.param('_id', objectId()).body.json(Fs251CorrectionBody).annotate<[id: A, body: A]>())

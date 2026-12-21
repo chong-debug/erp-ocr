@@ -188,6 +188,10 @@ A site's FS251 tab (地點詳情) has saferp's 新增 FS251 dialog. It adds one 
   address (saferp's `serialNumber`, `clientName` and `address`). Each correction keeps the scanned value, who changed
   it and when; the warnings about that field are dropped, and a changed address is matched again. An accepted or
   rejected record is reopened first, so a filed site never changes its address silently.
+- **People correct the Part 1–3 rows.** The review dialog's 檢查項目 card edits, adds and removes rows. The rows decide
+  neither the match nor the filing, so they can be corrected in any standing; a filed record's stored certificate,
+  and its site's expiry date and 檢查系統編號, follow. The correction keeps the earlier rows, and reading the page
+  again never replaces corrected rows.
 - **The company is not the signatory.** saferp's `companyName` is the registered contractor. Contractors often write
   the authorized signatory's name in the form's contractor box, so a contractor name that repeats the signatory is not
   taken as the company. The signatory is shown on its own, and the company name is corrected like the scanned fields.

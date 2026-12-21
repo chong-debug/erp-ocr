@@ -46,7 +46,7 @@ export function ContractLayout({ contractId }: { contractId: string }) {
         </Link>
         <div className="mb-3 px-3">
           <div className="text-xs text-fg-muted">{t({ message: 'Contract', context: 'navigation' })}</div>
-          <div className="truncate font-600" title={serviceContract?.name}>
+          <div className="truncate font-600" title={serviceContract?.name ?? undefined}>
             {serviceContract?.jobNumber ?? '…'}
           </div>
           {serviceContract && <div className="truncate text-sm text-fg-muted">{serviceContract.name}</div>}

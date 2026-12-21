@@ -88,7 +88,18 @@ describe('service contracts', () => {
       expect.objectContaining({ _id: id, jobNumber: 'SC-LIST', locationsConfirmedAt: null }),
     );
     const one = await api.fetch(`/api/v1/service-contracts/${id}`);
-    expect(await one.json()).toMatchObject({ _id: id, name: 'SC-LIST name' });
+    expect(await one.json()).toMatchObject({ _id: id, name: 'SC-LIST name', groupId: 'testGroupId' });
+    // Stored in saferp's key order.
+    const stored = await api.db.collection('serviceContract').findOne({ _id: new ObjectId(id) });
+    expect(Object.keys(stored!)).toEqual([
+      '_id',
+      'name',
+      'groupId',
+      'jobNumber',
+      'locationsConfirmedAt',
+      'createdAt',
+      'updatedAt',
+    ]);
     expect((await api.fetch(`/api/v1/service-contracts/${new ObjectId().toHexString()}`)).status).toBe(404);
 
     const duplicate = await api.fetch('/api/v1/service-contracts', {

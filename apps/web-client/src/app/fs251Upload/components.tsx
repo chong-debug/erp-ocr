@@ -333,6 +333,7 @@ export function RecordReviewDialog({
   error,
   onDecide,
   onCorrect,
+  onCorrectRows,
   onSelectGeography,
   onClose,
 }: {
@@ -343,6 +344,8 @@ export function RecordReviewDialog({
   error: unknown;
   onDecide: (decision: Fs251Decision) => void;
   onCorrect: (correction: Fs251Correction) => void;
+  /** Saves corrected Part 1–3 rows; settles when saved. */
+  onCorrectRows: (correction: Fs251Correction) => Promise<unknown>;
   onSelectGeography: (evidenceId: string, candidateId: string) => void;
   onClose: () => void;
 }) {
@@ -420,7 +423,12 @@ export function RecordReviewDialog({
             <span>{t`Approving files its address as a sublocation of the chosen contractual location.`}</span>
           )}
         </div>
-        <InspectionItems key={recordId} certificate={record} />
+        <InspectionItems
+          key={recordId}
+          certificate={record}
+          busy={busy}
+          onSave={(rows) => onCorrectRows({ recordId, ...rows })}
+        />
         {record.warnings.length > 0 && (
           <ul className="m-0 flex flex-col gap-1 pl-5 text-sm text-warning">
             {record.warnings.map((warning) => (

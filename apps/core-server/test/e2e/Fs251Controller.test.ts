@@ -842,6 +842,39 @@ describe('FS251 vision extraction and review', () => {
       ((await certificates.json()) as { attachment: { code: string; page: number } }[]).map((item) => item.attachment),
     ).toMatchObject([{ code: '10030811159', page: 3 }]);
 
+    // A person corrects the rows of the filed record: no reopening, and its stored certificate follows.
+    const row = {
+      code: 24,
+      typeOfFSI: 'Water Type F.E.',
+      location: 'G/F',
+      commentOnCondition: 'OK',
+      completionDate: new Date('2024-02-29T00:00:00.000Z'),
+      dueDate: new Date('2025-02-27T00:00:00.000Z'),
+    };
+    const corrected = await api.fetch(`/api/v1/fs251/records/${filed[2]!._id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ inspectionItems: [row], defects: [] }),
+    });
+    expect(corrected.status).toBe(200);
+    expect(await corrected.json()).toMatchObject({
+      status: 'accepted_manual',
+      inspectionItems: [{ code: 24, completionDate: '2024-02-29T00:00:00.000Z' }],
+      corrections: [{ field: 'parts' }],
+    });
+    expect(await api.db.collection('certificate').findOne({ attachment: new ObjectId(filed[2]!._id) })).toMatchObject({
+      inspectionItems: [row],
+      issuedAt: new Date('2024-02-29T00:00:00.000Z'),
+      deadlineAt: new Date('2025-02-27T00:00:00.000Z'),
+    });
+    // The serial still needs the record reopened.
+    const locked = await api.fetch(`/api/v1/fs251/records/${filed[2]!._id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ serial: '10030811160' }),
+    });
+    expect(locked.status).toBe(409);
+
     // Rejecting unfiles the record and removes its certificate but keeps the site; approving again files it there.
     const rejected = await post(`/api/v1/fs251/records/${filed[2]!._id}/decision`, { action: 'reject' });
     expect(await rejected.json()).toMatchObject({ status: 'rejected', location: null });

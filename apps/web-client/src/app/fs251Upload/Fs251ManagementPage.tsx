@@ -231,6 +231,7 @@ function DoneTab({ contractId, confirmed }: { contractId: string; confirmed: boo
           error={actions.reviewError}
           onDecide={(decision) => void actions.decideRecord(decision).catch(() => undefined)}
           onCorrect={(correction) => void actions.correctRecord(correction).catch(() => undefined)}
+          onCorrectRows={(correction) => actions.correctRecord(correction)}
           onSelectGeography={(evidenceId, candidateId) =>
             void actions
               .selectGeography({ recordId: reviewing._id.toHexString(), evidenceId, candidateId })

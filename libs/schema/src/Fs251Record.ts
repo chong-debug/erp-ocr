@@ -128,7 +128,8 @@ export const Fs251Decision = z.object({
 export type Fs251Decision = z.infer<typeof Fs251Decision>;
 
 /** The scanned fields a person can correct: saferp `Fs251Location.serialNumber`, `clientName` and `address`. */
-export const Fs251CorrectedField = z.enum(['serial', 'client', 'premises', 'companyName']);
+/** A scanned field a person corrected; `parts` is the Part 1–3 rows, kept as EJSON text in the correction. */
+export const Fs251CorrectedField = z.enum(['serial', 'client', 'premises', 'companyName', 'parts']);
 export type Fs251CorrectedField = z.infer<typeof Fs251CorrectedField>;
 
 /** A person's correction of one scanned field; `from` keeps the value it replaced. */

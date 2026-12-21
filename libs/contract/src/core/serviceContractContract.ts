@@ -5,7 +5,16 @@ import { z } from 'zod';
 
 import { CoreApiError } from './errors';
 
-export const ServiceContractInit = ServiceContract.pick({ jobNumber: true, name: true }).strict();
+/**
+ * What erp-ocr asks for when creating a contract: the job number and name of saferp's `ServiceContractInit`, both
+ * required. saferp's other fields are unused here and stay unset.
+ */
+export const ServiceContractInit = z
+  .object({
+    jobNumber: z.string().trim().min(1).max(80),
+    name: z.string().trim().min(1).max(200).describe('Contract name'),
+  })
+  .strict();
 export type ServiceContractInit = z.infer<typeof ServiceContractInit>;
 
 /** The service contracts that tender and FS251 documents are extracted for; follows saferp `serviceContractContract`. */
